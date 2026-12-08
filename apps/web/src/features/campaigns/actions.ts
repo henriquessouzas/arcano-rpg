@@ -63,3 +63,19 @@ export async function revokeInvite(campaignId: string, inviteId: string): Promis
   await supabase.from("campaign_invites").delete().eq("id", inviteId).eq("campaign_id", campaignId);
   revalidatePath(`/campanhas/${campaignId}`);
 }
+
+/**
+ * Aceita o convite e abre a campanha. Roda só no envio do formulário, nunca ao abrir o link,
+ * para que pré-carregamentos de link (e-mail, chat) não façam ninguém entrar sem querer.
+ */
+export async function acceptInvite(code: string, _prev: ActionState): Promise<ActionState> {
+  const { supabase } = await requireSession(`/convite/${code}`);
+  const { data, error } = await supabase.rpc("accept_invite", { p_code: code });
+  if (error || typeof data !== "string") {
+    return {
+      status: "error",
+      message: "Este convite expirou ou já foi usado. Peça outro ao mestre.",
+    };
+  }
+  redirect(`/campanhas/${data}`);
+}

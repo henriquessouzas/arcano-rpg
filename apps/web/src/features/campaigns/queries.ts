@@ -136,3 +136,23 @@ export async function listInvites(supabase: SupabaseClient, campaignId: string):
     uses: i.uses,
   }));
 }
+
+export interface InvitePreview {
+  readonly campaignName: string;
+  readonly role: CampaignRole;
+  readonly isValid: boolean;
+}
+
+/** O que um convite oferece, lido pela função invite_preview (o convidado ainda não é membro). */
+export async function previewInvite(
+  supabase: SupabaseClient,
+  code: string,
+): Promise<InvitePreview | null> {
+  const { data, error } = await supabase
+    .rpc("invite_preview", { p_code: code })
+    .maybeSingle<{ campaign_name: string; role: CampaignRole; is_valid: boolean }>();
+  if (error) throw fail("o convite", error.message);
+  return data
+    ? { campaignName: data.campaign_name, role: data.role, isValid: data.is_valid }
+    : null;
+}
