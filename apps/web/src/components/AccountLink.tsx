@@ -18,6 +18,9 @@ export async function AccountLink() {
       <Link href="/campanhas" className="hover:text-white">
         Campanhas
       </Link>
+      <Link href="/personagens" className="hover:text-white">
+        Personagens
+      </Link>
       <Link href="/conta" className="text-arcano-300 hover:text-white">
         {session.displayName ?? "Minha conta"}
       </Link>
