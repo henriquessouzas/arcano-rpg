@@ -16,7 +16,7 @@ export const characterChoicesSchema = z.object({
       /** Pontos ganhos depois da criação (ranks e marcos). */
       progression: points.default({}),
     })
-    .default({}),
+    .prefault({}),
   /** Pontos extras concedidos pelo mestre (marcos), além dos que vêm dos ranks. */
   bonusPoints: z.number().int().min(0).default(0),
   affinities: z.array(z.string()).default([]),

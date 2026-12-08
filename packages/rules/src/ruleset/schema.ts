@@ -9,7 +9,7 @@ const formula = z.string().superRefine((source, ctx) => {
   try {
     compileFormula(source);
   } catch (error) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, message: (error as Error).message });
+    ctx.addIssue({ code: "custom", message: (error as Error).message });
   }
 });
 
