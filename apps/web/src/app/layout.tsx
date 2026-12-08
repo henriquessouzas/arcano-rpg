@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
+import { AccountLink } from "@/components/AccountLink";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -23,6 +24,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Link href="/tecnicas" className="hover:text-white">
               Técnicas
             </Link>
+            <Suspense fallback={null}>
+              <AccountLink />
+            </Suspense>
           </nav>
         </header>
         <main className="mx-auto max-w-5xl px-6 pb-24">{children}</main>

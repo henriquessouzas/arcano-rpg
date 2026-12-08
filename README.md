@@ -27,6 +27,16 @@ npm run typecheck # checagem de tipos
 npm run dev       # app em http://localhost:3000
 ```
 
+### Login (opcional)
+
+Sem configuração o site roda sem login. Para ativar:
+
+1. Crie um projeto no [Supabase](https://supabase.com) e aplique as migrações de `supabase/migrations/` (pelo SQL Editor ou com a CLI do Supabase).
+2. Em **Authentication > URL Configuration**, use `http://localhost:3000` como Site URL e adicione `http://localhost:3000/auth/confirm` às Redirect URLs.
+3. Copie `apps/web/.env.example` para `apps/web/.env.local` e preencha a URL e a publishable key do projeto (**Project Settings > API**).
+
+O login é por link mágico no e-mail, sem senha. A sessão é renovada pelo `proxy.ts` a cada requisição, e o acesso aos dados é decidido pelas políticas RLS do banco.
+
 ## Contribuindo
 
 O projeto usa um gitflow simplificado: veja [CONTRIBUTING.md](CONTRIBUTING.md).
