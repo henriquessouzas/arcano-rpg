@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getCampaign } from "@/features/campaigns/queries";
+import { getCampaign, getCreationRulesJson } from "@/features/campaigns/queries";
 import { isGameMaster } from "@/features/campaigns/schema";
+import { parseCreationRules } from "@/features/characters/creation-rules";
+import { CreationRulesForm } from "@/features/characters/CreationRulesForm";
 import { getCampaignRuleset } from "@/features/rulesets/queries";
 import { RulesEditor } from "@/features/rulesets/RulesEditor";
 import { requireSession } from "@/lib/supabase/session";
@@ -17,8 +19,11 @@ export default async function RegrasPage({ params }: Props) {
   const campaign = await getCampaign(supabase, id, session.userId);
   if (!campaign) notFound();
 
-  const { ruleset, problems } = await getCampaignRuleset(supabase, id);
   const gm = isGameMaster(campaign.role);
+  const [{ ruleset, problems }, creationJson] = await Promise.all([
+    getCampaignRuleset(supabase, id),
+    gm ? getCreationRulesJson(supabase, id) : Promise.resolve({}),
+  ]);
 
   return (
     <div className="grid gap-6 py-12">
@@ -39,6 +44,19 @@ export default async function RegrasPage({ params }: Props) {
           </p>
         )}
       </header>
+
+      {gm && (
+        <section className="rounded-2xl border border-white/10 bg-breu-900/70 p-5">
+          <h2 className="font-display text-xl">Criação de personagem nesta mesa</h2>
+          <div className="mt-4">
+            <CreationRulesForm
+              campaignId={id}
+              ruleset={ruleset}
+              rules={parseCreationRules(creationJson)}
+            />
+          </div>
+        </section>
+      )}
 
       {gm ? (
         <RulesEditor campaignId={id} initial={ruleset} />
