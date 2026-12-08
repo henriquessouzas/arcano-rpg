@@ -13,8 +13,8 @@
   ],
   "scripts": {
     "dev": "npm run dev --workspace @arcano/web",
-    "build": "npm run build --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "build": "node scripts/workspaces.mjs build",
+    "typecheck": "node scripts/workspaces.mjs typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
     "format": "prettier --write .",
@@ -24,6 +24,6 @@
     "@types/node": "^22.10.0",
     "prettier": "^3.4.0",
     "typescript": "^5.7.0",
-    "vitest": "^3.0.0"
+    "vitest": "^5.1.0"
   }
 }
