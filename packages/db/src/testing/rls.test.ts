@@ -254,6 +254,34 @@ describe("personagens", () => {
     expect(row).toEqual({ status: "ajustes", review_note: "Rever perícias" });
   });
 
+  it("ficha pendente ou aprovada fica travada para o dono", async () => {
+    const ficha = await criarFicha(jogadora, "pendente");
+    await expect(
+      t.as(jogadora, (db) =>
+        db.query(`update characters set name = 'Outra' where id = $1`, [ficha]),
+      ),
+    ).rejects.toThrow(/só o mestre pode alterá-la/);
+
+    await t.as(jogadora, (db) =>
+      db.query(`update characters set status = 'rascunho' where id = $1`, [ficha]),
+    );
+    await t.as(jogadora, (db) =>
+      db.query(`update characters set name = 'Outra', status = 'pendente' where id = $1`, [ficha]),
+    );
+
+    await t.as(mestre, (db) =>
+      db.query(`update characters set status = 'aprovado' where id = $1`, [ficha]),
+    );
+    await expect(
+      t.as(jogadora, (db) =>
+        db.query(`update characters set choices = '{"rank":"x"}' where id = $1`, [ficha]),
+      ),
+    ).rejects.toThrow(/só o mestre pode alterá-la/);
+    await t.as(mestre, (db) =>
+      db.query(`update characters set name = 'Corrigida' where id = $1`, [ficha]),
+    );
+  });
+
   it("observador e estranho não criam fichas", async () => {
     await expect(criarFicha(estranho)).rejects.toThrow(/row-level security/);
   });
