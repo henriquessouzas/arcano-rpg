@@ -297,6 +297,55 @@ describe("personagens", () => {
   });
 });
 
+describe("regras da mesa", () => {
+  async function criarRuleset(owner: string, key: string, isPublic = false): Promise<string> {
+    const id = crypto.randomUUID();
+    await t.as(owner, (db) =>
+      db.query(
+        `insert into rulesets (id, owner_id, key, version, name, data, is_public)
+         values ($1, $2, $3, '1.0.0', 'Regras', '{}', $4)`,
+        [id, owner, key, isPublic],
+      ),
+    );
+    return id;
+  }
+
+  async function usarRuleset(campaignId: string, rulesetId: string, user = mestre) {
+    await t.as(user, (db) =>
+      db.query(`update campaigns set ruleset_id = $1 where id = $2`, [rulesetId, campaignId]),
+    );
+  }
+
+  it("co-mestre edita as regras da mesa; jogador só lê", async () => {
+    const regras = await criarRuleset(mestre, "mesa-um");
+    await usarRuleset(campanha, regras);
+    const code = await convidar(campanha, "comestre");
+    await t.as(estranho, (db) => db.query(`select accept_invite($1)`, [code]));
+
+    await t.as(estranho, (db) =>
+      db.query(`update rulesets set name = 'Regras da casa' where id = $1`, [regras]),
+    );
+    await t.as(jogadora, async (db) => {
+      expect(await one(db, `select name from rulesets where id = $1`, [regras])).toEqual({
+        name: "Regras da casa",
+      });
+      await db.query(`update rulesets set name = 'Hack' where id = $1`, [regras]);
+    });
+    const row = await t.as(mestre, (db) =>
+      one(db, `select name from rulesets where id = $1`, [regras]),
+    );
+    expect(row).toEqual({ name: "Regras da casa" });
+  });
+
+  it("mestre não usa o ruleset privado de outra pessoa, mas usa um público", async () => {
+    const alheio = await criarRuleset(estranho, "segredo");
+    await expect(usarRuleset(campanha, alheio)).rejects.toThrow(/Ruleset indisponível/);
+
+    const publico = await criarRuleset(estranho, "aberto", true);
+    await usarRuleset(campanha, publico);
+  });
+});
+
 describe("notas", () => {
   async function nota(visibility: string): Promise<string> {
     const id = crypto.randomUUID();
