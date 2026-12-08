@@ -112,7 +112,7 @@ export async function saveChapter(
           : "Não foi possível salvar.",
     };
   }
-  revalidatePath(`/biblioteca/${book.slug}`, "layout");
+  revalidatePath("/biblioteca", "layout");
   redirect(`/biblioteca/${book.slug}/${slug}`);
 }
 
@@ -121,7 +121,7 @@ export async function deleteChapter(bookSlug: string, pageId: string): Promise<v
   const { supabase, book } = await bookBySlug(bookSlug);
   if (!book) redirect("/biblioteca");
   await supabase.from("library_pages").delete().eq("id", pageId).eq("book_id", book.id);
-  revalidatePath(`/biblioteca/${book.slug}`, "layout");
+  revalidatePath("/biblioteca", "layout");
   redirect(`/biblioteca/${book.slug}`);
 }
 
@@ -152,7 +152,7 @@ export async function moveChapter(bookSlug: string, pageId: string, delta: -1 | 
         .eq("book_id", book.id),
     ),
   );
-  revalidatePath(`/biblioteca/${book.slug}`, "layout");
+  revalidatePath("/biblioteca", "layout");
 }
 
 /**
@@ -214,7 +214,7 @@ export async function importChapters(
           : "Não foi possível importar.",
     };
   }
-  revalidatePath(`/biblioteca/${book.slug}`, "layout");
+  revalidatePath("/biblioteca", "layout");
   return {
     status: "ok",
     message: `${rows.length} capítulo${rows.length === 1 ? "" : "s"} importado${rows.length === 1 ? "" : "s"}.`,
