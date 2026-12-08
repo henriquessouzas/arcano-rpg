@@ -148,6 +148,43 @@ describe("convites e membros", () => {
     await expect(convidar(campanha, "mestre")).rejects.toThrow(/check constraint/);
   });
 
+  it("mestre promove a co-mestre, que passa a convidar", async () => {
+    await t.as(mestre, (db) =>
+      db.query(`update campaign_members set role = 'comestre' where user_id = $1`, [jogadora]),
+    );
+    const code = await t.as(jogadora, (db) =>
+      one<{ code: string }>(
+        db,
+        `insert into campaign_invites (campaign_id, created_by) values ($1, $2) returning code`,
+        [campanha, jogadora],
+      ),
+    );
+    expect(code?.code).toMatch(/^[0-9a-f]{32}$/);
+  });
+
+  it("jogador não muda papéis nem remove ninguém", async () => {
+    await t.as(jogadora, (db) =>
+      db.query(`update campaign_members set role = 'comestre' where user_id = $1`, [jogadora]),
+    );
+    await t.as(jogadora, (db) =>
+      db.query(`delete from campaign_members where user_id = $1`, [jogador]),
+    );
+    const linhas = await t.as(mestre, (db) =>
+      db.query<{ user_id: string; role: string }>(
+        `select user_id, role from campaign_members where user_id = any($1)`,
+        [[jogadora, jogador]],
+      ),
+    );
+    expect(linhas.rows.map((r) => r.role).sort()).toEqual(["jogador", "jogador"]);
+  });
+
+  it("mestre remove um jogador", async () => {
+    await t.as(mestre, (db) =>
+      db.query(`delete from campaign_members where user_id = $1`, [jogador]),
+    );
+    await t.as(jogador, async (db) => expect(await count(db, `select 1 from campaigns`)).toBe(0));
+  });
+
   it("ninguém rebaixa o dono, mas o jogador pode sair", async () => {
     await t.as(mestre, (db) =>
       db.query(`update campaign_members set role = 'jogador' where user_id = $1`, [mestre]),
