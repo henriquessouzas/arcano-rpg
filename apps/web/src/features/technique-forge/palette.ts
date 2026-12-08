@@ -1,13 +1,15 @@
 import { PALETTES } from "@arcano/fx";
 
 /**
- * Cor de cada energia do ruleset de exemplo. Quando os rulesets vierem do banco,
- * a paleta passa a ser um campo da energia; até lá, energias desconhecidas usam "arcane".
+ * Cor padrão de cada energia do Arcano. Energias criadas pelo mestre usam "arcane"
+ * até a paleta virar um campo editável da energia.
  */
 const BY_ENERGY: Readonly<Record<string, string>> = {
-  mana: "arcane",
-  ki: "fire",
-  fe: "holy",
+  arcana: "arcane",
+  elemental: "fire",
+  divina: "holy",
+  vital: "heal",
+  eterea: "night",
 };
 
 export function paletteForEnergy(energy: string): readonly string[] {

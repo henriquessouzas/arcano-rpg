@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { TechniqueForge } from "@/features/technique-forge/TechniqueForge";
-import { demoRuleset } from "@/lib/ruleset";
+import { arcanoRuleset } from "@/lib/ruleset";
 
 export const metadata: Metadata = { title: "Forja de técnicas" };
 
@@ -14,7 +14,7 @@ export default function TecnicasPage() {
           segue a energia escolhida.
         </p>
       </header>
-      <TechniqueForge ruleset={demoRuleset} />
+      <TechniqueForge ruleset={arcanoRuleset} />
     </>
   );
 }
