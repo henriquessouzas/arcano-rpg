@@ -3,6 +3,7 @@
 import { compatibilityStars, type Issue, type Ruleset } from "@arcano/rules";
 import { useState, type ReactNode } from "react";
 import { buttonGhost, inputClass } from "@/components/form";
+import { masteryLabel } from "@/features/characters/labels";
 import { conceptMissing, type WizardAction, type WizardState } from "./state";
 
 export interface StepProps {
@@ -211,7 +212,7 @@ export function SkillStep({ ruleset, state, dispatch }: StepProps) {
       <p className="text-sm text-white/70">
         Na criação:{" "}
         {Object.entries(ruleset.creation.skills)
-          .map(([mastery, count]) => `${count} ${mastery}`)
+          .map(([mastery, count]) => `${count} ${masteryLabel(mastery).toLowerCase()}`)
           .join(", ")}
         .
       </p>
@@ -240,7 +241,7 @@ export function SkillStep({ ruleset, state, dispatch }: StepProps) {
                 <option value="">—</option>
                 {masteries.map((m) => (
                   <option key={m} value={m}>
-                    {m}
+                    {masteryLabel(m)}
                   </option>
                 ))}
               </select>

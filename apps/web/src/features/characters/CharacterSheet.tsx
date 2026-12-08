@@ -1,5 +1,5 @@
 import { computeSheet, type Ruleset } from "@arcano/rules";
-import { derivedLabel } from "./labels";
+import { derivedLabel, masteryLabel } from "./labels";
 import type { Character } from "./queries";
 
 const card = "rounded-2xl border border-white/10 bg-breu-900/70 p-5";
@@ -43,7 +43,7 @@ export function CharacterSheet({ character, ruleset }: { character: Character; r
                 <li key={s.key} className="flex justify-between gap-3">
                   <span>{skillName(s.key)}</span>
                   <span className="text-white/60">
-                    {s.mastery} <span className="text-arcano-300">+{s.bonus}</span>
+                    {masteryLabel(s.mastery)} <span className="text-arcano-300">+{s.bonus}</span>
                   </span>
                 </li>
               ))}
