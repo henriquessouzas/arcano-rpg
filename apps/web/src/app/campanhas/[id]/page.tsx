@@ -9,6 +9,9 @@ import { InvitePanel } from "@/features/campaigns/InvitePanel";
 import { getCampaign, listInvites, listMembers } from "@/features/campaigns/queries";
 import { RoleBadge } from "@/features/campaigns/RoleBadge";
 import { isGameMaster } from "@/features/campaigns/schema";
+import { CampaignCharacters } from "@/features/characters/CampaignCharacters";
+import { listCampaignCharacters } from "@/features/characters/queries";
+import { getCampaignRuleset } from "@/features/rulesets/queries";
 import { requireSession } from "@/lib/supabase/session";
 
 type Props = { params: Promise<{ id: string }> };
@@ -28,10 +31,12 @@ export default async function CampanhaPage({ params }: Props) {
   if (!campaign) notFound();
 
   const gm = isGameMaster(campaign.role);
-  const [members, invites] = await Promise.all([
+  const [members, invites, { ruleset }] = await Promise.all([
     listMembers(supabase, id),
     gm ? listInvites(supabase, id) : Promise.resolve([]),
+    getCampaignRuleset(supabase, id),
   ]);
+  const characters = await listCampaignCharacters(supabase, id, ruleset);
 
   return (
     <div className="grid gap-8 py-12">
@@ -54,35 +59,35 @@ export default async function CampanhaPage({ params }: Props) {
       </header>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
-        <section className="rounded-2xl border border-white/10 bg-breu-900/70 p-6">
-          <h2 className="font-display text-xl">Membros ({members.length})</h2>
-          <div className="mt-4">
-            <MemberList
-              members={members}
-              currentUserId={session.userId}
-              actions={
-                gm
-                  ? (m) =>
-                      m.userId === session.userId ? null : (
-                        <MemberControls campaignId={id} member={m} />
-                      )
-                  : undefined
-              }
-            />
-          </div>
-        </section>
+        <div className="grid h-fit gap-8">
+          <CampaignCharacters
+            campaignId={id}
+            characters={characters}
+            userId={session.userId}
+            gm={gm}
+            canCreate={campaign.role !== "observador"}
+          />
+          <section className="rounded-2xl border border-white/10 bg-breu-900/70 p-6">
+            <h2 className="font-display text-xl">Membros ({members.length})</h2>
+            <div className="mt-4">
+              <MemberList
+                members={members}
+                currentUserId={session.userId}
+                actions={
+                  gm
+                    ? (m) =>
+                        m.userId === session.userId ? null : (
+                          <MemberControls campaignId={id} member={m} />
+                        )
+                    : undefined
+                }
+              />
+            </div>
+          </section>
+        </div>
 
         <aside className="grid h-fit gap-4">
-          {gm ? (
-            <InvitePanel campaignId={id} invites={invites} now={Date.now()} />
-          ) : (
-            <section className="rounded-2xl border border-white/10 bg-breu-900/70 p-5 text-sm">
-              <h2 className="font-display text-lg text-arcano-300">Sua parte</h2>
-              <p className="mt-2 text-white/60">
-                Em breve você cria e envia sua ficha para o mestre por aqui.
-              </p>
-            </section>
-          )}
+          {gm && <InvitePanel campaignId={id} invites={invites} now={Date.now()} />}
           {campaign.role !== "mestre" && (
             <form action={leaveCampaign.bind(null, id)} className="justify-self-start">
               <ConfirmButton confirmText="Confirmar saída">Sair da campanha</ConfirmButton>
