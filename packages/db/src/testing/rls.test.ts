@@ -107,6 +107,43 @@ describe("convites e membros", () => {
     ).rejects.toThrow(/inválido ou expirado/);
   });
 
+  it("quem tem o código vê a prévia do convite e entra pela função", async () => {
+    const code = await convidar(campanha, "observador");
+    const previa = await t.as(estranho, (db) =>
+      one<{ campaign_name: string; role: string; is_valid: boolean }>(
+        db,
+        `select * from invite_preview($1)`,
+        [code],
+      ),
+    );
+    expect(previa).toEqual({ campaign_name: "Mesa de teste", role: "observador", is_valid: true });
+
+    await t.as(estranho, (db) => db.query(`select accept_invite($1)`, [code]));
+    const membro = await t.as(estranho, (db) =>
+      one<{ role: string }>(db, `select role from campaign_members where user_id = $1`, [estranho]),
+    );
+    expect(membro?.role).toBe("observador");
+  });
+
+  it("prévia não acha código errado e marca convite esgotado", async () => {
+    await t.as(estranho, async (db) =>
+      expect(await count(db, `select * from invite_preview('nao-existe')`)).toBe(0),
+    );
+    const code = await convidar(campanha);
+    await t.as(mestre, (db) => db.query(`update campaign_invites set max_uses = 1, uses = 1`));
+    const previa = await t.as(estranho, (db) =>
+      one<{ is_valid: boolean }>(db, `select is_valid from invite_preview($1)`, [code]),
+    );
+    expect(previa?.is_valid).toBe(false);
+  });
+
+  it("visitante sem login não usa a prévia", async () => {
+    const code = await convidar(campanha);
+    await expect(
+      t.asAnon((db) => db.query(`select * from invite_preview($1)`, [code])),
+    ).rejects.toThrow(/permission denied/);
+  });
+
   it("convite não pode dar o papel de mestre", async () => {
     await expect(convidar(campanha, "mestre")).rejects.toThrow(/check constraint/);
   });
