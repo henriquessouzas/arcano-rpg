@@ -18,21 +18,21 @@ Princípio central: **cada campanha é isolada**. Nenhum dado de uma mesa aparec
 
 ## 2. Stack
 
-| Camada | Escolha | Por quê |
-|---|---|---|
-| Linguagem | **TypeScript** em tudo | O motor de regras roda igual no navegador e no servidor |
-| App | **Next.js** (App Router) | Front e back num projeto só |
-| Banco | **PostgreSQL** via **Supabase** | Dados relacionais + JSONB para conteúdo flexível |
-| Autenticação | **Supabase Auth** | E-mail e login social |
-| Isolamento | **Row Level Security (RLS)** | O isolamento entre campanhas é garantido pelo banco, não só pelo código |
-| Arquivos | **Supabase Storage** | URLs assinadas para conteúdo privado |
-| Tempo real | **Supabase Realtime** (canais privados, Presence, Broadcast) | Sala da mesa, sessão ao vivo, edição colaborativa |
-| Editor de documentos | **Tiptap** + **Yjs** | Texto rico, links internos, edição simultânea |
-| Animações | **pixelfx** em `<canvas>` | Efeitos de pixel art gerados por código, sem arquivos de vídeo |
-| ORM / validação | **Drizzle** + **Zod** | Tipagem ponta a ponta |
-| Interface | **Tailwind** + **shadcn/ui**, **TanStack Query** | Componentes acessíveis |
-| Hospedagem | **Vercel** + Supabase | Sem servidor para administrar |
-| Testes | **Vitest** (regras), **Playwright** (fluxos) | O motor de regras concentra os bugs caros |
+| Camada               | Escolha                                                      | Por quê                                                                 |
+| -------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| Linguagem            | **TypeScript** em tudo                                       | O motor de regras roda igual no navegador e no servidor                 |
+| App                  | **Next.js** (App Router)                                     | Front e back num projeto só                                             |
+| Banco                | **PostgreSQL** via **Supabase**                              | Dados relacionais + JSONB para conteúdo flexível                        |
+| Autenticação         | **Supabase Auth**                                            | E-mail e login social                                                   |
+| Isolamento           | **Row Level Security (RLS)**                                 | O isolamento entre campanhas é garantido pelo banco, não só pelo código |
+| Arquivos             | **Supabase Storage**                                         | URLs assinadas para conteúdo privado                                    |
+| Tempo real           | **Supabase Realtime** (canais privados, Presence, Broadcast) | Sala da mesa, sessão ao vivo, edição colaborativa                       |
+| Editor de documentos | **Tiptap** + **Yjs**                                         | Texto rico, links internos, edição simultânea                           |
+| Animações            | **pixelfx** em `<canvas>`                                    | Efeitos de pixel art gerados por código, sem arquivos de vídeo          |
+| ORM / validação      | **Drizzle** + **Zod**                                        | Tipagem ponta a ponta                                                   |
+| Interface            | **Tailwind** + **shadcn/ui**, **TanStack Query**             | Componentes acessíveis                                                  |
+| Hospedagem           | **Vercel** + Supabase                                        | Sem servidor para administrar                                           |
+| Testes               | **Vitest** (regras), **Playwright** (fluxos)                 | O motor de regras concentra os bugs caros                               |
 
 ---
 
@@ -68,8 +68,12 @@ As regras são **dados versionados**, não código espalhado.
 
 ```jsonc
 {
-  "id": "exemplo", "version": "1.0.0",
-  "attributes": [{ "key": "FOR", "name": "Força" }, { "key": "AGI", "name": "Agilidade" }],
+  "id": "exemplo",
+  "version": "1.0.0",
+  "attributes": [
+    { "key": "FOR", "name": "Força" },
+    { "key": "AGI", "name": "Agilidade" },
+  ],
   "attributeMax": 100,
   "bonus": "floor(value / 10) - 1",
   "derived": { "pv": "40 + 2 * CON + rank.pvBonus", "defesa": "10 + bonus(AGI) + armor" },
@@ -77,13 +81,18 @@ As regras são **dados versionados**, não código espalhado.
   "energyPool": "2 * keyAttribute + rank.energyBonus",
   "compatibility": { "energiaA": { "energiaB": 3 } },
   "ranks": [{ "key": "rank1", "attributePoints": 20, "pvBonus": 20, "energyBonus": 40 }],
-  "creation": { "points": 100, "racialAttributeMax": 20, "skills": { "avancado": 2, "treinado": 4 } },
+  "creation": {
+    "points": 100,
+    "racialAttributeMax": 20,
+    "skills": { "avancado": 2, "treinado": 4 },
+  },
   "skillMastery": { "treinado": 2, "avancado": 4, "mestre": 6 },
   "techniqueBudget": { "rank1": { "dice": "2d8", "cost": 10 } },
   "stacking": { "damagePercentCap": 100, "damageReductionCap": { "default": 50 } },
   "actionEconomy": { "action": 1, "bonus": 1, "reaction": 1 },
   "difficulty": { "facil": 10, "moderada": 13, "dificil": 16 },
-  "conditions": [], "exhaustion": []
+  "conditions": [],
+  "exhaustion": [],
 }
 ```
 
@@ -107,12 +116,12 @@ O editor de técnicas compara cada técnica com a tabela de orçamento do rulese
 
 ## 5. Permissões e isolamento
 
-| Papel (por campanha) | Pode |
-|---|---|
-| Mestre (dono) | Tudo na campanha |
-| Co-mestre | Igual ao mestre, sem apagar a campanha |
-| Jogador | Os próprios personagens e notas, o que foi revelado, a sala da mesa |
-| Observador | Só leitura do conteúdo público |
+| Papel (por campanha) | Pode                                                                |
+| -------------------- | ------------------------------------------------------------------- |
+| Mestre (dono)        | Tudo na campanha                                                    |
+| Co-mestre            | Igual ao mestre, sem apagar a campanha                              |
+| Jogador              | Os próprios personagens e notas, o que foi revelado, a sala da mesa |
+| Observador           | Só leitura do conteúdo público                                      |
 
 - Uma pessoa pode ser mestre numa campanha e jogadora em outra.
 - Toda tabela com dados de campanha tem `campaign_id` e política RLS baseada em `campaign_members`.
@@ -189,15 +198,15 @@ Catálogo pesquisável com pré-visualização ao vivo, paleta padrão por tipo 
 
 ## 8. Roadmap
 
-| Fase | Entrega |
-|---|---|
-| 0 | Ruleset v1 fechado e testado numa sessão |
-| 1 | Fundação: login, campanhas, convites, papéis, RLS, CI |
-| 2 | Personagem: motor de regras + testes, assistente de criação, ficha, aprovação |
-| 3 | Conteúdo: técnicas com pixelfx e orçamento, itens, trilhas de evolução, criaturas, NPCs |
-| 4 | Campanha: plots, linha do tempo, documentos, wiki com camadas, notas, sessões |
-| 5 | Mesa ao vivo: rolagens, iniciativa, recursos em tempo real, encontros |
-| 6 | Sala da mesa |
-| 7 | Comunidade: vitrine de conteúdo, editor visual de rulesets |
+| Fase | Entrega                                                                                 |
+| ---- | --------------------------------------------------------------------------------------- |
+| 0    | Ruleset v1 fechado e testado numa sessão                                                |
+| 1    | Fundação: login, campanhas, convites, papéis, RLS, CI                                   |
+| 2    | Personagem: motor de regras + testes, assistente de criação, ficha, aprovação           |
+| 3    | Conteúdo: técnicas com pixelfx e orçamento, itens, trilhas de evolução, criaturas, NPCs |
+| 4    | Campanha: plots, linha do tempo, documentos, wiki com camadas, notas, sessões           |
+| 5    | Mesa ao vivo: rolagens, iniciativa, recursos em tempo real, encontros                   |
+| 6    | Sala da mesa                                                                            |
+| 7    | Comunidade: vitrine de conteúdo, editor visual de rulesets                              |
 
 As fases 1 e 2 formam o MVP.
