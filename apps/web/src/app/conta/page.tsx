@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { signOut } from "@/app/entrar/actions";
-import { getSession } from "@/lib/supabase/session";
+import { requireSession } from "@/lib/supabase/session";
 import { ProfileForm } from "./ProfileForm";
 
 export const metadata: Metadata = { title: "Minha conta" };
@@ -10,8 +9,7 @@ export const metadata: Metadata = { title: "Minha conta" };
 export default async function ContaPage() {
   // sempre por requisição: a página depende de quem está logado
   await connection();
-  const session = await getSession();
-  if (!session) redirect("/entrar?next=/conta");
+  const { session } = await requireSession("/conta");
 
   return (
     <section className="mx-auto grid max-w-md gap-8 py-16">
