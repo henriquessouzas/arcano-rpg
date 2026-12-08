@@ -110,7 +110,7 @@ O que a DSL não cobre fica como `"type": "narrative"` e é resolvido na mesa.
 
 ### 4.4 Orçamento de conteúdo
 
-O editor de técnicas compara cada técnica com a tabela de orçamento do ruleset (dano esperado × custo × recarga) e mostra se está dentro, acima ou abaixo da curva. O mestre pode aprovar fora da curva, com o aviso registrado.
+O editor de técnicas compara cada técnica com a tabela de orçamento do ruleset (dano esperado × custo × recarga) e mostra se está dentro, acima ou abaixo da curva. Os ajustes (área, controle, ação bônus, recarga, preparação, dano contínuo, síntese de duas energias e Técnica Suprema) mudam a referência de dados e custo, e os números ficam em `techniqueRules` no ruleset. O mestre pode aprovar fora da curva, com o aviso registrado.
 
 ---
 

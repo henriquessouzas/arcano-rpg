@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { techniqueSchema } from "../technique/schema";
 
 const points = z.record(z.string(), z.number().int());
 
@@ -27,6 +28,8 @@ export const characterChoicesSchema = z.object({
     .array(z.object({ name: z.string().min(1), rarity: z.string().optional() }))
     .default([]),
   armor: z.number().int().default(0),
+  /** Técnicas que o personagem domina, está aprendendo ou estuda como teoria. */
+  techniques: z.array(techniqueSchema).max(60).default([]),
 });
 
 export type CharacterChoices = z.output<typeof characterChoicesSchema>;

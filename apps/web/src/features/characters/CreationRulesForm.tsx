@@ -99,6 +99,25 @@ export function CreationRulesForm({
         <input type="checkbox" name="customTechniques" defaultChecked={rules.customTechniques} />
         Jogadores podem propor técnicas próprias na criação
       </label>
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          name="aboveRankTechniques"
+          defaultChecked={rules.aboveRankTechniques}
+        />
+        Permitir começar com técnica um rank acima (custo dobrado e risco ao conjurar)
+      </label>
+      <Field label="Técnicas na criação" name="techniqueLimit" error={state.fields?.techniqueLimit}>
+        <input
+          type="number"
+          name="techniqueLimit"
+          min={0}
+          max={60}
+          placeholder="Sem limite"
+          defaultValue={rules.techniqueLimit ?? ""}
+          className={`${inputClass} max-w-[12rem]`}
+        />
+      </Field>
 
       <div className="grid gap-4 sm:grid-cols-[12rem_1fr]">
         <Field

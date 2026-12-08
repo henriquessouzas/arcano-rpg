@@ -40,6 +40,7 @@ describe("ranks", () => {
     const r = removeRank(rulesetArcano, 0);
     expect(r.ranks[0]!.key).toBe("intermediario");
     expect(r.techniqueBudget).not.toHaveProperty("iniciante");
+    expect(r.techniqueRules?.learning?.dc).not.toHaveProperty("iniciante");
     expect(valid(r)).toBe(true);
 
     const one = { ...rulesetArcano, ranks: [rulesetArcano.ranks[0]!] };

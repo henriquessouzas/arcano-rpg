@@ -156,13 +156,51 @@ export const rulesetArcano: RulesetInput = {
   },
 
   techniqueBudget: {
-    iniciante: { dice: "2d8", cost: 10 },
-    intermediario: { dice: "3d8", cost: 20 },
-    avancado: { dice: "5d8", cost: 35 },
-    santo: { dice: "7d8", cost: 55 },
-    rei: { dice: "10d8", cost: 80 },
-    imperador: { dice: "13d8", cost: 110 },
-    semiTranscendente: { dice: "16d8", cost: 150 },
+    iniciante: { dice: "2d8", cost: 10, cooldown: 0 },
+    intermediario: { dice: "3d8", cost: 20, cooldown: 1 },
+    avancado: { dice: "5d8", cost: 35, cooldown: 2 },
+    santo: { dice: "7d8", cost: 55, cooldown: 3 },
+    rei: { dice: "10d8", cost: 80, cooldown: 3 },
+    imperador: { dice: "13d8", cost: 110, cooldown: 4 },
+    semiTranscendente: { dice: "16d8", cost: 150, cooldown: 4 },
+  },
+
+  techniqueRules: {
+    adjustments: {
+      areaDice: 1,
+      areaCostMultiplier: 1.5,
+      controlDice: 1,
+      controlCost: 5,
+      bonusActionDice: 1,
+      noCooldownCostMultiplier: 1.25,
+      preparationDice: 1,
+      synthesisDice: 1,
+      damageOverTimeFraction: 0.5,
+      damageOverTimeTurns: 3,
+    },
+    supreme: { diceMultiplier: 2, costMultiplier: 3, perCharacter: 1 },
+    synthesis: {
+      minStars: 4,
+      neutralStars: 3,
+      unstableCostMultiplier: 1.25,
+      unstableDc: { "2": 13, "1": 16 },
+    },
+    learning: {
+      dc: {
+        iniciante: 12,
+        intermediario: 15,
+        avancado: 18,
+        santo: 21,
+        rei: 24,
+        imperador: 24,
+        semiTranscendente: 24,
+        transcendente: 24,
+      },
+      customDcBonus: 3,
+      progress: 3,
+      progressOtherAffinity: 5,
+    },
+    aboveRank: { maxRanks: 1, costMultiplier: 2, risk: "1d4: no 1, Exaustão 2" },
   },
 
   stacking: {

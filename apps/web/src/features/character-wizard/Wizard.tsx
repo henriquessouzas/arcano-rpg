@@ -31,6 +31,7 @@ import {
   SkillStep,
   StoryStep,
 } from "./steps";
+import { TechniquesStep } from "./TechniquesStep";
 
 export interface WizardProps {
   readonly ruleset: Ruleset;
@@ -128,6 +129,7 @@ export function Wizard({ ruleset, limits, initial, note, reviewFooter, saveBar }
             {current.key === "afinidades" && <AffinityStep {...step} energies={energies} />}
             {current.key === "atributos" && <AttributeStep {...step} />}
             {current.key === "pericias" && <SkillStep {...step} />}
+            {current.key === "tecnicas" && <TechniquesStep {...step} limits={limits} />}
             {current.key === "equipamento" && <EquipmentStep {...step} />}
             {current.key === "historia" && <StoryStep {...step} />}
             {current.key === "revisao" && (

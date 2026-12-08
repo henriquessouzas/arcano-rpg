@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { Issue } from "@arcano/rules";
+import { withTechniqueDefaults, type Issue } from "@arcano/rules";
 import { DEFAULT_APPEARANCE } from "../appearance/model";
-import { initialState, issuesForStep, STEPS, toDraft, wizardReducer } from "./state";
+import { initialState, issuesForStep, stepOfIssue, STEPS, toDraft, wizardReducer } from "./state";
 
 describe("wizardReducer", () => {
   it("navega sem sair dos limites", () => {
@@ -39,6 +39,30 @@ describe("wizardReducer", () => {
     expect(s.appearance.hair).toBe("longo");
     expect(s.appearance.hairColor).toBe("#b4492a");
     expect(toDraft(s).appearance).toEqual(s.appearance);
+  });
+
+  it("guarda, troca e remove técnicas pelo id", () => {
+    const tecnica = {
+      ...withTechniqueDefaults({
+        id: "a",
+        name: "Brasa",
+        rank: "novato",
+        energy: "mana",
+        cost: 10,
+      }),
+    };
+    let s = initialState("novato");
+    s = wizardReducer(s, { type: "save-technique", technique: tecnica });
+    s = wizardReducer(s, { type: "save-technique", technique: { ...tecnica, name: "Brasa viva" } });
+    expect(s.choices.techniques?.map((t) => t.name)).toEqual(["Brasa viva"]);
+    s = wizardReducer(s, { type: "remove-technique", id: "a" });
+    expect(s.choices.techniques).toEqual([]);
+  });
+
+  it("problemas de técnica levam à etapa de técnicas", () => {
+    expect(
+      stepOfIssue({ severity: "erro", code: "qualquer", message: "", path: "techniques.0" }),
+    ).toBe("tecnicas");
   });
 
   it("marca e remove perícias", () => {

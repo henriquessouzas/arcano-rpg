@@ -36,4 +36,20 @@ describe("parseRuleset", () => {
     });
     expect(result.ok).toBe(false);
   });
+
+  it("completa as regras de técnica com os padrões quando faltam", () => {
+    const result = parseRuleset(rulesetExemplo);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.ruleset.techniqueRules.adjustments.areaCostMultiplier).toBe(1.5);
+    expect(result.ruleset.techniqueRules.learning.progress).toBe(3);
+  });
+
+  it("aponta CD de aprendizado em rank que não existe", () => {
+    const result = parseRuleset({
+      ...rulesetExemplo,
+      techniqueRules: { learning: { dc: { inexistente: 12 } } },
+    });
+    expect(result.ok).toBe(false);
+  });
 });

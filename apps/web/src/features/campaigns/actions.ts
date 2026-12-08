@@ -160,6 +160,8 @@ export async function saveCreationRules(
     startingRanks: form.getAll("startingRanks").map(String),
     energies: form.getAll("energies").map(String),
     customTechniques: form.get("customTechniques") === "on",
+    techniqueLimit: form.get("techniqueLimit") ? Number(form.get("techniqueLimit")) : null,
+    aboveRankTechniques: form.get("aboveRankTechniques") === "on",
     charactersPerPlayer: perPlayer === "" ? null : Number(perPlayer),
     note: String(form.get("note") ?? ""),
   });

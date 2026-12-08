@@ -33,13 +33,13 @@ Quem recebe um link de convite ainda não é membro e, pela RLS, não enxerga a 
 
 Cada campanha nasce com a própria cópia do ruleset Arcano (`packages/rules/rulesets/arcano.ts`) na tabela `rulesets`, e `campaigns.ruleset_id` aponta para ela. O mestre e o co-mestre editam essa cópia sem afetar outras mesas. Um gatilho impede que a campanha aponte para o ruleset privado de outra pessoa.
 
-`campaigns.creation_rules` guarda os limites de criação da mesa: liberdade total ou ranks iniciais e energias liberadas, técnicas próprias e personagens por jogador. O formato é validado pelo site.
+`campaigns.creation_rules` guarda os limites de criação da mesa: liberdade total ou ranks iniciais e energias liberadas, técnicas próprias, quantas técnicas na criação, se pode começar com técnica acima do rank e personagens por jogador. O formato é validado pelo site.
 
 ## Fichas
 
 - **Ficha da mesa:** rascunho → pendente (o jogador envia) → aprovada ou com ajustes pedidos (o mestre decide). Pendente, aprovada ou arquivada, só o mestre muda nome e escolhas; o jogador pode retirar o envio para voltar a editar.
 - **Personagem livre:** `campaign_id` nulo, visível só para o dono e sem revisão (fica em rascunho ou arquivado).
-- `choices` guarda só as escolhas (rank, atributos, afinidades, perícias, equipamento) e, na chave `story`, conceito, origem e história. Na chave `appearance` fica o visual: estilos e cores do retrato e a descrição física. O retrato em pixel art é desenhado no navegador a partir dessas escolhas; nenhuma imagem é guardada. Valores derivados são sempre calculados pelo motor de regras.
+- `choices` guarda só as escolhas (rank, atributos, afinidades, perícias, equipamento) e, na chave `story`, conceito, origem e história. Na chave `appearance` fica o visual: estilos e cores do retrato e a descrição física. O retrato em pixel art é desenhado no navegador a partir dessas escolhas; nenhuma imagem é guardada. Na lista `techniques` ficam as técnicas do personagem (rank, energia e síntese, execução, efeito, custo, situação de aprendizado e animação); orçamento, CD de aprendizado e custo acima do rank são calculados pelo motor de regras a partir de `techniqueRules` do ruleset. Valores derivados são sempre calculados pelo motor de regras.
 
 ## Testes
 

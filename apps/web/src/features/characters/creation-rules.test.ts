@@ -6,6 +6,7 @@ import {
   allowedRanks,
   creationIssues,
   creationRulesSchema,
+  DEFAULT_TABLE_RULES,
   parseCreationRules,
   STANDALONE_RULES,
 } from "./creation-rules";
@@ -18,7 +19,8 @@ describe("limites de criação", () => {
   it("padrão da mesa e personagem livre criam só no primeiro rank", () => {
     expect(allowedRanks(parseCreationRules({}), arcano).map((r) => r.key)).toEqual(["iniciante"]);
     expect(allowedRanks(STANDALONE_RULES, arcano).map((r) => r.key)).toEqual(["iniciante"]);
-    expect(STANDALONE_RULES.customTechniques).toBe(false);
+    expect(STANDALONE_RULES.techniqueLimit).toBe(2);
+    expect(STANDALONE_RULES.aboveRankTechniques).toBe(false);
   });
 
   it("liberdade total aceita qualquer rank e energia", () => {
@@ -42,5 +44,29 @@ describe("limites de criação", () => {
     expect(parseCreationRules({ mode: "caos" }).mode).toBe("restrito");
     const rules = creationRulesSchema.parse({ startingRanks: ["naoExiste"] });
     expect(allowedRanks(rules, arcano).map((r) => r.key)).toEqual(["iniciante"]);
+  });
+
+  it("limita técnicas: quantidade, técnicas próprias e rank acima", () => {
+    const tecnica = (id: string, rank = "iniciante") => ({
+      id,
+      name: `Técnica ${id}`,
+      rank,
+      energy: "arcana",
+      damage: "2d8",
+      cost: 10,
+    });
+    const choices = {
+      rank: "iniciante",
+      techniques: [tecnica("a"), tecnica("b"), tecnica("c", "intermediario")],
+    };
+    expect(creationIssues(STANDALONE_RULES, arcano, choices).map((i) => i.code)).toEqual([
+      "tecnicas-demais",
+      "tecnica-acima-do-rank-mesa",
+    ]);
+    const fechada = creationRulesSchema.parse({ customTechniques: false });
+    expect(creationIssues(fechada, arcano, choices).map((i) => i.code)).toEqual([
+      "tecnicas-proprias-fechadas",
+    ]);
+    expect(creationIssues(DEFAULT_TABLE_RULES, arcano, choices)).toEqual([]);
   });
 });
