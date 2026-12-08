@@ -1,5 +1,6 @@
 import { characterChoicesSchema, type CharacterChoices } from "@arcano/rules";
 import { z } from "zod";
+import { appearanceSchema, parseAppearance, type Appearance } from "../appearance/model";
 
 export const CHARACTER_STATUSES = [
   "rascunho",
@@ -40,16 +41,18 @@ export type Story = z.output<typeof storySchema>;
 export const characterDraftSchema = z.object({
   name: text(80).min(1, { error: "Dê um nome ao personagem." }),
   story: storySchema.prefault({}),
+  appearance: appearanceSchema.prefault({}),
   choices: characterChoicesSchema,
 });
 export type CharacterDraft = z.output<typeof characterDraftSchema>;
 
 /**
- * No banco, `choices` guarda as escolhas de regra e, na chave `story`, a parte narrativa.
+ * No banco, `choices` guarda as escolhas de regra e, nas chaves `story` e `appearance`,
+ * a parte narrativa e o visual.
  * O motor de regras ignora chaves que não conhece, então as duas convivem no mesmo JSON.
  */
 export function toStoredChoices(draft: CharacterDraft): Record<string, unknown> {
-  return { ...draft.choices, story: draft.story };
+  return { ...draft.choices, story: draft.story, appearance: draft.appearance };
 }
 
 const emptyStory: Story = { concept: "", origin: "", backstory: "" };
@@ -58,12 +61,13 @@ const emptyStory: Story = { concept: "", origin: "", backstory: "" };
 export function fromStoredChoices(
   stored: unknown,
   fallbackRank: string,
-): { choices: CharacterChoices; story: Story } {
+): { choices: CharacterChoices; story: Story; appearance: Appearance } {
   const record = typeof stored === "object" && stored !== null ? stored : {};
   const story = storySchema.safeParse((record as { story?: unknown }).story ?? {});
   const choices = characterChoicesSchema.safeParse(record);
   return {
     story: story.success ? story.data : emptyStory,
+    appearance: parseAppearance((record as { appearance?: unknown }).appearance),
     choices: choices.success ? choices.data : characterChoicesSchema.parse({ rank: fallbackRank }),
   };
 }

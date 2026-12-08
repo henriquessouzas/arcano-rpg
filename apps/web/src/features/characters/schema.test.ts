@@ -19,21 +19,25 @@ describe("characterDraftSchema", () => {
 });
 
 describe("toStoredChoices / fromStoredChoices", () => {
-  it("ida e volta preserva escolhas e história", () => {
+  it("ida e volta preserva escolhas, história e aparência", () => {
     const draft = characterDraftSchema.parse({
       name: "Lia",
       story: { concept: "Caçadora", origin: "Vale", backstory: "Cresceu na estrada." },
+      appearance: { hair: "longo", skin: "#5a3424", features: "Olhar cansado" },
       choices: { rank: "e", affinities: ["mana"], skills: { furtividade: "treinado" } },
     });
     const back = fromStoredChoices(toStoredChoices(draft), "e");
     expect(back.story).toEqual(draft.story);
     expect(back.choices).toEqual(draft.choices);
+    expect(back.appearance).toEqual(draft.appearance);
+    expect(back.appearance.hair).toBe("longo");
   });
 
   it("JSON malformado vira escolhas vazias no rank padrão", () => {
     const back = fromStoredChoices({ rank: 3, story: "x" }, "e");
     expect(back.choices.rank).toBe("e");
     expect(back.story.concept).toBe("");
+    expect(back.appearance.hair).toBe("curto");
     expect(fromStoredChoices(null, "e").choices.rank).toBe("e");
   });
 });
