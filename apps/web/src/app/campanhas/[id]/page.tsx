@@ -46,6 +46,11 @@ export default async function CampanhaPage({ params }: Props) {
         {campaign.description && (
           <p className="mt-3 max-w-2xl whitespace-pre-line text-white/70">{campaign.description}</p>
         )}
+        <nav className="mt-4 flex gap-4 text-sm">
+          <Link href={`/campanhas/${id}/regras`} className="text-arcano-300 hover:text-white">
+            {gm ? "Editar regras da mesa" : "Regras da mesa"}
+          </Link>
+        </nav>
       </header>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
