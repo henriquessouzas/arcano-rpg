@@ -72,7 +72,24 @@ export function removeRank(r: RulesetInput, index: number): RulesetInput {
   const rank = r.ranks[index];
   if (!rank || r.ranks.length <= 1) return r;
   const { [rank.key]: _gone, ...techniqueBudget } = r.techniqueBudget ?? {};
-  return { ...r, ranks: r.ranks.filter((_, i) => i !== index), techniqueBudget };
+  const rules = r.techniqueRules;
+  const dc = rules?.learning?.dc;
+  const techniqueRules =
+    rules && dc && rank.key in dc
+      ? {
+          ...rules,
+          learning: {
+            ...rules.learning,
+            dc: Object.fromEntries(Object.entries(dc).filter(([key]) => key !== rank.key)),
+          },
+        }
+      : rules;
+  return {
+    ...r,
+    ranks: r.ranks.filter((_, i) => i !== index),
+    techniqueBudget,
+    ...(techniqueRules ? { techniqueRules } : {}),
+  };
 }
 
 export const moveRank = (r: RulesetInput, index: number, delta: number): RulesetInput => ({
