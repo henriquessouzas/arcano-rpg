@@ -1,0 +1,22 @@
+# Dependências e build
+node_modules/
+.next/
+dist/
+coverage/
+.turbo/
+.vercel/
+
+# Segredos e configuração local
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Lore e material do mestre: fica no banco do site, nunca no repositório
+*.pdf
+lore/
+privado/
+
+# Sistema
+.DS_Store
+Thumbs.db
