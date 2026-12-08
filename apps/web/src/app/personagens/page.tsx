@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonPrimary } from "@/components/form";
+import { Portrait } from "@/features/appearance/Portrait";
 import { listMyCharacters } from "@/features/characters/queries";
 import { StatusBadge } from "@/features/characters/StatusBadge";
 import { requireSession } from "@/lib/supabase/session";
@@ -35,16 +36,21 @@ export default async function PersonagensPage() {
             <li key={c.id}>
               <Link
                 href={`/personagens/${c.id}`}
-                className="lift block rounded-2xl border border-white/10 bg-breu-900/70 p-5 hover:border-white/25"
+                className="lift flex gap-4 rounded-2xl border border-white/10 bg-breu-900/70 p-4 hover:border-white/25"
               >
-                <div className="flex items-center justify-between gap-3">
-                  <span className="font-display text-lg">{c.name}</span>
-                  <StatusBadge status={c.status} livre={!c.campaignId} />
+                <Portrait appearance={c.appearance} name={c.name} className="size-16" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="truncate font-display text-lg">{c.name}</span>
+                    <StatusBadge status={c.status} livre={!c.campaignId} />
+                  </div>
+                  <p className="mt-1 text-sm text-white/50">
+                    {c.campaignName ?? "Personagem livre"}
+                  </p>
+                  {c.story.concept && (
+                    <p className="mt-2 line-clamp-2 text-sm text-white/70">{c.story.concept}</p>
+                  )}
                 </div>
-                <p className="mt-1 text-sm text-white/50">{c.campaignName ?? "Personagem livre"}</p>
-                {c.story.concept && (
-                  <p className="mt-2 line-clamp-2 text-sm text-white/70">{c.story.concept}</p>
-                )}
               </Link>
             </li>
           ))}
