@@ -282,6 +282,25 @@ describe("personagens", () => {
     );
   });
 
+  it("personagem livre é só do dono e não vai para revisão", async () => {
+    const livre = crypto.randomUUID();
+    await t.as(estranho, (db) =>
+      db.query(`insert into characters (id, owner_id, name) values ($1, $2, 'Andarilha')`, [
+        livre,
+        estranho,
+      ]),
+    );
+    await t.as(estranho, async (db) => {
+      await db.query(`update characters set name = 'Andarilha Cinza' where id = $1`, [livre]);
+      await expect(
+        db.query(`update characters set status = 'pendente' where id = $1`, [livre]),
+      ).rejects.toThrow(/characters_livre_sem_revisao/);
+    });
+    await t.as(mestre, async (db) =>
+      expect(await count(db, `select 1 from characters where id = $1`, [livre])).toBe(0),
+    );
+  });
+
   it("observador e estranho não criam fichas", async () => {
     await expect(criarFicha(estranho)).rejects.toThrow(/row-level security/);
   });
