@@ -1,0 +1,17 @@
+{
+  "name": "@arcano/rules",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Motor de regras puro: cálculo, validação de fichas e orçamento de técnicas",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./examples/*": "./examples/*"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}
