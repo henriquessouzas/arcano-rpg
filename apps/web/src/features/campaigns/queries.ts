@@ -156,3 +156,17 @@ export async function previewInvite(
     ? { campaignName: data.campaign_name, role: data.role, isValid: data.is_valid }
     : null;
 }
+
+/** Limites de criação de personagem da mesa (JSON livre, validado por parseCreationRules). */
+export async function getCreationRulesJson(
+  supabase: SupabaseClient,
+  campaignId: string,
+): Promise<unknown> {
+  const { data, error } = await supabase
+    .from("campaigns")
+    .select("creation_rules")
+    .eq("id", campaignId)
+    .maybeSingle<{ creation_rules: unknown }>();
+  if (error) throw fail("os limites de criação", error.message);
+  return data?.creation_rules ?? {};
+}

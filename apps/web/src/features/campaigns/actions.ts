@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import type { ActionState } from "@/components/form";
 import { ARCANO_DEFAULTS } from "@/lib/ruleset";
 import { requireSession } from "@/lib/supabase/session";
+import { creationRulesSchema } from "../characters/creation-rules";
 import { insertCampaignRuleset } from "../rulesets/copy";
 import {
   campaignFormSchema,
@@ -143,4 +144,37 @@ export async function leaveCampaign(campaignId: string): Promise<void> {
     .eq("user_id", session.userId);
   revalidatePath("/campanhas");
   redirect("/campanhas");
+}
+
+/** Mestre define os limites de criação de personagem da mesa. */
+export async function saveCreationRules(
+  campaignId: string,
+  _prev: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const path = `/campanhas/${campaignId}/regras`;
+  const { supabase } = await requireSession(path);
+  const perPlayer = String(form.get("charactersPerPlayer") ?? "").trim();
+  const parsed = creationRulesSchema.safeParse({
+    mode: form.get("mode"),
+    startingRanks: form.getAll("startingRanks").map(String),
+    energies: form.getAll("energies").map(String),
+    customTechniques: form.get("customTechniques") === "on",
+    charactersPerPlayer: perPlayer === "" ? null : Number(perPlayer),
+    note: String(form.get("note") ?? ""),
+  });
+  if (!parsed.success) {
+    return { status: "error", message: "Confira os campos.", fields: fieldErrors(parsed.error) };
+  }
+
+  const { data, error } = await supabase
+    .from("campaigns")
+    .update({ creation_rules: parsed.data })
+    .eq("id", campaignId)
+    .select("id");
+  if (error || data.length === 0)
+    return { status: "error", message: "Só o mestre e o co-mestre mudam os limites desta mesa." };
+
+  revalidatePath(path);
+  return { status: "ok", message: "Limites de criação salvos." };
 }
