@@ -1,8 +1,8 @@
 import { is } from "drizzle-orm";
 import { getTableConfig, PgTable } from "drizzle-orm/pg-core";
 import { expect, it } from "vitest";
-import * as schema from "../schema.js";
-import { createTestDatabase } from "./database.js";
+import * as schema from "../schema";
+import { createTestDatabase } from "./database";
 
 const tables = Object.values(schema as Record<string, unknown>).filter((v): v is PgTable =>
   is(v, PgTable),

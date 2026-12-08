@@ -1,5 +1,5 @@
-import { averageOf } from "../dice/dice.js";
-import type { Ruleset } from "../ruleset/schema.js";
+import { averageOf } from "../dice/dice";
+import type { Ruleset } from "../ruleset/schema";
 
 export interface TechniqueDraft {
   /** Rank da técnica (chave do ruleset). */

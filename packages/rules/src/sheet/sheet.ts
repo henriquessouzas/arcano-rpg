@@ -1,6 +1,6 @@
-import { compileFormula, type FormulaEnv } from "../formula/formula.js";
-import type { Rank, Ruleset } from "../ruleset/schema.js";
-import { characterChoicesSchema, type CharacterChoicesInput } from "./choices.js";
+import { compileFormula, type FormulaEnv } from "../formula/formula";
+import type { Rank, Ruleset } from "../ruleset/schema";
+import { characterChoicesSchema, type CharacterChoicesInput } from "./choices";
 
 export interface AttributeValue {
   readonly key: string;

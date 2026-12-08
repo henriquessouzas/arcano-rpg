@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { averageOf, DiceError, parseDice, roll, rollD20 } from "./dice.js";
+import { averageOf, DiceError, parseDice, roll, rollD20 } from "./dice";
 
 /** Fonte previsível: devolve os valores em sequência. */
 const sequence = (...values: number[]) => {

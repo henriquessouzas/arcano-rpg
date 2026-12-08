@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { compileFormula } from "../formula/formula.js";
+import { compileFormula } from "../formula/formula";
 
 const key = z
   .string()

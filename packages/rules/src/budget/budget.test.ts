@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { rulesetExemplo } from "../../examples/exemplo.js";
-import { rulesetSchema } from "../ruleset/schema.js";
-import { assessTechnique } from "./budget.js";
+import { rulesetExemplo } from "../../examples/exemplo";
+import { rulesetSchema } from "../ruleset/schema";
+import { assessTechnique } from "./budget";
 
 const ruleset = rulesetSchema.parse(rulesetExemplo);
 

@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@theme {
+  --color-breu-950: #07060b;
+  --color-breu-900: #0e0c16;
+  --color-breu-800: #17142a;
+  --color-breu-700: #241f3d;
+  --color-breu-600: #3a3260;
+  --color-arcano-300: #c9b8ff;
+  --color-arcano-400: #a68bff;
+  --color-arcano-500: #8463f5;
+  --color-ouro-400: #f2c46d;
+  --color-sangue-400: #ff6b7a;
+
+  --font-display: "Georgia", "Times New Roman", serif;
+
+  /* curvas fortes: as nativas do CSS são fracas demais para UI */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background:
+    radial-gradient(60rem 40rem at 50% -10%, rgb(132 99 245 / 0.18), transparent 70%),
+    var(--color-breu-950);
+  color: rgb(236 233 245);
+}
+
+/* Troca de etapa do assistente: o painel novo chega de onde o jogador está indo. */
+.step-panel {
+  transition:
+    opacity 220ms var(--ease-out),
+    transform 220ms var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateX(var(--step-from, 12px));
+  }
+}
+
+/* Barra de progresso: só transform, nunca width. */
+.progress-fill {
+  transform-origin: left;
+  transition: transform 300ms var(--ease-in-out);
+}
+
+/* Feedback de toque em botões. */
+.press {
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+.press:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lift {
+    transition: transform 200ms var(--ease-out);
+  }
+  .lift:hover {
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-panel {
+    transition: opacity 220ms var(--ease-out);
+
+    @starting-style {
+      transform: none;
+    }
+  }
+  .press:active,
+  .lift:hover {
+    transform: none;
+  }
+}
