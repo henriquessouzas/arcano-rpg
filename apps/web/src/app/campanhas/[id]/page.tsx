@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MemberList } from "@/features/campaigns/MemberList";
-import { getCampaign, listMembers } from "@/features/campaigns/queries";
+import { InvitePanel } from "@/features/campaigns/InvitePanel";
+import { getCampaign, listInvites, listMembers } from "@/features/campaigns/queries";
 import { RoleBadge } from "@/features/campaigns/RoleBadge";
 import { isGameMaster } from "@/features/campaigns/schema";
 import { requireSession } from "@/lib/supabase/session";
@@ -23,8 +24,11 @@ export default async function CampanhaPage({ params }: Props) {
   // não membro e campanha inexistente dão a mesma resposta: não revela o que existe
   if (!campaign) notFound();
 
-  const members = await listMembers(supabase, id);
   const gm = isGameMaster(campaign.role);
+  const [members, invites] = await Promise.all([
+    listMembers(supabase, id),
+    gm ? listInvites(supabase, id) : Promise.resolve([]),
+  ]);
 
   return (
     <div className="grid gap-8 py-12">
@@ -51,12 +55,7 @@ export default async function CampanhaPage({ params }: Props) {
 
         <aside className="grid h-fit gap-4">
           {gm ? (
-            <section className="rounded-2xl border border-ouro-400/30 bg-breu-900/70 p-5 text-sm">
-              <h2 className="font-display text-lg text-ouro-400">Área do mestre</h2>
-              <p className="mt-2 text-white/60">
-                Convide jogadores e organize a mesa. Fichas e plots chegam nas próximas versões.
-              </p>
-            </section>
+            <InvitePanel campaignId={id} invites={invites} now={Date.now()} />
           ) : (
             <section className="rounded-2xl border border-white/10 bg-breu-900/70 p-5 text-sm">
               <h2 className="font-display text-lg text-arcano-300">Sua parte</h2>
