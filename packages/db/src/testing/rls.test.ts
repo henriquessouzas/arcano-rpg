@@ -254,6 +254,53 @@ describe("personagens", () => {
     expect(row).toEqual({ status: "ajustes", review_note: "Rever perícias" });
   });
 
+  it("ficha pendente ou aprovada fica travada para o dono", async () => {
+    const ficha = await criarFicha(jogadora, "pendente");
+    await expect(
+      t.as(jogadora, (db) =>
+        db.query(`update characters set name = 'Outra' where id = $1`, [ficha]),
+      ),
+    ).rejects.toThrow(/só o mestre pode alterá-la/);
+
+    await t.as(jogadora, (db) =>
+      db.query(`update characters set status = 'rascunho' where id = $1`, [ficha]),
+    );
+    await t.as(jogadora, (db) =>
+      db.query(`update characters set name = 'Outra', status = 'pendente' where id = $1`, [ficha]),
+    );
+
+    await t.as(mestre, (db) =>
+      db.query(`update characters set status = 'aprovado' where id = $1`, [ficha]),
+    );
+    await expect(
+      t.as(jogadora, (db) =>
+        db.query(`update characters set choices = '{"rank":"x"}' where id = $1`, [ficha]),
+      ),
+    ).rejects.toThrow(/só o mestre pode alterá-la/);
+    await t.as(mestre, (db) =>
+      db.query(`update characters set name = 'Corrigida' where id = $1`, [ficha]),
+    );
+  });
+
+  it("personagem livre é só do dono e não vai para revisão", async () => {
+    const livre = crypto.randomUUID();
+    await t.as(estranho, (db) =>
+      db.query(`insert into characters (id, owner_id, name) values ($1, $2, 'Andarilha')`, [
+        livre,
+        estranho,
+      ]),
+    );
+    await t.as(estranho, async (db) => {
+      await db.query(`update characters set name = 'Andarilha Cinza' where id = $1`, [livre]);
+      await expect(
+        db.query(`update characters set status = 'pendente' where id = $1`, [livre]),
+      ).rejects.toThrow(/characters_livre_sem_revisao/);
+    });
+    await t.as(mestre, async (db) =>
+      expect(await count(db, `select 1 from characters where id = $1`, [livre])).toBe(0),
+    );
+  });
+
   it("observador e estranho não criam fichas", async () => {
     await expect(criarFicha(estranho)).rejects.toThrow(/row-level security/);
   });
@@ -266,6 +313,55 @@ describe("personagens", () => {
         db.query(`update characters set campaign_id = $1 where id = $2`, [outra, ficha]),
       ),
     ).rejects.toThrow(/mover a ficha/);
+  });
+});
+
+describe("regras da mesa", () => {
+  async function criarRuleset(owner: string, key: string, isPublic = false): Promise<string> {
+    const id = crypto.randomUUID();
+    await t.as(owner, (db) =>
+      db.query(
+        `insert into rulesets (id, owner_id, key, version, name, data, is_public)
+         values ($1, $2, $3, '1.0.0', 'Regras', '{}', $4)`,
+        [id, owner, key, isPublic],
+      ),
+    );
+    return id;
+  }
+
+  async function usarRuleset(campaignId: string, rulesetId: string, user = mestre) {
+    await t.as(user, (db) =>
+      db.query(`update campaigns set ruleset_id = $1 where id = $2`, [rulesetId, campaignId]),
+    );
+  }
+
+  it("co-mestre edita as regras da mesa; jogador só lê", async () => {
+    const regras = await criarRuleset(mestre, "mesa-um");
+    await usarRuleset(campanha, regras);
+    const code = await convidar(campanha, "comestre");
+    await t.as(estranho, (db) => db.query(`select accept_invite($1)`, [code]));
+
+    await t.as(estranho, (db) =>
+      db.query(`update rulesets set name = 'Regras da casa' where id = $1`, [regras]),
+    );
+    await t.as(jogadora, async (db) => {
+      expect(await one(db, `select name from rulesets where id = $1`, [regras])).toEqual({
+        name: "Regras da casa",
+      });
+      await db.query(`update rulesets set name = 'Hack' where id = $1`, [regras]);
+    });
+    const row = await t.as(mestre, (db) =>
+      one(db, `select name from rulesets where id = $1`, [regras]),
+    );
+    expect(row).toEqual({ name: "Regras da casa" });
+  });
+
+  it("mestre não usa o ruleset privado de outra pessoa, mas usa um público", async () => {
+    const alheio = await criarRuleset(estranho, "segredo");
+    await expect(usarRuleset(campanha, alheio)).rejects.toThrow(/Ruleset indisponível/);
+
+    const publico = await criarRuleset(estranho, "aberto", true);
+    await usarRuleset(campanha, publico);
   });
 });
 

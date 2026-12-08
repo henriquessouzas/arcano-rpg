@@ -1,37 +1,65 @@
 "use client";
 
-import {
-  canSubmit,
-  compatibilityStars,
-  computeSheet,
-  validateCharacter,
-  type Issue,
-  type Ruleset,
-} from "@arcano/rules";
-import { inputClass } from "@/components/form";
+import { canSubmit, computeSheet, validateCharacter, type Ruleset } from "@arcano/rules";
 import { useMemo, useReducer, useRef, type ReactNode } from "react";
+import {
+  allowedEnergies,
+  allowedRanks,
+  creationIssues,
+  type CreationRules,
+} from "../characters/creation-rules";
+import { derivedLabel } from "../characters/labels";
 import {
   conceptMissing,
   initialState,
   issuesForStep,
   STEPS,
   wizardReducer,
-  type WizardAction,
+  type WizardDraft,
   type WizardState,
 } from "./state";
+import {
+  AffinityStep,
+  AttributeStep,
+  ConceptStep,
+  EquipmentStep,
+  IssueList,
+  OriginStep,
+  ReviewStep,
+  SkillStep,
+  StoryStep,
+} from "./steps";
 
-interface StepProps {
+export interface WizardProps {
   readonly ruleset: Ruleset;
-  readonly state: WizardState;
-  readonly dispatch: (action: WizardAction) => void;
+  /** Limites da mesa (ou do personagem livre). Sem limites, vale só o motor de regras. */
+  readonly limits?: CreationRules;
+  readonly initial?: WizardDraft;
+  /** Orientação do mestre mostrada acima das etapas. */
+  readonly note?: string;
+  /** Rodapé da revisão (salvar, enviar) e barra fixa de salvar; recebem o estado atual. */
+  readonly reviewFooter?: (state: WizardState, ready: boolean) => ReactNode;
+  readonly saveBar?: (state: WizardState) => ReactNode;
 }
 
-export function Wizard({ ruleset }: { ruleset: Ruleset }) {
-  const [state, dispatch] = useReducer(wizardReducer, ruleset.ranks[0]?.key ?? "", initialState);
+export function Wizard({ ruleset, limits, initial, note, reviewFooter, saveBar }: WizardProps) {
+  const ranks = limits ? allowedRanks(limits, ruleset) : ruleset.ranks;
+  const energies = limits ? allowedEnergies(limits, ruleset) : ruleset.energies;
+  const [state, dispatch] = useReducer(
+    wizardReducer,
+    ranks[0]?.key ?? ruleset.ranks[0]?.key ?? "",
+    (rank) => initialState(rank, initial),
+  );
   const previousStep = useRef(state.step);
 
   const sheet = useMemo(() => computeSheet(ruleset, state.choices), [ruleset, state.choices]);
-  const issues = useMemo(() => validateCharacter(ruleset, state.choices), [ruleset, state.choices]);
+  const issues = useMemo(
+    () => [
+      ...validateCharacter(ruleset, state.choices),
+      ...(limits ? creationIssues(limits, ruleset, state.choices) : []),
+    ],
+    [ruleset, limits, state.choices],
+  );
 
   const current = STEPS[state.step]!;
   const direction = state.step >= previousStep.current ? 1 : -1;
@@ -40,27 +68,42 @@ export function Wizard({ ruleset }: { ruleset: Ruleset }) {
   const stepIssues = issuesForStep(issues, current.key);
   const isLast = state.step === STEPS.length - 1;
   const ready = canSubmit(issues) && !conceptMissing(state);
+  const step = { ruleset, state, dispatch };
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_18rem]">
       <section>
+        {note && (
+          <p className="mb-6 whitespace-pre-line rounded-xl border border-ouro-400/30 bg-ouro-400/5 px-4 py-3 text-sm text-white/80">
+            <span className="font-medium text-ouro-400">Do mestre: </span>
+            {note}
+          </p>
+        )}
         <ol className="flex flex-wrap gap-2 text-sm">
-          {STEPS.map((s, i) => (
-            <li key={s.key}>
-              <button
-                type="button"
-                onClick={() => dispatch({ type: "go-to", step: i })}
-                aria-current={i === state.step ? "step" : undefined}
-                className={`press rounded-full border px-3 py-1 ${
-                  i === state.step
-                    ? "border-arcano-400 bg-arcano-500/20 text-white"
-                    : "border-white/10 text-white/60 hover:text-white"
-                }`}
-              >
-                {i + 1}. {s.title}
-              </button>
-            </li>
-          ))}
+          {STEPS.map((s, i) => {
+            const pending = issuesForStep(issues, s.key).some((x) => x.severity === "erro");
+            return (
+              <li key={s.key}>
+                <button
+                  type="button"
+                  onClick={() => dispatch({ type: "go-to", step: i })}
+                  aria-current={i === state.step ? "step" : undefined}
+                  className={`press rounded-full border px-3 py-1 ${
+                    i === state.step
+                      ? "border-arcano-400 bg-arcano-500/20 text-white"
+                      : "border-white/10 text-white/60 hover:text-white"
+                  }`}
+                >
+                  {i + 1}. {s.title}
+                  {pending && s.key !== "revisao" && (
+                    <span className="ml-1 text-sangue-400" aria-label="com pendências">
+                      •
+                    </span>
+                  )}
+                </button>
+              </li>
+            );
+          })}
         </ol>
 
         <div className="mt-4 h-1 overflow-hidden rounded-full bg-white/10" aria-hidden>
@@ -77,26 +120,25 @@ export function Wizard({ ruleset }: { ruleset: Ruleset }) {
         >
           <h2 className="font-display text-2xl">{current.title}</h2>
           <div className="mt-6">
-            {current.key === "conceito" && (
-              <ConceptStep ruleset={ruleset} state={state} dispatch={dispatch} />
-            )}
-            {current.key === "afinidades" && (
-              <AffinityStep ruleset={ruleset} state={state} dispatch={dispatch} />
-            )}
-            {current.key === "atributos" && (
-              <AttributeStep ruleset={ruleset} state={state} dispatch={dispatch} />
-            )}
-            {current.key === "pericias" && (
-              <SkillStep ruleset={ruleset} state={state} dispatch={dispatch} />
-            )}
+            {current.key === "conceito" && <ConceptStep {...step} ranks={ranks} />}
+            {current.key === "origem" && <OriginStep {...step} />}
+            {current.key === "afinidades" && <AffinityStep {...step} energies={energies} />}
+            {current.key === "atributos" && <AttributeStep {...step} />}
+            {current.key === "pericias" && <SkillStep {...step} />}
+            {current.key === "equipamento" && <EquipmentStep {...step} />}
+            {current.key === "historia" && <StoryStep {...step} />}
             {current.key === "revisao" && (
-              <ReviewStep issues={issues} ready={ready} state={state} />
+              <ReviewStep
+                issues={issues}
+                state={state}
+                footer={reviewFooter?.(state, ready) ?? <DemoFooter ready={ready} />}
+              />
             )}
           </div>
           {current.key !== "revisao" && <IssueList issues={stepIssues} />}
         </div>
 
-        <div className="mt-6 flex justify-between">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => dispatch({ type: "back" })}
@@ -105,6 +147,7 @@ export function Wizard({ ruleset }: { ruleset: Ruleset }) {
           >
             Voltar
           </button>
+          {saveBar?.(state)}
           {!isLast && (
             <button
               type="button"
@@ -122,7 +165,7 @@ export function Wizard({ ruleset }: { ruleset: Ruleset }) {
         <p className="text-white/60">{sheet.rank.name}</p>
         <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1">
           {Object.entries(sheet.derived).map(([key, value]) => (
-            <Stat key={key} label={key} value={value} />
+            <Stat key={key} label={derivedLabel(key)} value={value} />
           ))}
           {sheet.energies.map((e) => (
             <Stat key={e.key} label={e.name} value={e.pool} />
@@ -139,237 +182,17 @@ export function Wizard({ ruleset }: { ruleset: Ruleset }) {
 function Stat({ label, value }: { label: string; value: number }) {
   return (
     <>
-      <dt className="capitalize text-white/60">{label}</dt>
+      <dt className="text-white/60">{label}</dt>
       <dd className="text-right tabular-nums">{value}</dd>
     </>
   );
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
+function DemoFooter({ ready }: { ready: boolean }) {
   return (
-    <label className="block">
-      <span className="text-sm text-white/70">{label}</span>
-      {children}
-    </label>
-  );
-}
-
-function ConceptStep({ ruleset, state, dispatch }: StepProps) {
-  return (
-    <div className="grid gap-4">
-      <Field label="Nome">
-        <input
-          className={inputClass}
-          value={state.name}
-          onChange={(e) => dispatch({ type: "set-name", name: e.target.value })}
-        />
-      </Field>
-      <Field label="Conceito em uma frase">
-        <textarea
-          className={inputClass}
-          rows={3}
-          value={state.concept}
-          onChange={(e) => dispatch({ type: "set-concept", concept: e.target.value })}
-        />
-      </Field>
-      <Field label="Rank">
-        <select
-          className={inputClass}
-          value={state.choices.rank}
-          onChange={(e) => dispatch({ type: "set-rank", rank: e.target.value })}
-        >
-          {ruleset.ranks.map((r) => (
-            <option key={r.key} value={r.key}>
-              {r.name}
-            </option>
-          ))}
-        </select>
-      </Field>
-      {conceptMissing(state) && <p className="text-sm text-ouro-400">Dê um nome ao personagem.</p>}
-    </div>
-  );
-}
-
-function AffinityStep({ ruleset, state, dispatch }: StepProps) {
-  const chosen = state.choices.affinities ?? [];
-  const [a, b] = chosen;
-  const stars = a && b ? compatibilityStars(ruleset, a, b) : undefined;
-
-  return (
-    <div>
-      <p className="text-sm text-white/70">Escolha até {ruleset.maxAffinities} energias.</p>
-      <div className="mt-4 grid gap-3 sm:grid-cols-3">
-        {ruleset.energies.map((energy) => {
-          const active = chosen.includes(energy.key);
-          return (
-            <button
-              key={energy.key}
-              type="button"
-              aria-pressed={active}
-              onClick={() =>
-                dispatch({
-                  type: "toggle-affinity",
-                  energy: energy.key,
-                  max: ruleset.maxAffinities,
-                })
-              }
-              className={`press lift rounded-xl border p-4 text-left ${
-                active
-                  ? "border-arcano-400 bg-arcano-500/15"
-                  : "border-white/10 hover:border-white/30"
-              }`}
-            >
-              <span className="block font-medium">{energy.name}</span>
-              <span className="text-xs text-white/60">Atributo-chave: {energy.keyAttribute}</span>
-            </button>
-          );
-        })}
-      </div>
-      {stars !== undefined && (
-        <p className="mt-4 text-sm" aria-label={`Compatibilidade: ${stars} de 5`}>
-          Compatibilidade: <span className="text-ouro-400">{"★".repeat(stars)}</span>
-          <span className="text-white/20">{"★".repeat(5 - stars)}</span>
-        </p>
-      )}
-    </div>
-  );
-}
-
-function AttributeStep({ ruleset, state, dispatch }: StepProps) {
-  const base = state.choices.attributes?.base ?? {};
-  const racial = state.choices.attributes?.racial ?? {};
-  return (
-    <div>
-      <p className="text-sm text-white/70">
-        Distribua {ruleset.creation.points} pontos. O bônus racial soma no máximo{" "}
-        {ruleset.creation.racialAttributeMax}.
-      </p>
-      <div className="mt-4 grid gap-2">
-        <div className="grid grid-cols-[1fr_6rem_6rem] gap-3 text-xs text-white/50">
-          <span>Atributo</span>
-          <span>Base</span>
-          <span>Racial</span>
-        </div>
-        {ruleset.attributes.map((attr) => (
-          <div key={attr.key} className="grid grid-cols-[1fr_6rem_6rem] items-center gap-3">
-            <span>
-              {attr.name} <span className="text-white/40">({attr.key})</span>
-            </span>
-            <input
-              type="number"
-              min={0}
-              aria-label={`${attr.name} base`}
-              className={inputClass}
-              value={base[attr.key] ?? 0}
-              onChange={(e) =>
-                dispatch({ type: "set-attribute", key: attr.key, value: e.target.valueAsNumber })
-              }
-            />
-            <input
-              type="number"
-              min={0}
-              aria-label={`${attr.name} racial`}
-              className={inputClass}
-              value={racial[attr.key] ?? 0}
-              onChange={(e) =>
-                dispatch({ type: "set-racial", key: attr.key, value: e.target.valueAsNumber })
-              }
-            />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function SkillStep({ ruleset, state, dispatch }: StepProps) {
-  const skills = state.choices.skills ?? {};
-  const masteries = Object.keys(ruleset.creation.skills);
-  return (
-    <div className="grid gap-2">
-      <p className="text-sm text-white/70">
-        Na criação:{" "}
-        {Object.entries(ruleset.creation.skills)
-          .map(([mastery, count]) => `${count} ${mastery}`)
-          .join(", ")}
-        .
-      </p>
-      {ruleset.skills.map((skill) => (
-        <div key={skill.key} className="grid grid-cols-[1fr_10rem] items-center gap-3">
-          <span>
-            {skill.name} <span className="text-xs text-white/40">{skill.group}</span>
-          </span>
-          <select
-            aria-label={`Maestria em ${skill.name}`}
-            className={inputClass}
-            value={skills[skill.key] ?? ""}
-            onChange={(e) =>
-              dispatch({ type: "set-skill", key: skill.key, mastery: e.target.value || null })
-            }
-          >
-            <option value="">—</option>
-            {masteries.map((m) => (
-              <option key={m} value={m}>
-                {m}
-              </option>
-            ))}
-          </select>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function ReviewStep({
-  issues,
-  ready,
-  state,
-}: {
-  issues: readonly Issue[];
-  ready: boolean;
-  state: WizardState;
-}) {
-  return (
-    <div>
-      {state.concept && <p className="italic text-white/70">“{state.concept}”</p>}
-      {conceptMissing(state) && (
-        <p className="mt-4 text-sm text-ouro-400">Falta o nome do personagem (etapa Conceito).</p>
-      )}
-      <IssueList issues={issues} />
-      {issues.length === 0 && (
-        <p className="mt-4 text-sm text-white/70">Nenhum problema encontrado.</p>
-      )}
-      <button
-        type="button"
-        disabled={!ready}
-        className="press mt-6 rounded-full bg-arcano-500 px-6 py-2 font-medium disabled:cursor-not-allowed disabled:opacity-40"
-        title={ready ? undefined : "Corrija os erros antes de enviar"}
-      >
-        Enviar para o mestre
-      </button>
-      <p className="mt-2 text-xs text-white/40">
-        Demonstração: o envio chega com o login de jogadores.
-      </p>
-    </div>
-  );
-}
-
-function IssueList({ issues }: { issues: readonly Issue[] }) {
-  if (issues.length === 0) return null;
-  return (
-    <ul className="mt-6 grid gap-2 text-sm" aria-live="polite">
-      {issues.map((issue) => (
-        <li
-          key={`${issue.code}-${issue.path ?? ""}`}
-          className={`rounded-lg border px-3 py-2 ${
-            issue.severity === "erro"
-              ? "border-sangue-400/40 bg-sangue-400/10 text-sangue-400"
-              : "border-ouro-400/40 bg-ouro-400/10 text-ouro-400"
-          }`}
-        >
-          {issue.message}
-        </li>
-      ))}
-    </ul>
+    <p className="text-sm text-white/50">
+      {ready ? "Ficha pronta. " : ""}Esta é uma demonstração: entre e crie o personagem em uma mesa
+      ou como personagem livre para salvar.
+    </p>
   );
 }

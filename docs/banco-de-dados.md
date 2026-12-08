@@ -16,18 +16,30 @@ Elas são `security definer` para não recursar na RLS de `campaign_members`, e 
 
 ## Regras principais
 
-| Tabela             | Quem vê                                                            | Quem altera                                                                          |
-| ------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| `campaigns`        | Membros                                                            | Mestres editam; só o dono apaga                                                      |
-| `campaign_members` | Membros                                                            | Mestres gerenciam; o dono não pode ser rebaixado; cada um pode sair                  |
-| `campaign_invites` | Mestres                                                            | Mestres; nunca dão o papel de mestre                                                 |
-| `characters`       | O dono, os mestres, e todos os membros quando aprovada             | O dono e os mestres; só mestres aprovam, pedem ajustes ou escrevem a nota de revisão |
-| `notes`            | Conforme `visibility`: privada, mestre, grupo ou específica        | Só o autor                                                                           |
-| `rulesets`         | O dono, os públicos e os usados por campanhas das quais sou membro | Só o dono                                                                            |
+| Tabela             | Quem vê                                                                         | Quem altera                                                                          |
+| ------------------ | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `campaigns`        | Membros                                                                         | Mestres editam; só o dono apaga                                                      |
+| `campaign_members` | Membros                                                                         | Mestres gerenciam; o dono não pode ser rebaixado; cada um pode sair                  |
+| `campaign_invites` | Mestres                                                                         | Mestres; nunca dão o papel de mestre                                                 |
+| `characters`       | O dono, os mestres, e todos os membros quando aprovada; a ficha livre só o dono | O dono e os mestres; só mestres aprovam, pedem ajustes ou escrevem a nota de revisão |
+| `notes`            | Conforme `visibility`: privada, mestre, grupo ou específica                     | Só o autor                                                                           |
+| `rulesets`         | O dono, os públicos e os usados por campanhas das quais sou membro              | O dono e os mestres da campanha que usa o ruleset                                    |
 
 Entrar numa campanha só acontece por `accept_invite(code)`, que confere validade e limite de usos.
 
 Quem recebe um link de convite ainda não é membro e, pela RLS, não enxerga a campanha. Por isso `invite_preview(code)` devolve só o nome da campanha, o papel oferecido e se o convite ainda vale, para a página de convite mostrar o que a pessoa está aceitando. As duas funções são `security definer` com `search_path` vazio e só podem ser chamadas por usuários logados.
+
+## Regras da mesa
+
+Cada campanha nasce com a própria cópia do ruleset Arcano (`packages/rules/rulesets/arcano.ts`) na tabela `rulesets`, e `campaigns.ruleset_id` aponta para ela. O mestre e o co-mestre editam essa cópia sem afetar outras mesas. Um gatilho impede que a campanha aponte para o ruleset privado de outra pessoa.
+
+`campaigns.creation_rules` guarda os limites de criação da mesa: liberdade total ou ranks iniciais e energias liberadas, técnicas próprias e personagens por jogador. O formato é validado pelo site.
+
+## Fichas
+
+- **Ficha da mesa:** rascunho → pendente (o jogador envia) → aprovada ou com ajustes pedidos (o mestre decide). Pendente, aprovada ou arquivada, só o mestre muda nome e escolhas; o jogador pode retirar o envio para voltar a editar.
+- **Personagem livre:** `campaign_id` nulo, visível só para o dono e sem revisão (fica em rascunho ou arquivado).
+- `choices` guarda só as escolhas (rank, atributos, afinidades, perícias, equipamento) e, na chave `story`, conceito, origem e história. Valores derivados são sempre calculados pelo motor de regras.
 
 ## Testes
 

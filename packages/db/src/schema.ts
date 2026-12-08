@@ -68,6 +68,8 @@ export const campaigns = pgTable("campaigns", {
   name: text("name").notNull(),
   description: text("description"),
   rulesetId: uuid("ruleset_id").references(() => rulesets.id),
+  /** Limites de criação de personagem da mesa; o formato é validado pelo site. */
+  creationRules: jsonb("creation_rules").$type<Record<string, unknown>>().notNull().default({}),
   ...withUpdated,
 });
 
@@ -100,9 +102,8 @@ export const campaignInvites = pgTable("campaign_invites", {
 
 export const characters = pgTable("characters", {
   id: uuid("id").primaryKey().defaultRandom(),
-  campaignId: uuid("campaign_id")
-    .notNull()
-    .references(() => campaigns.id, { onDelete: "cascade" }),
+  /** null = personagem livre, fora de qualquer mesa. */
+  campaignId: uuid("campaign_id").references(() => campaigns.id, { onDelete: "cascade" }),
   ownerId: uuid("owner_id").notNull(),
   name: text("name").notNull(),
   choices: jsonb("choices").$type<CharacterChoicesInput>().notNull(),

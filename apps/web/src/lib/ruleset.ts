@@ -1,17 +1,17 @@
-import { parseRuleset, type Ruleset } from "@arcano/rules";
-import { rulesetExemplo } from "@arcano/rules/examples/exemplo";
+import { parseRuleset, type Ruleset, type RulesetInput } from "@arcano/rules";
+import { rulesetArcano } from "@arcano/rules/rulesets/arcano";
 
-/**
- * Ruleset usado pela demonstração enquanto o site não lê as regras do banco.
- * Falha cedo, no build, se o exemplo deixar de ser válido.
- */
+/** Ponto de partida das mesas novas e regras de quem cria personagem sem mesa. */
+export const ARCANO_DEFAULTS: RulesetInput = rulesetArcano;
+
+/** Falha cedo, no build, se as regras padrão deixarem de ser válidas. */
 function load(): Ruleset {
-  const parsed = parseRuleset(rulesetExemplo);
+  const parsed = parseRuleset(rulesetArcano);
   if (!parsed.ok) {
     const detail = parsed.errors.map((e) => `${e.path}: ${e.message}`).join("\n");
-    throw new Error(`Ruleset de exemplo inválido:\n${detail}`);
+    throw new Error(`Ruleset Arcano inválido:\n${detail}`);
   }
   return parsed.ruleset;
 }
 
-export const demoRuleset: Ruleset = load();
+export const arcanoRuleset: Ruleset = load();
