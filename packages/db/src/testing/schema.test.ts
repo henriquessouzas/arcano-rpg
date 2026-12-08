@@ -21,5 +21,5 @@ it("o schema Drizzle espelha as colunas das migrações", async () => {
     const drizzleColumns = config.columns.map((c) => c.name).sort();
     expect(drizzleColumns, `tabela ${config.name}`).toEqual(dbColumns);
   }
-  expect(tables.length).toBe(8);
+  expect(tables.length).toBe(11);
 });
