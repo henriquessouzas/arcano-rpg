@@ -71,6 +71,7 @@ export default async function PersonagemPage({ params }: Props) {
 
       {owner && (
         <OwnerActions
+          key={character.status}
           id={id}
           status={character.status}
           inCampaign={character.campaignId !== null}
