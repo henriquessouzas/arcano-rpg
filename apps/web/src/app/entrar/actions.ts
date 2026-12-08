@@ -1,19 +1,15 @@
 "use server";
 
+import type { ActionState } from "@/components/form";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { safeNextPath } from "@/lib/auth/next-path";
 import { createSupabase } from "@/lib/supabase/server";
 
-export interface SignInState {
-  readonly status: "idle" | "sent" | "error";
-  readonly message?: string;
-}
-
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Envia um link mágico: sem senha para guardar, o e-mail é a prova de identidade. */
-export async function sendMagicLink(_prev: SignInState, form: FormData): Promise<SignInState> {
+export async function sendMagicLink(_prev: ActionState, form: FormData): Promise<ActionState> {
   const email = String(form.get("email") ?? "").trim();
   if (!EMAIL.test(email)) return { status: "error", message: "Digite um e-mail válido." };
 
@@ -34,7 +30,7 @@ export async function sendMagicLink(_prev: SignInState, form: FormData): Promise
       status: "error",
       message: "Não foi possível enviar o link. Tente de novo em instantes.",
     };
-  return { status: "sent", message: `Enviamos um link para ${email}. Abra no mesmo navegador.` };
+  return { status: "ok", message: `Enviamos um link para ${email}. Abra no mesmo navegador.` };
 }
 
 export async function signOut(): Promise<void> {

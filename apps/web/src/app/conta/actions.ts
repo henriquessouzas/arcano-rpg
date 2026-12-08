@@ -1,15 +1,11 @@
 "use server";
 
+import type { ActionState } from "@/components/form";
 import { revalidatePath } from "next/cache";
 import { createSupabase } from "@/lib/supabase/server";
 
-export interface ProfileState {
-  readonly status: "idle" | "saved" | "error";
-  readonly message?: string;
-}
-
 /** Cria ou atualiza o perfil do usuário logado. A RLS garante que só o próprio perfil muda. */
-export async function saveProfile(_prev: ProfileState, form: FormData): Promise<ProfileState> {
+export async function saveProfile(_prev: ActionState, form: FormData): Promise<ActionState> {
   const displayName = String(form.get("display_name") ?? "").trim();
   if (displayName.length < 1 || displayName.length > 60) {
     return { status: "error", message: "O nome precisa ter de 1 a 60 caracteres." };
@@ -26,5 +22,5 @@ export async function saveProfile(_prev: ProfileState, form: FormData): Promise<
   if (error) return { status: "error", message: "Não foi possível salvar. Tente de novo." };
 
   revalidatePath("/", "layout");
-  return { status: "saved", message: "Perfil salvo." };
+  return { status: "ok", message: "Perfil salvo." };
 }
