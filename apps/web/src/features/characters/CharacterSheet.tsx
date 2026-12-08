@@ -1,4 +1,5 @@
-import { computeSheet, type Ruleset } from "@arcano/rules";
+import { computeSheet, withTechniqueDefaults, type Ruleset } from "@arcano/rules";
+import { TechniqueCard } from "../techniques/TechniqueCard";
 import type { Appearance } from "../appearance/model";
 import { derivedLabel, masteryLabel } from "./labels";
 import type { Character } from "./queries";
@@ -67,6 +68,22 @@ export function CharacterSheet({ character, ruleset }: { character: Character; r
             </ul>
           )}
         </section>
+
+        {choices.techniques.length > 0 && (
+          <section className={card}>
+            <h2 className="font-display text-xl">Técnicas</h2>
+            <div className="mt-3 grid gap-3">
+              {choices.techniques.map((t) => (
+                <TechniqueCard
+                  key={t.id}
+                  ruleset={ruleset}
+                  technique={withTechniqueDefaults(t)}
+                  owner={{ rank: choices.rank, affinities: choices.affinities }}
+                />
+              ))}
+            </div>
+          </section>
+        )}
 
         <AppearanceSection appearance={character.appearance} />
 
