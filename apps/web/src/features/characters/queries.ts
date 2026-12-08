@@ -43,7 +43,10 @@ const COLUMNS =
 const fail = (what: string, message: string) => new Error(`Falha ao carregar ${what}: ${message}`);
 
 function toCharacter(row: Row, ruleset: Ruleset, ownerName: string | null = null): Character {
-  const { choices, story, appearance } = fromStoredChoices(row.choices, ruleset.ranks[0]?.key ?? "");
+  const { choices, story, appearance } = fromStoredChoices(
+    row.choices,
+    ruleset.ranks[0]?.key ?? "",
+  );
   return {
     id: row.id,
     campaignId: row.campaign_id,

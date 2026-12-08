@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Issue } from "@arcano/rules";
+import { DEFAULT_APPEARANCE } from "../appearance/model";
 import { initialState, issuesForStep, STEPS, toDraft, wizardReducer } from "./state";
 
 describe("wizardReducer", () => {
@@ -29,6 +30,15 @@ describe("wizardReducer", () => {
     s = wizardReducer(s, { type: "set-racial", key: "FOR", value: Number.NaN });
     expect(s.choices.attributes?.base).toEqual({ FOR: 30, AGI: 0 });
     expect(s.choices.attributes?.racial).toEqual({ FOR: 0 });
+  });
+
+  it("muda a aparência aos poucos e leva ela no rascunho", () => {
+    let s = initialState("novato");
+    s = wizardReducer(s, { type: "set-appearance", patch: { hair: "longo" } });
+    s = wizardReducer(s, { type: "set-appearance", patch: { hairColor: "#b4492a" } });
+    expect(s.appearance.hair).toBe("longo");
+    expect(s.appearance.hairColor).toBe("#b4492a");
+    expect(toDraft(s).appearance).toEqual(s.appearance);
   });
 
   it("marca e remove perícias", () => {
@@ -74,9 +84,13 @@ describe("história e equipamento", () => {
     const draft = {
       name: "Lia",
       story: { concept: "c", origin: "o", backstory: "b" },
+      appearance: { ...DEFAULT_APPEARANCE, hair: "moicano" as const },
       choices: { rank: "novato", affinities: ["mana"] },
     };
     expect(toDraft(initialState("x", draft))).toEqual(draft);
+    expect(toDraft(initialState("x", { ...draft, appearance: undefined })).appearance).toEqual(
+      DEFAULT_APPEARANCE,
+    );
   });
 });
 
