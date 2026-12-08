@@ -86,7 +86,9 @@ export function TechniqueCard({
       <p>{effectText(ruleset, t)}</p>
       <p className="text-white/60">
         {costText(t)}
-        {above > 0 && owner ? ` (para este personagem: ${castCost(ruleset, t, owner.rank)})` : ""}
+        {above > 0 && owner && t.status !== "teoria"
+          ? ` (para este personagem: ${castCost(ruleset, t, owner.rank)})`
+          : ""}
       </p>
       {t.description && (
         <p className="whitespace-pre-line leading-relaxed text-white/70">{t.description}</p>
