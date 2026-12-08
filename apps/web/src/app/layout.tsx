@@ -20,6 +20,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Link href="/criar-personagem" className="hover:text-white">
               Criar personagem
             </Link>
+            <Link href="/tecnicas" className="hover:text-white">
+              Técnicas
+            </Link>
           </nav>
         </header>
         <main className="mx-auto max-w-5xl px-6 pb-24">{children}</main>
