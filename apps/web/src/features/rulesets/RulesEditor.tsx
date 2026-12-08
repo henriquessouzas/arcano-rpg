@@ -2,7 +2,14 @@
 
 import { parseRuleset, type RulesetInput } from "@arcano/rules";
 import { useActionState, useMemo, useState, type ReactNode } from "react";
-import { buttonGhost, FormMessage, idle, inputClass, SubmitButton } from "@/components/form";
+import {
+  buttonGhost,
+  buttonPrimary,
+  FormMessage,
+  idle,
+  inputClass,
+  SubmitButton,
+} from "@/components/form";
 import { ARCANO_DEFAULTS } from "@/lib/ruleset";
 import { saveCampaignRuleset } from "./actions";
 import {
@@ -94,7 +101,10 @@ export function RulesEditor({
 
       <form action={action} className="flex flex-wrap items-center gap-3">
         <input type="hidden" name="data" value={JSON.stringify(rules)} />
-        <SubmitButton pendingText="Salvando…" className={check.ok ? "" : "opacity-50"}>
+        <SubmitButton
+          pendingText="Salvando…"
+          className={check.ok ? buttonPrimary : `${buttonPrimary} opacity-50`}
+        >
           Salvar regras
         </SubmitButton>
         <button type="button" className={buttonGhost} onClick={() => set(initial)}>
