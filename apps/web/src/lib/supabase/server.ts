@@ -1,6 +1,6 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
-import type { SupabaseClient, User } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { supabaseEnv } from "./env";
 
@@ -21,12 +21,4 @@ export async function createSupabase(): Promise<SupabaseClient | null> {
       },
     },
   });
-}
-
-/** Usuário da requisição atual, validado no servidor do Supabase (não só pelo cookie). */
-export async function currentUser(): Promise<User | null> {
-  const supabase = await createSupabase();
-  if (!supabase) return null;
-  const { data } = await supabase.auth.getUser();
-  return data.user;
 }
