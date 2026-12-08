@@ -1,4 +1,4 @@
-import type { CharacterChoicesInput, Issue } from "@arcano/rules";
+import type { CharacterChoicesInput, Issue, Technique } from "@arcano/rules";
 import { DEFAULT_APPEARANCE, type Appearance } from "../appearance/model";
 import type { Story } from "../characters/schema";
 
@@ -10,6 +10,7 @@ export const STEPS = [
   { key: "afinidades", title: "Afinidades" },
   { key: "atributos", title: "Atributos" },
   { key: "pericias", title: "Perícias" },
+  { key: "tecnicas", title: "Técnicas" },
   { key: "equipamento", title: "Equipamento" },
   { key: "historia", title: "História" },
   { key: "revisao", title: "Revisão" },
@@ -42,6 +43,8 @@ export type WizardAction =
   | { type: "add-item"; item: EquipmentItem }
   | { type: "update-item"; index: number; item: EquipmentItem }
   | { type: "remove-item"; index: number }
+  | { type: "save-technique"; technique: Technique }
+  | { type: "remove-technique"; id: string }
   | { type: "next" }
   | { type: "back" }
   | { type: "go-to"; step: number };
@@ -145,6 +148,21 @@ export function wizardReducer(state: WizardState, action: WizardAction): WizardS
       );
     case "remove-item":
       return withEquipment(state, (items) => items.filter((_, i) => i !== action.index));
+    case "save-technique": {
+      const list = [...(state.choices.techniques ?? [])];
+      const at = list.findIndex((t) => t.id === action.technique.id);
+      if (at >= 0) list[at] = action.technique;
+      else list.push(action.technique);
+      return { ...state, choices: { ...state.choices, techniques: list } };
+    }
+    case "remove-technique":
+      return {
+        ...state,
+        choices: {
+          ...state.choices,
+          techniques: (state.choices.techniques ?? []).filter((t) => t.id !== action.id),
+        },
+      };
     case "next":
       return { ...state, step: clampStep(state.step + 1) };
     case "back":
@@ -185,6 +203,7 @@ const STEP_OF_CODE: Readonly<Record<string, StepKey>> = {
 };
 
 export function stepOfIssue(issue: Issue): StepKey {
+  if (issue.path?.startsWith("techniques")) return "tecnicas";
   return STEP_OF_CODE[issue.code] ?? "revisao";
 }
 
