@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Issue } from "@arcano/rules";
-import { initialState, issuesForStep, STEPS, wizardReducer } from "./state";
+import { initialState, issuesForStep, STEPS, toDraft, wizardReducer } from "./state";
 
 describe("wizardReducer", () => {
   it("navega sem sair dos limites", () => {
@@ -40,16 +40,58 @@ describe("wizardReducer", () => {
   });
 });
 
+describe("história e equipamento", () => {
+  it("edita a história campo a campo", () => {
+    let s = initialState("novato");
+    s = wizardReducer(s, { type: "set-story", field: "origin", value: "Vale de Cinzas" });
+    s = wizardReducer(s, { type: "set-story", field: "backstory", value: "Fugiu da guerra." });
+    expect(s.story).toEqual({
+      concept: "",
+      origin: "Vale de Cinzas",
+      backstory: "Fugiu da guerra.",
+    });
+  });
+
+  it("adiciona, edita e remove itens; ignora nome vazio e raridade vazia", () => {
+    let s = initialState("novato");
+    s = wizardReducer(s, { type: "add-item", item: { name: "  " } });
+    s = wizardReducer(s, { type: "add-item", item: { name: " Espada ", rarity: "" } });
+    s = wizardReducer(s, { type: "add-item", item: { name: "Coroa", rarity: "lendario" } });
+    expect(s.choices.startingEquipment).toEqual([
+      { name: "Espada" },
+      { name: "Coroa", rarity: "lendario" },
+    ]);
+    s = wizardReducer(s, {
+      type: "update-item",
+      index: 0,
+      item: { name: "Espada", rarity: "raro" },
+    });
+    s = wizardReducer(s, { type: "remove-item", index: 1 });
+    expect(s.choices.startingEquipment).toEqual([{ name: "Espada", rarity: "raro" }]);
+  });
+
+  it("começa de um rascunho salvo e devolve o mesmo formato", () => {
+    const draft = {
+      name: "Lia",
+      story: { concept: "c", origin: "o", backstory: "b" },
+      choices: { rank: "novato", affinities: ["mana"] },
+    };
+    expect(toDraft(initialState("x", draft))).toEqual(draft);
+  });
+});
+
 describe("issuesForStep", () => {
   const issues: Issue[] = [
     { severity: "erro", code: "pontos-de-criacao", message: "a" },
     { severity: "aviso", code: "afinidades-instaveis", message: "b" },
     { severity: "erro", code: "codigo-novo", message: "c" },
+    { severity: "erro", code: "raridade-proibida", message: "d" },
   ];
 
   it("agrupa os problemas pela etapa onde se corrigem", () => {
     expect(issuesForStep(issues, "atributos").map((i) => i.message)).toEqual(["a"]);
     expect(issuesForStep(issues, "afinidades").map((i) => i.message)).toEqual(["b"]);
-    expect(issuesForStep(issues, "revisao")).toHaveLength(3);
+    expect(issuesForStep(issues, "equipamento").map((i) => i.message)).toEqual(["d"]);
+    expect(issuesForStep(issues, "revisao")).toHaveLength(4);
   });
 });

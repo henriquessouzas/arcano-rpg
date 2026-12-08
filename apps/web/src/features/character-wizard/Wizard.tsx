@@ -168,8 +168,8 @@ function ConceptStep({ ruleset, state, dispatch }: StepProps) {
         <textarea
           className={inputClass}
           rows={3}
-          value={state.concept}
-          onChange={(e) => dispatch({ type: "set-concept", concept: e.target.value })}
+          value={state.story.concept}
+          onChange={(e) => dispatch({ type: "set-story", field: "concept", value: e.target.value })}
         />
       </Field>
       <Field label="Rank">
@@ -331,7 +331,7 @@ function ReviewStep({
 }) {
   return (
     <div>
-      {state.concept && <p className="italic text-white/70">“{state.concept}”</p>}
+      {state.story.concept && <p className="italic text-white/70">“{state.story.concept}”</p>}
       {conceptMissing(state) && (
         <p className="mt-4 text-sm text-ouro-400">Falta o nome do personagem (etapa Conceito).</p>
       )}
