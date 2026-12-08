@@ -40,6 +40,10 @@ export const inviteFormSchema = z.object({
 });
 export type InviteForm = z.output<typeof inviteFormSchema>;
 
+export const roleChangeSchema = z.object({
+  role: z.enum(ASSIGNABLE_ROLES, { error: "Papel inválido." }),
+});
+
 /** Converte o FormData num objeto simples para os schemas acima. */
 export function formFields(form: FormData, keys: readonly string[]): Record<string, string> {
   return Object.fromEntries(keys.map((key) => [key, String(form.get(key) ?? "")]));

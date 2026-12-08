@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ConfirmButton } from "@/components/ConfirmButton";
+import { leaveCampaign } from "@/features/campaigns/actions";
+import { MemberControls } from "@/features/campaigns/MemberControls";
 import { MemberList } from "@/features/campaigns/MemberList";
 import { InvitePanel } from "@/features/campaigns/InvitePanel";
 import { getCampaign, listInvites, listMembers } from "@/features/campaigns/queries";
@@ -49,7 +52,18 @@ export default async function CampanhaPage({ params }: Props) {
         <section className="rounded-2xl border border-white/10 bg-breu-900/70 p-6">
           <h2 className="font-display text-xl">Membros ({members.length})</h2>
           <div className="mt-4">
-            <MemberList members={members} currentUserId={session.userId} />
+            <MemberList
+              members={members}
+              currentUserId={session.userId}
+              actions={
+                gm
+                  ? (m) =>
+                      m.userId === session.userId ? null : (
+                        <MemberControls campaignId={id} member={m} />
+                      )
+                  : undefined
+              }
+            />
           </div>
         </section>
 
@@ -63,6 +77,11 @@ export default async function CampanhaPage({ params }: Props) {
                 Em breve você cria e envia sua ficha para o mestre por aqui.
               </p>
             </section>
+          )}
+          {campaign.role !== "mestre" && (
+            <form action={leaveCampaign.bind(null, id)} className="justify-self-start">
+              <ConfirmButton confirmText="Confirmar saída">Sair da campanha</ConfirmButton>
+            </form>
           )}
         </aside>
       </div>

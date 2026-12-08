@@ -4,7 +4,13 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ActionState } from "@/components/form";
 import { requireSession } from "@/lib/supabase/session";
-import { campaignFormSchema, fieldErrors, formFields, inviteFormSchema } from "./schema";
+import {
+  campaignFormSchema,
+  fieldErrors,
+  formFields,
+  inviteFormSchema,
+  roleChangeSchema,
+} from "./schema";
 
 /**
  * Cria a campanha e leva o mestre ao painel dela.
@@ -78,4 +84,44 @@ export async function acceptInvite(code: string, _prev: ActionState): Promise<Ac
     };
   }
   redirect(`/campanhas/${data}`);
+}
+
+/** Muda o papel de um membro. A RLS só deixa mestre/co-mestre e nunca mexe no dono. */
+export async function changeMemberRole(
+  campaignId: string,
+  userId: string,
+  form: FormData,
+): Promise<void> {
+  const { supabase } = await requireSession(`/campanhas/${campaignId}`);
+  const parsed = roleChangeSchema.safeParse(formFields(form, ["role"]));
+  if (!parsed.success) return;
+  await supabase
+    .from("campaign_members")
+    .update({ role: parsed.data.role })
+    .eq("campaign_id", campaignId)
+    .eq("user_id", userId);
+  revalidatePath(`/campanhas/${campaignId}`);
+}
+
+/** Tira alguém da campanha (só o mestre; o dono não pode ser removido). */
+export async function removeMember(campaignId: string, userId: string): Promise<void> {
+  const { supabase } = await requireSession(`/campanhas/${campaignId}`);
+  await supabase
+    .from("campaign_members")
+    .delete()
+    .eq("campaign_id", campaignId)
+    .eq("user_id", userId);
+  revalidatePath(`/campanhas/${campaignId}`);
+}
+
+/** O próprio usuário sai da campanha. O dono não sai: ele apagaria a campanha. */
+export async function leaveCampaign(campaignId: string): Promise<void> {
+  const { session, supabase } = await requireSession(`/campanhas/${campaignId}`);
+  await supabase
+    .from("campaign_members")
+    .delete()
+    .eq("campaign_id", campaignId)
+    .eq("user_id", session.userId);
+  revalidatePath("/campanhas");
+  redirect("/campanhas");
 }
