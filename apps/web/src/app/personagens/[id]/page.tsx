@@ -1,6 +1,7 @@
 import { validateCharacter } from "@arcano/rules";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Portrait } from "@/features/appearance/Portrait";
 import { notFound } from "next/navigation";
 import { getCampaign } from "@/features/campaigns/queries";
 import { isGameMaster } from "@/features/campaigns/schema";
@@ -49,17 +50,26 @@ export default async function PersonagemPage({ params }: Props) {
         >
           ← {character.campaignName ?? "Meus personagens"}
         </Link>
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          <h1 className="font-display text-3xl sm:text-4xl">{character.name}</h1>
-          <StatusBadge status={character.status} livre={!character.campaignId} />
+        <div className="mt-4 flex flex-wrap items-center gap-5">
+          <Portrait
+            appearance={character.appearance}
+            name={character.name}
+            className="size-28 sm:size-36"
+          />
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="font-display text-3xl sm:text-4xl">{character.name}</h1>
+              <StatusBadge status={character.status} livre={!character.campaignId} />
+            </div>
+            <p className="mt-1 text-sm text-white/50">
+              {owner ? "Seu personagem" : `De ${character.ownerName ?? "um jogador"}`}
+              {character.campaignName ? ` · ${character.campaignName}` : " · personagem livre"}
+            </p>
+            {character.story.concept && (
+              <p className="mt-3 max-w-2xl italic text-white/70">“{character.story.concept}”</p>
+            )}
+          </div>
         </div>
-        <p className="mt-1 text-sm text-white/50">
-          {owner ? "Seu personagem" : `De ${character.ownerName ?? "um jogador"}`}
-          {character.campaignName ? ` · ${character.campaignName}` : " · personagem livre"}
-        </p>
-        {character.story.concept && (
-          <p className="mt-3 max-w-2xl italic text-white/70">“{character.story.concept}”</p>
-        )}
       </header>
 
       {character.reviewNote && (owner || gm) && (
