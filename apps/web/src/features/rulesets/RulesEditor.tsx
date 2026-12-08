@@ -198,7 +198,7 @@ function RanksSection({ rules, set }: SectionProps) {
         atributo ao subir. Fichas guardam o rank pela chave, então renomear não quebra nada.
       </p>
       <div className="mt-4 overflow-x-auto">
-        <table className="w-full min-w-[56rem] text-left text-sm">
+        <table className="w-full min-w-[60rem] text-left text-sm">
           <thead className="text-xs text-white/50">
             <tr>
               <th className="py-1 pr-2">Nome</th>
@@ -220,7 +220,7 @@ function RanksSection({ rules, set }: SectionProps) {
                   <td className="py-1 pr-2">
                     <input
                       aria-label="Nome do rank"
-                      className={cell}
+                      className={`${cell} min-w-[11rem]`}
                       value={rank.name}
                       onChange={(e) => set(updateRank(rules, i, { name: e.target.value }))}
                     />
