@@ -18,8 +18,10 @@ import {
   type WizardDraft,
   type WizardState,
 } from "./state";
+import { Portrait } from "../appearance/Portrait";
 import {
   AffinityStep,
+  AppearanceStep,
   AttributeStep,
   ConceptStep,
   EquipmentStep,
@@ -121,6 +123,7 @@ export function Wizard({ ruleset, limits, initial, note, reviewFooter, saveBar }
           <h2 className="font-display text-2xl">{current.title}</h2>
           <div className="mt-6">
             {current.key === "conceito" && <ConceptStep {...step} ranks={ranks} />}
+            {current.key === "aparencia" && <AppearanceStep {...step} />}
             {current.key === "origem" && <OriginStep {...step} />}
             {current.key === "afinidades" && <AffinityStep {...step} energies={energies} />}
             {current.key === "atributos" && <AttributeStep {...step} />}
@@ -161,8 +164,15 @@ export function Wizard({ ruleset, limits, initial, note, reviewFooter, saveBar }
       </section>
 
       <aside className="h-fit rounded-2xl border border-white/10 bg-breu-900/70 p-5 text-sm lg:sticky lg:top-6">
-        <h3 className="font-display text-lg text-arcano-300">{state.name.trim() || "Sem nome"}</h3>
-        <p className="text-white/60">{sheet.rank.name}</p>
+        <div className="flex items-center gap-3">
+          <Portrait appearance={state.appearance} className="size-16" />
+          <div className="min-w-0">
+            <h3 className="truncate font-display text-lg text-arcano-300">
+              {state.name.trim() || "Sem nome"}
+            </h3>
+            <p className="text-white/60">{sheet.rank.name}</p>
+          </div>
+        </div>
         <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1">
           {Object.entries(sheet.derived).map(([key, value]) => (
             <Stat key={key} label={derivedLabel(key)} value={value} />

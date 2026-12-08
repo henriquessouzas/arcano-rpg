@@ -3,7 +3,9 @@
 import { compatibilityStars, type Issue, type Ruleset } from "@arcano/rules";
 import { useState, type ReactNode } from "react";
 import { buttonGhost, inputClass } from "@/components/form";
+import { AppearanceEditor } from "@/features/appearance/AppearanceEditor";
 import { masteryLabel } from "@/features/characters/labels";
+import { paletteForEnergy } from "@/features/technique-forge/palette";
 import { conceptMissing, type WizardAction, type WizardState } from "./state";
 
 export interface StepProps {
@@ -19,6 +21,26 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
       {children}
       {hint && <span className="mt-1 block text-xs text-white/40">{hint}</span>}
     </label>
+  );
+}
+
+/** Brilho sugerido: as afinidades do personagem primeiro, depois as outras energias. */
+function glowSwatches(ruleset: Ruleset, affinities: readonly string[]) {
+  const ordered = [
+    ...ruleset.energies.filter((e) => affinities.includes(e.key)),
+    ...ruleset.energies.filter((e) => !affinities.includes(e.key)),
+  ];
+  return ordered.map((e) => ({ hex: paletteForEnergy(e.key)[4] ?? "#9a48ec", label: e.name }));
+}
+
+export function AppearanceStep({ ruleset, state, dispatch }: StepProps) {
+  return (
+    <AppearanceEditor
+      appearance={state.appearance}
+      name={state.name.trim() || undefined}
+      glowSwatches={glowSwatches(ruleset, state.choices.affinities ?? [])}
+      onChange={(patch) => dispatch({ type: "set-appearance", patch })}
+    />
   );
 }
 
