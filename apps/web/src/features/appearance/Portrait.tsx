@@ -1,5 +1,5 @@
 import type { Appearance } from "./model";
-import { renderPortrait } from "./portrait";
+import { renderPortrait } from "./render";
 
 /**
  * Retrato do personagem em SVG. Sem estado e sem efeitos: serve no servidor e no cliente.

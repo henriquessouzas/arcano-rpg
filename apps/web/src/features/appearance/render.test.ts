@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_APPEARANCE, type Appearance } from "./model";
-import { mix, portraitGrid, PORTRAIT_SIZE, renderPortrait } from "./portrait";
+import { mix, portraitGrid, PORTRAIT_SIZE, renderPortrait } from "./render";
 
 const look = (patch: Partial<Appearance> = {}): Appearance => ({ ...DEFAULT_APPEARANCE, ...patch });
 const at = (a: Appearance, x: number, y: number) => portraitGrid(a)[y]![x];

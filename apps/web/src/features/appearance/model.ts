@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /**
  * Aparência do personagem: escolhas de estilo, cores e uma descrição livre.
- * O retrato é desenhado a partir disto (veja `portrait.ts`); nada aqui é imagem enviada.
+ * O retrato é desenhado a partir disto (veja `render.ts`); nada aqui é imagem enviada.
  */
 
 interface Option<K extends string> {
