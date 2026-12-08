@@ -107,8 +107,82 @@ describe("convites e membros", () => {
     ).rejects.toThrow(/inválido ou expirado/);
   });
 
+  it("quem tem o código vê a prévia do convite e entra pela função", async () => {
+    const code = await convidar(campanha, "observador");
+    const previa = await t.as(estranho, (db) =>
+      one<{ campaign_name: string; role: string; is_valid: boolean }>(
+        db,
+        `select * from invite_preview($1)`,
+        [code],
+      ),
+    );
+    expect(previa).toEqual({ campaign_name: "Mesa de teste", role: "observador", is_valid: true });
+
+    await t.as(estranho, (db) => db.query(`select accept_invite($1)`, [code]));
+    const membro = await t.as(estranho, (db) =>
+      one<{ role: string }>(db, `select role from campaign_members where user_id = $1`, [estranho]),
+    );
+    expect(membro?.role).toBe("observador");
+  });
+
+  it("prévia não acha código errado e marca convite esgotado", async () => {
+    await t.as(estranho, async (db) =>
+      expect(await count(db, `select * from invite_preview('nao-existe')`)).toBe(0),
+    );
+    const code = await convidar(campanha);
+    await t.as(mestre, (db) => db.query(`update campaign_invites set max_uses = 1, uses = 1`));
+    const previa = await t.as(estranho, (db) =>
+      one<{ is_valid: boolean }>(db, `select is_valid from invite_preview($1)`, [code]),
+    );
+    expect(previa?.is_valid).toBe(false);
+  });
+
+  it("visitante sem login não usa a prévia", async () => {
+    const code = await convidar(campanha);
+    await expect(
+      t.asAnon((db) => db.query(`select * from invite_preview($1)`, [code])),
+    ).rejects.toThrow(/permission denied/);
+  });
+
   it("convite não pode dar o papel de mestre", async () => {
     await expect(convidar(campanha, "mestre")).rejects.toThrow(/check constraint/);
+  });
+
+  it("mestre promove a co-mestre, que passa a convidar", async () => {
+    await t.as(mestre, (db) =>
+      db.query(`update campaign_members set role = 'comestre' where user_id = $1`, [jogadora]),
+    );
+    const code = await t.as(jogadora, (db) =>
+      one<{ code: string }>(
+        db,
+        `insert into campaign_invites (campaign_id, created_by) values ($1, $2) returning code`,
+        [campanha, jogadora],
+      ),
+    );
+    expect(code?.code).toMatch(/^[0-9a-f]{32}$/);
+  });
+
+  it("jogador não muda papéis nem remove ninguém", async () => {
+    await t.as(jogadora, (db) =>
+      db.query(`update campaign_members set role = 'comestre' where user_id = $1`, [jogadora]),
+    );
+    await t.as(jogadora, (db) =>
+      db.query(`delete from campaign_members where user_id = $1`, [jogador]),
+    );
+    const linhas = await t.as(mestre, (db) =>
+      db.query<{ user_id: string; role: string }>(
+        `select user_id, role from campaign_members where user_id = any($1)`,
+        [[jogadora, jogador]],
+      ),
+    );
+    expect(linhas.rows.map((r) => r.role).sort()).toEqual(["jogador", "jogador"]);
+  });
+
+  it("mestre remove um jogador", async () => {
+    await t.as(mestre, (db) =>
+      db.query(`delete from campaign_members where user_id = $1`, [jogador]),
+    );
+    await t.as(jogador, async (db) => expect(await count(db, `select 1 from campaigns`)).toBe(0));
   });
 
   it("ninguém rebaixa o dono, mas o jogador pode sair", async () => {

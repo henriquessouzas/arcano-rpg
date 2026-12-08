@@ -8,6 +8,7 @@ import {
   type Issue,
   type Ruleset,
 } from "@arcano/rules";
+import { inputClass } from "@/components/form";
 import { useMemo, useReducer, useRef, type ReactNode } from "react";
 import {
   conceptMissing,
@@ -152,9 +153,6 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
     </label>
   );
 }
-
-const inputClass =
-  "mt-1 w-full rounded-lg border border-white/15 bg-breu-950 px-3 py-2 outline-none focus:border-arcano-400";
 
 function ConceptStep({ ruleset, state, dispatch }: StepProps) {
   return (

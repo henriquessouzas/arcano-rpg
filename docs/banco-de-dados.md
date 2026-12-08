@@ -27,6 +27,8 @@ Elas são `security definer` para não recursar na RLS de `campaign_members`, e 
 
 Entrar numa campanha só acontece por `accept_invite(code)`, que confere validade e limite de usos.
 
+Quem recebe um link de convite ainda não é membro e, pela RLS, não enxerga a campanha. Por isso `invite_preview(code)` devolve só o nome da campanha, o papel oferecido e se o convite ainda vale, para a página de convite mostrar o que a pessoa está aceitando. As duas funções são `security definer` com `search_path` vazio e só podem ser chamadas por usuários logados.
+
 ## Testes
 
 `packages/db/src/testing` sobe um Postgres em memória com [PGlite](https://pglite.dev), aplica as migrações e roda as consultas como usuários diferentes (`set role authenticated` + JWT simulado), exatamente como a RLS é avaliada no Supabase. Um teste também confere que o schema Drizzle tem as mesmas colunas das migrações.

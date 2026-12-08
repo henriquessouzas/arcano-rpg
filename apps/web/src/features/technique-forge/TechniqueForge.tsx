@@ -2,6 +2,7 @@
 
 import { EFFECT_KEYS, EFFECTS, type EffectKey } from "@arcano/fx";
 import { assessTechnique, DiceError, type BudgetReport, type Ruleset } from "@arcano/rules";
+import { inputClass } from "@/components/form";
 import { useMemo, useState } from "react";
 import { EffectCanvas } from "./EffectCanvas";
 import { paletteForEnergy } from "./palette";
@@ -21,9 +22,6 @@ const VERDICT: Record<BudgetReport["verdict"], { text: string; className: string
     className: "border-white/15 bg-white/5 text-white/70",
   },
 };
-
-const inputClass =
-  "mt-1 w-full rounded-lg border border-white/15 bg-breu-950 px-3 py-2 outline-none focus:border-arcano-400";
 
 function assess(ruleset: Ruleset, draft: Parameters<typeof assessTechnique>[1]) {
   try {

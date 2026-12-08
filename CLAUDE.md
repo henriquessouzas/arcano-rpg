@@ -12,7 +12,8 @@ Plataforma web para mestres e jogadores do RPG. A análise e a proposta completa
 
 - Gitflow simplificado, descrito em `CONTRIBUTING.md`. `develop` é a branch padrão; `main` só recebe releases.
 - Nunca faça push em `main` ou `develop`: crie `feature/*`, `fix/*`, `docs/*` ou `chore/*` a partir de `develop` e abra pull request.
-- Features e correções entram por squash merge; releases (`develop` → `main`) por merge commit.
+- Todos os pull requests entram por merge commit (features, correções e releases).
+- Cada branch entrega uma funcionalidade completa em vários commits pequenos e focados; não abra PR de branch com um ou dois commits grandes.
 - Mensagens no padrão Conventional Commits, em português.
 
 ## Licença e conteúdo

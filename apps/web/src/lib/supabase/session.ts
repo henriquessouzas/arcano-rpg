@@ -1,4 +1,5 @@
 import "server-only";
+import { redirect } from "next/navigation";
 import { cache } from "react";
 import { createSupabase } from "./server";
 
@@ -30,3 +31,13 @@ export const getSession = cache(async (): Promise<Session | null> => {
     displayName: data?.display_name ?? null,
   };
 });
+
+/**
+ * Sessão obrigatória: sem login, manda para /entrar e volta para `next` depois.
+ * Devolve também o cliente do Supabase, já autenticado como o usuário.
+ */
+export async function requireSession(next: string) {
+  const [session, supabase] = await Promise.all([getSession(), createSupabase()]);
+  if (!session || !supabase) redirect(`/entrar?next=${encodeURIComponent(next)}`);
+  return { session, supabase };
+}

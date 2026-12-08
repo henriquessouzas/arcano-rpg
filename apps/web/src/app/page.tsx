@@ -29,12 +29,20 @@ export default function Home() {
           Crie personagens guiado pelas regras da mesa, envie para o mestre revisar e acompanhe a
           campanha num só lugar.
         </p>
-        <Link
-          href="/criar-personagem"
-          className="press mt-10 inline-block rounded-full bg-arcano-500 px-7 py-3 font-medium text-white hover:bg-arcano-400"
-        >
-          Experimentar a criação de personagem
-        </Link>
+        <div className="mt-10 flex flex-wrap justify-center gap-3">
+          <Link
+            href="/criar-personagem"
+            className="press inline-block rounded-full bg-arcano-500 px-7 py-3 font-medium text-white hover:bg-arcano-400"
+          >
+            Experimentar a criação de personagem
+          </Link>
+          <Link
+            href="/campanhas"
+            className="press inline-block rounded-full border border-white/15 px-7 py-3 font-medium text-white/85 hover:border-arcano-400 hover:text-white"
+          >
+            Abrir uma campanha
+          </Link>
+        </div>
       </section>
 
       <section className="grid gap-4 sm:grid-cols-3">

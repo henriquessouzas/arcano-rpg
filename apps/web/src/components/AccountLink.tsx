@@ -14,8 +14,13 @@ export async function AccountLink() {
     );
   }
   return (
-    <Link href="/conta" className="text-arcano-300 hover:text-white">
-      {session.displayName ?? "Minha conta"}
-    </Link>
+    <>
+      <Link href="/campanhas" className="hover:text-white">
+        Campanhas
+      </Link>
+      <Link href="/conta" className="text-arcano-300 hover:text-white">
+        {session.displayName ?? "Minha conta"}
+      </Link>
+    </>
   );
 }

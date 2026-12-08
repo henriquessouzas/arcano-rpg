@@ -25,7 +25,9 @@ git switch -c feature/minha-funcionalidade
 git push -u origin feature/minha-funcionalidade
 ```
 
-Abra o pull request para `develop` e faça **squash merge**. A branch é apagada automaticamente depois do merge.
+Uma branch entrega uma funcionalidade completa, dividida em commits pequenos: cada commit é um passo que faz sentido sozinho (migração, consultas, ação do servidor, componente, testes, documentação) e deixa o projeto passando no CI.
+
+Abra o pull request para `develop` quando a funcionalidade estiver pronta e faça **merge commit**, para que os commits da branch fiquem no histórico. A branch é apagada automaticamente depois do merge.
 
 ## Release
 
@@ -36,7 +38,7 @@ Abra o pull request para `develop` e faça **squash merge**. A branch é apagada
 ## Hotfix
 
 1. Crie `hotfix/<nome>` a partir de `main`.
-2. Pull request para `main` (squash), depois um pull request de `main` para `develop` (merge commit) para levar a correção de volta.
+2. Pull request para `main` (merge commit), depois um pull request de `main` para `develop` (merge commit) para levar a correção de volta.
 
 ## Mensagens de commit
 
@@ -51,10 +53,10 @@ test: cobre os limites de empilhamento
 chore: atualiza dependências
 ```
 
-No squash merge, o título do pull request vira a mensagem do commit, então ele segue o mesmo padrão.
+O título do pull request segue o mesmo padrão.
 
 ## Regras do repositório
 
 - `main` e `develop` são protegidas: exigem pull request, não aceitam push forçado e não podem ser apagadas.
-- Merges permitidos: **squash** (features e correções) e **merge commit** (releases). Rebase merge está desativado.
+- Todos os pull requests entram por **merge commit**. Até a v0.1, as features entravam por squash; daí em diante, o histórico mostra cada commit. Rebase merge está desativado.
 - Nada de lore, fichas ou material do mestre no repositório. Veja o `.gitignore`.
