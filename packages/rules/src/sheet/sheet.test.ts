@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { rulesetExemplo } from "../../examples/exemplo.js";
-import { rulesetSchema } from "../ruleset/schema.js";
-import type { CharacterChoicesInput } from "./choices.js";
-import { canSubmit, compatibilityStars, computeSheet, validateCharacter } from "./sheet.js";
+import { rulesetExemplo } from "../../examples/exemplo";
+import { rulesetSchema } from "../ruleset/schema";
+import type { CharacterChoicesInput } from "./choices";
+import { canSubmit, compatibilityStars, computeSheet, validateCharacter } from "./sheet";
 
 const ruleset = rulesetSchema.parse(rulesetExemplo);
 

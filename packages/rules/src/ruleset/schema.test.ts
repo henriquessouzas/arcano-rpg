@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { rulesetExemplo } from "../../examples/exemplo.js";
-import { parseRuleset } from "./schema.js";
+import { rulesetExemplo } from "../../examples/exemplo";
+import { parseRuleset } from "./schema";
 
 describe("parseRuleset", () => {
   it("aceita o ruleset de exemplo", () => {

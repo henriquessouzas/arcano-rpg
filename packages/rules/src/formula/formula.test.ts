@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compileFormula, evaluateFormula, FormulaError } from "./formula.js";
+import { compileFormula, evaluateFormula, FormulaError } from "./formula";
 
 const env = { vars: { CON: 20, "rank.pvBonus": 20, value: 48 } };
 

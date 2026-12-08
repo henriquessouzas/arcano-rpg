@@ -1,4 +1,4 @@
-import type { RulesetInput } from "../src/ruleset/schema.js";
+import type { RulesetInput } from "../src/ruleset/schema";
 
 /**
  * Ruleset fictício para testes e demonstração.
