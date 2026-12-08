@@ -1,6 +1,7 @@
 import { compileFormula, type FormulaEnv } from "../formula/formula";
 import type { Rank, Ruleset } from "../ruleset/schema";
 import { characterChoicesSchema, type CharacterChoicesInput } from "./choices";
+import { techniqueSetIssues } from "../technique/checks";
 
 export interface AttributeValue {
   readonly key: string;
@@ -292,6 +293,13 @@ export function validateCharacter(
       );
     }
   });
+
+  issues.push(
+    ...techniqueSetIssues(ruleset, choices.techniques, {
+      rank: choices.rank,
+      affinities: choices.affinities,
+    }),
+  );
 
   return issues;
 }

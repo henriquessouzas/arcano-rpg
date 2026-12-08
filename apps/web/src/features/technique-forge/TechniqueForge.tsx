@@ -1,7 +1,13 @@
 "use client";
 
 import { EFFECT_KEYS, EFFECTS, type EffectKey } from "@arcano/fx";
-import { assessTechnique, DiceError, type BudgetReport, type Ruleset } from "@arcano/rules";
+import {
+  assessTechnique,
+  DiceError,
+  type BudgetReport,
+  type Ruleset,
+  type TechniqueInput,
+} from "@arcano/rules";
 import { inputClass } from "@/components/form";
 import { useMemo, useState } from "react";
 import { EffectCanvas } from "./EffectCanvas";
@@ -23,7 +29,7 @@ const VERDICT: Record<BudgetReport["verdict"], { text: string; className: string
   },
 };
 
-function assess(ruleset: Ruleset, draft: Parameters<typeof assessTechnique>[1]) {
+function assess(ruleset: Ruleset, draft: TechniqueInput) {
   try {
     return { report: assessTechnique(ruleset, draft) };
   } catch (error) {
@@ -44,10 +50,13 @@ export function TechniqueForge({ ruleset }: { ruleset: Ruleset }) {
 
   const palette = useMemo(() => paletteForEnergy(energy), [energy]);
   const result = assess(ruleset, {
+    id: "forja",
+    name,
+    energy,
     rank,
     damage: damage.trim() || undefined,
     cost,
-    area,
+    reach: area ? "area" : "distancia",
     cooldown,
   });
   const budget = ruleset.techniqueBudget[rank];
@@ -176,9 +185,7 @@ export function TechniqueForge({ ruleset }: { ruleset: Ruleset }) {
               </p>
               <dl className="mt-4 grid grid-cols-2 gap-y-1">
                 <dt className="text-white/60">Dano médio</dt>
-                <dd className="text-right tabular-nums">
-                  {result.report.expected.damage.toFixed(1)}
-                </dd>
+                <dd className="text-right tabular-nums">{result.report.average.toFixed(1)}</dd>
                 {budget && (
                   <>
                     <dt className="text-white/60">Referência do rank</dt>
