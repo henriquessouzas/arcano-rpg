@@ -16,14 +16,16 @@ Elas são `security definer` para não recursar na RLS de `campaign_members`, e 
 
 ## Regras principais
 
-| Tabela             | Quem vê                                                                         | Quem altera                                                                          |
-| ------------------ | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `campaigns`        | Membros                                                                         | Mestres editam; só o dono apaga                                                      |
-| `campaign_members` | Membros                                                                         | Mestres gerenciam; o dono não pode ser rebaixado; cada um pode sair                  |
-| `campaign_invites` | Mestres                                                                         | Mestres; nunca dão o papel de mestre                                                 |
-| `characters`       | O dono, os mestres, e todos os membros quando aprovada; a ficha livre só o dono | O dono e os mestres; só mestres aprovam, pedem ajustes ou escrevem a nota de revisão |
-| `notes`            | Conforme `visibility`: privada, mestre, grupo ou específica                     | Só o autor                                                                           |
-| `rulesets`         | O dono, os públicos e os usados por campanhas das quais sou membro              | O dono e os mestres da campanha que usa o ruleset                                    |
+| Tabela             | Quem vê                                                                              | Quem altera                                                                          |
+| ------------------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| `campaigns`        | Membros                                                                              | Mestres editam; só o dono apaga                                                      |
+| `campaign_members` | Membros                                                                              | Mestres gerenciam; o dono não pode ser rebaixado; cada um pode sair                  |
+| `campaign_invites` | Mestres                                                                              | Mestres; nunca dão o papel de mestre                                                 |
+| `characters`       | O dono, os mestres, e todos os membros quando aprovada; a ficha livre só o dono      | O dono e os mestres; só mestres aprovam, pedem ajustes ou escrevem a nota de revisão |
+| `notes`            | Conforme `visibility`: privada, mestre, grupo ou específica                          | Só o autor                                                                           |
+| `library_books`    | Todos os logados; livros "só mestres" para quem é mestre ou co-mestre de alguma mesa | Editores da biblioteca                                                               |
+| `library_pages`    | Como o livro, e o capítulo "só mestres" segue a mesma regra                          | Editores da biblioteca                                                               |
+| `rulesets`         | O dono, os públicos e os usados por campanhas das quais sou membro                   | O dono e os mestres da campanha que usa o ruleset                                    |
 
 Entrar numa campanha só acontece por `accept_invite(code)`, que confere validade e limite de usos.
 
@@ -40,6 +42,21 @@ Cada campanha nasce com a própria cópia do ruleset Arcano (`packages/rules/rul
 - **Ficha da mesa:** rascunho → pendente (o jogador envia) → aprovada ou com ajustes pedidos (o mestre decide). Pendente, aprovada ou arquivada, só o mestre muda nome e escolhas; o jogador pode retirar o envio para voltar a editar.
 - **Personagem livre:** `campaign_id` nulo, visível só para o dono e sem revisão (fica em rascunho ou arquivado).
 - `choices` guarda só as escolhas (rank, atributos, afinidades, perícias, equipamento) e, na chave `story`, conceito, origem e história. Na chave `appearance` fica o visual: estilos e cores do retrato e a descrição física. O retrato em pixel art é desenhado no navegador a partir dessas escolhas; nenhuma imagem é guardada. Na lista `techniques` ficam as técnicas do personagem (rank, energia e síntese, execução, efeito, custo, situação de aprendizado e animação); orçamento, CD de aprendizado e custo acima do rank são calculados pelo motor de regras a partir de `techniqueRules` do ruleset. Valores derivados são sempre calculados pelo motor de regras.
+
+## Biblioteca
+
+Livro de Regras, Livro do Mestre e História do Mundo moram em `library_books` e `library_pages` (um capítulo por linha, texto em Markdown). A migração cria só os livros vazios: o conteúdo é escrito pelo site, nunca vai para o repositório.
+
+- `audience` (`todos` ou `mestres`) vale para o livro e para cada capítulo. `private.is_gm_anywhere()` responde se o usuário é mestre ou co-mestre de alguma mesa.
+- Só quem está em `library_editors` escreve. Esse papel não é concedido pela API: adicione o usuário pelo SQL Editor do Supabase:
+
+  ```sql
+  insert into public.library_editors (user_id)
+  select id from auth.users where email = 'voce@exemplo.com';
+  ```
+
+- `search_library(q)` faz busca de texto completo em português (`websearch_to_tsquery`, título com peso maior) e devolve um trecho com os termos entre « e ». Roda com a RLS de quem busca, então nunca mostra capítulo que a pessoa não pode ler.
+- O site importa um Markdown grande (colado ou arquivo .md) quebrando um capítulo por título `#`.
 
 ## Testes
 
