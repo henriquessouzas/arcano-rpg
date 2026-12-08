@@ -10,6 +10,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@arcano/fx": "*",
     "@arcano/rules": "*",
     "next": "^16.5.1",
     "react": "^19.3.1",
