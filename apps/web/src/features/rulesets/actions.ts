@@ -3,7 +3,6 @@
 import { parseRuleset } from "@arcano/rules";
 import { revalidatePath } from "next/cache";
 import type { ActionState } from "@/components/form";
-import { ARCANO_DEFAULTS } from "@/lib/ruleset";
 import { requireSession } from "@/lib/supabase/session";
 import { getCampaign } from "../campaigns/queries";
 import { isGameMaster } from "../campaigns/schema";
@@ -75,17 +74,4 @@ export async function saveCampaignRuleset(
   revalidatePath(path);
   revalidatePath(`/campanhas/${campaignId}`);
   return { status: "ok", message: "Regras salvas. Valem para as próximas fichas desta mesa." };
-}
-
-/** Volta as regras da mesa para o Arcano padrão. */
-export async function resetCampaignRuleset(
-  campaignId: string,
-  prev: ActionState,
-): Promise<ActionState> {
-  const form = new FormData();
-  form.set("data", JSON.stringify(ARCANO_DEFAULTS));
-  const result = await saveCampaignRuleset(campaignId, prev, form);
-  return result.status === "ok"
-    ? { status: "ok", message: "Regras restauradas para o Arcano padrão." }
-    : result;
 }
