@@ -47,7 +47,12 @@ export default async function EditarPersonagemPage({ params, searchParams }: Pro
         limits={limits}
         note={limits.note || undefined}
         savedNotice={salvo === "1"}
-        initial={{ name: character.name, story: character.story, choices: character.choices }}
+        initial={{
+          name: character.name,
+          story: character.story,
+          appearance: character.appearance,
+          choices: character.choices,
+        }}
       />
     </div>
   );

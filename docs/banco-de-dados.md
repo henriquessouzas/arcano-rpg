@@ -39,7 +39,7 @@ Cada campanha nasce com a própria cópia do ruleset Arcano (`packages/rules/rul
 
 - **Ficha da mesa:** rascunho → pendente (o jogador envia) → aprovada ou com ajustes pedidos (o mestre decide). Pendente, aprovada ou arquivada, só o mestre muda nome e escolhas; o jogador pode retirar o envio para voltar a editar.
 - **Personagem livre:** `campaign_id` nulo, visível só para o dono e sem revisão (fica em rascunho ou arquivado).
-- `choices` guarda só as escolhas (rank, atributos, afinidades, perícias, equipamento) e, na chave `story`, conceito, origem e história. Valores derivados são sempre calculados pelo motor de regras.
+- `choices` guarda só as escolhas (rank, atributos, afinidades, perícias, equipamento) e, na chave `story`, conceito, origem e história. Na chave `appearance` fica o visual: estilos e cores do retrato e a descrição física. O retrato em pixel art é desenhado no navegador a partir dessas escolhas; nenhuma imagem é guardada. Valores derivados são sempre calculados pelo motor de regras.
 
 ## Testes
 

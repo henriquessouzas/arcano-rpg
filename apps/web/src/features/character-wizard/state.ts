@@ -1,9 +1,11 @@
 import type { CharacterChoicesInput, Issue } from "@arcano/rules";
+import { DEFAULT_APPEARANCE, type Appearance } from "../appearance/model";
 import type { Story } from "../characters/schema";
 
 /** Etapas do assistente, na ordem em que aparecem. */
 export const STEPS = [
   { key: "conceito", title: "Conceito" },
+  { key: "aparencia", title: "Aparência" },
   { key: "origem", title: "Origem" },
   { key: "afinidades", title: "Afinidades" },
   { key: "atributos", title: "Atributos" },
@@ -24,12 +26,14 @@ export interface WizardState {
   readonly step: number;
   readonly name: string;
   readonly story: Story;
+  readonly appearance: Appearance;
   readonly choices: CharacterChoicesInput;
 }
 
 export type WizardAction =
   | { type: "set-name"; name: string }
   | { type: "set-story"; field: keyof Story; value: string }
+  | { type: "set-appearance"; patch: Partial<Appearance> }
   | { type: "set-rank"; rank: string }
   | { type: "toggle-affinity"; energy: string; max: number }
   | { type: "set-attribute"; key: string; value: number }
@@ -45,6 +49,7 @@ export type WizardAction =
 export interface WizardDraft {
   readonly name: string;
   readonly story: Story;
+  readonly appearance?: Appearance;
   readonly choices: CharacterChoicesInput;
 }
 
@@ -55,6 +60,7 @@ export function initialState(rank: string, draft?: WizardDraft): WizardState {
     step: 0,
     name: draft?.name ?? "",
     story: draft?.story ?? emptyStory,
+    appearance: draft?.appearance ?? DEFAULT_APPEARANCE,
     choices: draft?.choices ?? {
       rank,
       attributes: { base: {}, racial: {}, progression: {} },
@@ -104,6 +110,8 @@ export function wizardReducer(state: WizardState, action: WizardAction): WizardS
       return { ...state, name: action.name };
     case "set-story":
       return { ...state, story: { ...state.story, [action.field]: action.value } };
+    case "set-appearance":
+      return { ...state, appearance: { ...state.appearance, ...action.patch } };
     case "set-rank":
       return { ...state, choices: { ...state.choices, rank: action.rank } };
     case "toggle-affinity": {
@@ -150,6 +158,7 @@ export function wizardReducer(state: WizardState, action: WizardAction): WizardS
 export const toDraft = (state: WizardState): WizardDraft => ({
   name: state.name,
   story: state.story,
+  appearance: state.appearance,
   choices: state.choices,
 });
 

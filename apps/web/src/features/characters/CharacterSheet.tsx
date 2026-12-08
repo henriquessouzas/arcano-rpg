@@ -1,4 +1,5 @@
 import { computeSheet, type Ruleset } from "@arcano/rules";
+import type { Appearance } from "../appearance/model";
 import { derivedLabel, masteryLabel } from "./labels";
 import type { Character } from "./queries";
 
@@ -67,6 +68,8 @@ export function CharacterSheet({ character, ruleset }: { character: Character; r
           )}
         </section>
 
+        <AppearanceSection appearance={character.appearance} />
+
         {(story.origin || story.backstory) && (
           <section className={card}>
             <h2 className="font-display text-xl">História</h2>
@@ -104,6 +107,35 @@ export function CharacterSheet({ character, ruleset }: { character: Character; r
         )}
       </aside>
     </div>
+  );
+}
+
+function AppearanceSection({ appearance }: { appearance: Appearance }) {
+  const facts = [
+    ["Idade aparente", appearance.age],
+    ["Altura", appearance.height],
+    ["Porte", appearance.build],
+  ].filter(([, value]) => value);
+  if (facts.length === 0 && !appearance.features) return null;
+  return (
+    <section className={card}>
+      <h2 className="font-display text-xl">Aparência</h2>
+      {facts.length > 0 && (
+        <dl className="mt-3 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-3">
+          {facts.map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-white/50">{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {appearance.features && (
+        <p className="mt-3 whitespace-pre-line leading-relaxed text-white/80">
+          {appearance.features}
+        </p>
+      )}
+    </section>
   );
 }
 

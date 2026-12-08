@@ -37,7 +37,7 @@ Sem configuração o site roda sem login. Para ativar:
 
 Com o login ativo aparecem as campanhas (`/campanhas`): quem cria vira mestre, gera links de convite com papel, validade e limite de usos, e gerencia os membros. Quem abre o link (`/convite/<código>`) vê a campanha e o papel antes de entrar.
 
-Cada mesa tem a própria cópia das regras do Arcano, que o mestre ajusta em **Regras da mesa** (ranks, atributos, fórmulas, energias, perícias e limites de criação). Os jogadores criam personagens na mesa e enviam para o mestre aprovar; fora de uma mesa dá para criar um personagem livre, com menos opções.
+Cada mesa tem a própria cópia das regras do Arcano, que o mestre ajusta em **Regras da mesa** (ranks, atributos, fórmulas, energias, perícias e limites de criação). Os jogadores criam personagens na mesa e enviam para o mestre aprovar; fora de uma mesa dá para criar um personagem livre, com menos opções. Cada personagem tem um retrato em pixel art montado no editor de aparência (rosto, cabelo, roupa, acessórios, fundo e brilho da energia), além da descrição física.
 
 O login é por link mágico no e-mail, sem senha. A sessão é renovada pelo `proxy.ts` a cada requisição, e o acesso aos dados é decidido pelas políticas RLS do banco.
 

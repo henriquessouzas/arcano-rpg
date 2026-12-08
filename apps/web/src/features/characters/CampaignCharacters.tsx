@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Portrait } from "../appearance/Portrait";
 import type { Character } from "./queries";
 import { StatusBadge } from "./StatusBadge";
 
@@ -11,7 +12,8 @@ function Row({ c, showOwner }: { c: Character; showOwner: boolean }) {
         href={`/personagens/${c.id}`}
         className="flex items-center justify-between gap-3 rounded-lg px-2 py-2 hover:bg-white/5"
       >
-        <span>
+        <span className="flex min-w-0 items-center gap-3">
+          <Portrait appearance={c.appearance} className="size-9 rounded-md" />
           {c.name}
           {showOwner && c.ownerName && (
             <span className="ml-2 text-sm text-white/50">{c.ownerName}</span>

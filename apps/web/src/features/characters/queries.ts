@@ -5,6 +5,7 @@ import { arcanoRuleset } from "@/lib/ruleset";
 import { getCreationRulesJson } from "../campaigns/queries";
 import { getCampaignRuleset } from "../rulesets/queries";
 import { parseCreationRules, STANDALONE_RULES, type CreationRules } from "./creation-rules";
+import type { Appearance } from "../appearance/model";
 import { fromStoredChoices, type CharacterStatus, type Story } from "./schema";
 import type { CharacterChoices } from "@arcano/rules";
 
@@ -21,6 +22,7 @@ export interface Character {
   readonly reviewNote: string | null;
   readonly choices: CharacterChoices;
   readonly story: Story;
+  readonly appearance: Appearance;
   readonly updatedAt: string;
 }
 
@@ -41,7 +43,10 @@ const COLUMNS =
 const fail = (what: string, message: string) => new Error(`Falha ao carregar ${what}: ${message}`);
 
 function toCharacter(row: Row, ruleset: Ruleset, ownerName: string | null = null): Character {
-  const { choices, story } = fromStoredChoices(row.choices, ruleset.ranks[0]?.key ?? "");
+  const { choices, story, appearance } = fromStoredChoices(
+    row.choices,
+    ruleset.ranks[0]?.key ?? "",
+  );
   return {
     id: row.id,
     campaignId: row.campaign_id,
@@ -53,6 +58,7 @@ function toCharacter(row: Row, ruleset: Ruleset, ownerName: string | null = null
     reviewNote: row.review_note,
     choices,
     story,
+    appearance,
     updatedAt: row.updated_at,
   };
 }
