@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { safeNextPath } from "@/lib/auth/next-path";
 import { supabaseEnv } from "@/lib/supabase/env";
-import { currentUser } from "@/lib/supabase/server";
+import { getSession } from "@/lib/supabase/session";
 import { SignInForm } from "./SignInForm";
 
 export const metadata: Metadata = { title: "Entrar" };
@@ -18,7 +18,7 @@ export default async function EntrarPage({
 }) {
   const params = await searchParams;
   const next = safeNextPath(params.next);
-  if (await currentUser()) redirect(next);
+  if (await getSession()) redirect(next);
 
   const error = typeof params.erro === "string" ? ERRORS[params.erro] : undefined;
 

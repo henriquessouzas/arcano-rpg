@@ -21,7 +21,9 @@ export async function refreshSession(request: NextRequest): Promise<NextResponse
     },
   });
 
-  // getUser (e não getSession) valida o token no Supabase e dispara a renovação
-  await supabase.auth.getUser();
+  // getClaims confere a assinatura do token com a chave pública do projeto (JWKS, em cache),
+  // sem ida ao servidor a cada requisição, e renova a sessão quando o token expira.
+  // Nunca use getSession aqui: ela não valida o token.
+  await supabase.auth.getClaims();
   return response;
 }

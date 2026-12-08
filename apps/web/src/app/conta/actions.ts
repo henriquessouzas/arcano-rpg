@@ -16,12 +16,13 @@ export async function saveProfile(_prev: ProfileState, form: FormData): Promise<
   }
 
   const supabase = await createSupabase();
-  const user = supabase ? (await supabase.auth.getUser()).data.user : null;
-  if (!supabase || !user) return { status: "error", message: "Sua sessão expirou. Entre de novo." };
+  const userId = supabase ? (await supabase.auth.getClaims()).data?.claims.sub : undefined;
+  if (!supabase || !userId)
+    return { status: "error", message: "Sua sessão expirou. Entre de novo." };
 
   const { error } = await supabase
     .from("profiles")
-    .upsert({ id: user.id, display_name: displayName }, { onConflict: "id" });
+    .upsert({ id: userId, display_name: displayName }, { onConflict: "id" });
   if (error) return { status: "error", message: "Não foi possível salvar. Tente de novo." };
 
   revalidatePath("/", "layout");
