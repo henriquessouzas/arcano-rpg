@@ -35,6 +35,8 @@ Sem configuração o site roda sem login. Para ativar:
 2. Em **Authentication > URL Configuration**, use `http://localhost:3000` como Site URL e adicione `http://localhost:3000/auth/confirm` às Redirect URLs.
 3. Copie `apps/web/.env.example` para `apps/web/.env.local` e preencha a URL e a publishable key do projeto (**Project Settings > API**).
 
+Com o login ativo aparecem as campanhas (`/campanhas`): quem cria vira mestre, gera links de convite com papel, validade e limite de usos, e gerencia os membros. Quem abre o link (`/convite/<código>`) vê a campanha e o papel antes de entrar.
+
 O login é por link mágico no e-mail, sem senha. A sessão é renovada pelo `proxy.ts` a cada requisição, e o acesso aos dados é decidido pelas políticas RLS do banco.
 
 ## Contribuindo
