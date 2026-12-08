@@ -3,7 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ActionState } from "@/components/form";
+import { ARCANO_DEFAULTS } from "@/lib/ruleset";
 import { requireSession } from "@/lib/supabase/session";
+import { insertCampaignRuleset } from "../rulesets/copy";
 import {
   campaignFormSchema,
   fieldErrors,
@@ -25,14 +27,31 @@ export async function createCampaign(_prev: ActionState, form: FormData): Promis
   }
 
   const id = crypto.randomUUID();
+  // Toda mesa nasce com a própria cópia das regras do Arcano, que o mestre ajusta depois.
+  const rulesetId = await insertCampaignRuleset(
+    supabase,
+    session.userId,
+    id,
+    parsed.data.name,
+    ARCANO_DEFAULTS,
+  );
+  if (!rulesetId)
+    return {
+      status: "error",
+      message: "Não foi possível preparar as regras da mesa. Tente de novo.",
+    };
+
   const { error } = await supabase.from("campaigns").insert({
     id,
     owner_id: session.userId,
     name: parsed.data.name,
     description: parsed.data.description,
+    ruleset_id: rulesetId,
   });
-  if (error)
+  if (error) {
+    await supabase.from("rulesets").delete().eq("id", rulesetId);
     return { status: "error", message: "Não foi possível criar a campanha. Tente de novo." };
+  }
 
   redirect(`/campanhas/${id}`);
 }
