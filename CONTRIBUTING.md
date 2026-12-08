@@ -4,14 +4,14 @@ O projeto segue um **gitflow simplificado**. Ninguém faz push direto em `main` 
 
 ## Branches
 
-| Branch | Para quê |
-|---|---|
-| `main` | Versões estáveis. Só recebe merge de `develop` (ou de `hotfix/*`) |
-| `develop` | Branch padrão. Integra o trabalho em andamento |
-| `feature/<nome>` | Uma funcionalidade nova. Sai de `develop` e volta para `develop` |
-| `fix/<nome>` | Correção de bug. Sai de `develop` e volta para `develop` |
-| `hotfix/<nome>` | Correção urgente em produção. Sai de `main` e volta para `main` e para `develop` |
-| `docs/<nome>`, `chore/<nome>` | Documentação e manutenção, como `feature/*` |
+| Branch                        | Para quê                                                                         |
+| ----------------------------- | -------------------------------------------------------------------------------- |
+| `main`                        | Versões estáveis. Só recebe merge de `develop` (ou de `hotfix/*`)                |
+| `develop`                     | Branch padrão. Integra o trabalho em andamento                                   |
+| `feature/<nome>`              | Uma funcionalidade nova. Sai de `develop` e volta para `develop`                 |
+| `fix/<nome>`                  | Correção de bug. Sai de `develop` e volta para `develop`                         |
+| `hotfix/<nome>`               | Correção urgente em produção. Sai de `main` e volta para `main` e para `develop` |
+| `docs/<nome>`, `chore/<nome>` | Documentação e manutenção, como `feature/*`                                      |
 
 Nomes em minúsculas com hífens: `feature/assistente-de-criacao`, `fix/calculo-de-pv`.
 
