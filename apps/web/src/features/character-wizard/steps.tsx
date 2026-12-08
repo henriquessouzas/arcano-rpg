@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 import { buttonGhost, inputClass } from "@/components/form";
 import { AppearanceEditor } from "@/features/appearance/AppearanceEditor";
 import { masteryLabel } from "@/features/characters/labels";
-import { paletteForEnergy } from "@/features/technique-forge/palette";
+import { paletteForEnergy } from "@/features/techniques/palette";
 import { conceptMissing, type WizardAction, type WizardState } from "./state";
 
 export interface StepProps {
