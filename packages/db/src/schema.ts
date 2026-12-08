@@ -1,0 +1,142 @@
+/**
+ * Tipos das tabelas para consultas com Drizzle.
+ * A fonte da verdade é supabase/migrations (inclusive RLS); este arquivo espelha as colunas.
+ */
+import type { CharacterChoicesInput, RulesetInput } from "@arcano/rules";
+import {
+  boolean,
+  integer,
+  jsonb,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+export const campaignRole = pgEnum("campaign_role", [
+  "mestre",
+  "comestre",
+  "jogador",
+  "observador",
+]);
+export const characterStatus = pgEnum("character_status", [
+  "rascunho",
+  "pendente",
+  "ajustes",
+  "aprovado",
+  "arquivado",
+]);
+export const noteVisibility = pgEnum("note_visibility", [
+  "privada",
+  "mestre",
+  "grupo",
+  "especifica",
+]);
+
+const timestamps = {
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+};
+const withUpdated = {
+  ...timestamps,
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+};
+
+export const profiles = pgTable("profiles", {
+  id: uuid("id").primaryKey(),
+  displayName: text("display_name").notNull(),
+  avatarUrl: text("avatar_url"),
+  ...withUpdated,
+});
+
+export const rulesets = pgTable("rulesets", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  ownerId: uuid("owner_id").notNull(),
+  key: text("key").notNull(),
+  version: text("version").notNull(),
+  name: text("name").notNull(),
+  data: jsonb("data").$type<RulesetInput>().notNull(),
+  sourceId: uuid("source_id"),
+  isPublic: boolean("is_public").notNull().default(false),
+  ...timestamps,
+});
+
+export const campaigns = pgTable("campaigns", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  ownerId: uuid("owner_id").notNull(),
+  name: text("name").notNull(),
+  description: text("description"),
+  rulesetId: uuid("ruleset_id").references(() => rulesets.id),
+  ...withUpdated,
+});
+
+export const campaignMembers = pgTable(
+  "campaign_members",
+  {
+    campaignId: uuid("campaign_id")
+      .notNull()
+      .references(() => campaigns.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").notNull(),
+    role: campaignRole("role").notNull(),
+    joinedAt: timestamp("joined_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.campaignId, t.userId] })],
+);
+
+export const campaignInvites = pgTable("campaign_invites", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  campaignId: uuid("campaign_id")
+    .notNull()
+    .references(() => campaigns.id, { onDelete: "cascade" }),
+  code: text("code").notNull().unique(),
+  role: campaignRole("role").notNull().default("jogador"),
+  createdBy: uuid("created_by").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  maxUses: integer("max_uses"),
+  uses: integer("uses").notNull().default(0),
+  ...timestamps,
+});
+
+export const characters = pgTable("characters", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  campaignId: uuid("campaign_id")
+    .notNull()
+    .references(() => campaigns.id, { onDelete: "cascade" }),
+  ownerId: uuid("owner_id").notNull(),
+  name: text("name").notNull(),
+  choices: jsonb("choices").$type<CharacterChoicesInput>().notNull(),
+  status: characterStatus("status").notNull().default("rascunho"),
+  reviewNote: text("review_note"),
+  ...withUpdated,
+});
+
+export const notes = pgTable("notes", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  campaignId: uuid("campaign_id")
+    .notNull()
+    .references(() => campaigns.id, { onDelete: "cascade" }),
+  authorId: uuid("author_id").notNull(),
+  title: text("title").notNull(),
+  body: text("body").notNull().default(""),
+  visibility: noteVisibility("visibility").notNull().default("privada"),
+  ...withUpdated,
+});
+
+export const noteShares = pgTable(
+  "note_shares",
+  {
+    noteId: uuid("note_id")
+      .notNull()
+      .references(() => notes.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.noteId, t.userId] })],
+);
+
+export type CampaignRole = (typeof campaignRole.enumValues)[number];
+export type CharacterStatus = (typeof characterStatus.enumValues)[number];
+export type NoteVisibility = (typeof noteVisibility.enumValues)[number];
+export type Campaign = typeof campaigns.$inferSelect;
+export type Character = typeof characters.$inferSelect;
+export type Note = typeof notes.$inferSelect;
