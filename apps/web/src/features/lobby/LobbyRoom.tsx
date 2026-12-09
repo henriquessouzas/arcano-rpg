@@ -131,6 +131,7 @@ export function LobbyRoom({
     () => avatars[0]?.id ?? (me.gm ? "mestre" : "simples"),
   );
   const [light, setLight] = useState(false);
+  const [zoomed, setZoomed] = useState(false);
   const [boardOpen, setBoardOpen] = useState(false);
   const [say, setSay] = useState("");
   const [sayError, setSayError] = useState<string | null>(null);
@@ -138,6 +139,8 @@ export function LobbyRoom({
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const worldRef = useRef<HTMLDivElement>(null);
+  const zoomRef = useRef(zoomed);
   const tagRefs = useRef(new Map<string, HTMLDivElement>());
   const channelRef = useRef<RealtimeChannel | null>(null);
   const keys = useRef(new Set<string>());
@@ -151,7 +154,13 @@ export function LobbyRoom({
 
   lobbyRef.current = lobby;
   lightRef.current = light;
+  zoomRef.current = zoomed;
   visitorsRef.current = visitors;
+
+  // ---- tela estreita (celular): começa aproximado, seguindo o seu personagem
+  useEffect(() => {
+    if ((stageRef.current?.clientWidth ?? 1000) < 640) setZoomed(true);
+  }, []);
 
   // ---- avatar escolhido (lembrado neste navegador)
   const storeKey = `sala:${campaignId}:avatar`;
@@ -401,6 +410,9 @@ export function LobbyRoom({
     let sinceTrack = 0;
     let lastSent = "";
     let frameSkip = 0;
+    let camX = 0;
+    let camY = 0;
+    let camReady = false;
 
     const spritesOf = (look: AvatarLook) => {
       const k = lookKey(look);
@@ -494,15 +506,38 @@ export function LobbyRoom({
         });
       }
       people.sort((a, b) => a.y - b.y);
+      // câmera: aproximada, segue o seu personagem sem sair dos limites do mapa
+      const stage = stageRef.current;
+      const world = worldRef.current;
+      const cw = stage?.clientWidth ?? WIDTH;
+      const z = zoomRef.current ? Math.min(3.2, Math.max(1.6, 2.6 / (cw / WIDTH))) : 1;
+      if (world) {
+        if (z === 1) {
+          world.style.transform = "";
+          camReady = false;
+        } else if (w) {
+          const ch = cw * (HEIGHT / WIDTH);
+          const k = cw / WIDTH;
+          const tx = Math.min(0, Math.max(cw - cw * z, cw / 2 - w.x * k * z));
+          const ty = Math.min(0, Math.max(ch - ch * z, ch / 2 - w.y * k * z));
+          // primeiro quadro vai direto; depois, desliza (suaviza o tranco dos passos)
+          const f = camReady ? Math.min(1, dt * 8) : 1;
+          camX += (tx - camX) * f;
+          camY += (ty - camY) * f;
+          camReady = true;
+          world.style.transform = `translate(${camX}px, ${camY}px) scale(${z})`;
+        }
+      }
       for (const p of people) {
         drawShadow(ctx, p.x, p.y);
         const img = spritesOf(p.look)[p.dir][p.pose];
-        ctx.drawImage(img, Math.round(p.x - 8), Math.round(p.y - 18));
+        ctx.drawImage(img, Math.round(p.x - 8), Math.round(p.y - 22));
         const tag = tagRefs.current.get(p.id);
         if (tag) {
           tag.style.left = `${(p.x / WIDTH) * 100}%`;
-          tag.style.top = `${((p.y - 19) / HEIGHT) * 100}%`;
+          tag.style.top = `${((p.y - 23) / HEIGHT) * 100}%`;
           tag.style.zIndex = String(Math.round(p.y));
+          tag.style.scale = String(1 / z); // nomes e balões ficam do mesmo tamanho com zoom
         }
       }
 
@@ -607,49 +642,51 @@ export function LobbyRoom({
           onKeyUp={onKey(false)}
           onBlur={() => keys.current.clear()}
           aria-label={`Sala da mesa: ${scene.label}. Clique para andar; com a sala em foco, use WASD ou as setas.`}
-          className="relative overflow-hidden rounded-2xl border border-white/10 bg-black outline-none focus-visible:ring-2 focus-visible:ring-arcano-400"
+          className="relative overflow-hidden rounded-xl border border-white/10 bg-black shadow-[0_20px_60px_-20px_rgb(0_0_0/0.8)] outline-none focus-visible:ring-2 focus-visible:ring-arcano-400"
         >
-          <canvas
-            ref={canvasRef}
-            width={WIDTH}
-            height={HEIGHT}
-            onClick={onClick}
-            className="block w-full cursor-pointer [image-rendering:pixelated]"
-          />
-          <div className="pointer-events-none absolute inset-0">
-            {people.map((p) => {
-              const pop = popups.get(p.userId);
-              return (
-                <div
-                  key={p.userId}
-                  ref={(el) => {
-                    if (el) tagRefs.current.set(p.userId, el);
-                    else tagRefs.current.delete(p.userId);
-                  }}
-                  className="absolute flex -translate-x-1/2 -translate-y-full flex-col items-center gap-0.5"
-                  style={{ left: "-100%", top: 0 }}
-                >
-                  {pop?.bubble && (
-                    <p className="mb-1 max-w-48 rounded-lg bg-white px-2 py-1 text-center text-xs leading-snug text-breu-950 shadow">
-                      {pop.bubble.text}
-                    </p>
-                  )}
-                  {pop?.emote && <span className="text-xl leading-none">{pop.emote.glyph}</span>}
-                  {pop?.dice && (
-                    <span className="rounded bg-breu-950/90 px-1.5 text-xs font-semibold text-amber-200">
-                      {pop.dice.text}
-                    </span>
-                  )}
-                  <span
-                    className={`whitespace-nowrap rounded px-1 text-[10px] leading-tight ${
-                      p.gm ? "bg-arcano-700/80 text-white" : "bg-black/55 text-white/90"
-                    }`}
+          <div ref={worldRef} className="origin-top-left">
+            <canvas
+              ref={canvasRef}
+              width={WIDTH}
+              height={HEIGHT}
+              onClick={onClick}
+              className="block w-full cursor-pointer [image-rendering:pixelated]"
+            />
+            <div className="pointer-events-none absolute inset-0">
+              {people.map((p) => {
+                const pop = popups.get(p.userId);
+                return (
+                  <div
+                    key={p.userId}
+                    ref={(el) => {
+                      if (el) tagRefs.current.set(p.userId, el);
+                      else tagRefs.current.delete(p.userId);
+                    }}
+                    className="absolute flex origin-bottom -translate-x-1/2 -translate-y-full flex-col items-center gap-0.5"
+                    style={{ left: "-100%", top: 0 }}
                   >
-                    {p.userId === me.userId ? "Você" : p.name}
-                  </span>
-                </div>
-              );
-            })}
+                    {pop?.bubble && (
+                      <p className="mb-1 max-w-48 rounded-lg bg-white px-2 py-1 text-center text-xs leading-snug text-breu-950 shadow">
+                        {pop.bubble.text}
+                      </p>
+                    )}
+                    {pop?.emote && <span className="text-xl leading-none">{pop.emote.glyph}</span>}
+                    {pop?.dice && (
+                      <span className="rounded bg-breu-950/90 px-1.5 text-xs font-semibold text-amber-200">
+                        {pop.dice.text}
+                      </span>
+                    )}
+                    <span
+                      className={`whitespace-nowrap rounded px-1 text-[10px] leading-tight ${
+                        p.gm ? "bg-arcano-700/80 text-white" : "bg-black/55 text-white/90"
+                      }`}
+                    >
+                      {p.userId === me.userId ? "Você" : p.name}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
           <span
             className="absolute right-2 top-2 flex items-center gap-1.5 rounded bg-black/60 px-2 py-0.5 text-[11px] text-white/80"
@@ -686,10 +723,20 @@ export function LobbyRoom({
               {e.glyph}
             </button>
           ))}
-          <label className="ml-auto flex items-center gap-2 text-xs text-white/60">
-            <input type="checkbox" checked={light} onChange={toggleLight} />
-            Modo leve
-          </label>
+          <div className="ml-auto flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setZoomed((z) => !z)}
+              aria-pressed={zoomed}
+              className="press rounded-lg border border-white/10 px-2.5 py-1 text-xs text-white/70 hover:border-white/30"
+            >
+              {zoomed ? "Ver a sala toda" : "Aproximar"}
+            </button>
+            <label className="flex items-center gap-2 text-xs text-white/60">
+              <input type="checkbox" checked={light} onChange={toggleLight} />
+              Modo leve
+            </label>
+          </div>
         </div>
 
         {me.canWrite ? (
@@ -727,8 +774,8 @@ export function LobbyRoom({
       </div>
 
       <aside className="grid h-fit gap-4">
-        <section className="rounded-2xl border border-white/10 bg-breu-900/70 p-4">
-          <h2 className="text-sm text-white/50">Na sala agora ({people.length})</h2>
+        <section className="rounded-xl border border-white/10 bg-breu-900/70 p-4">
+          <h2 className="font-display text-base">Na sala agora ({people.length})</h2>
           {gmHere && <p className="mt-1 text-xs text-arcano-300">O mestre está aqui.</p>}
           <ul className="mt-2 grid gap-1 text-sm">
             {people.map((p) => (
@@ -757,6 +804,14 @@ export function LobbyRoom({
               <option value="simples">Sem personagem</option>
             </select>
           </label>
+          {avatars.length === 0 && (
+            <p className="mt-2 text-xs text-white/50">
+              Seu personagem aparece aqui com a aparência que você escolheu.{" "}
+              <a href="/criar-personagem" className="text-arcano-300 underline underline-offset-2">
+                Criar um personagem
+              </a>
+            </p>
+          )}
         </section>
 
         {me.gm && <GmControls state={lobby} onChange={changeLobby} />}
