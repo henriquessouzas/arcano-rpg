@@ -99,141 +99,182 @@ export function drawAvatar(look: AvatarLook, dir: Direction, pose: Pose): Frame 
   const side = dir === "direita";
   const back = dir === "cima";
   const sit = pose === "sentado";
-  const y0 = sit ? 2 : 0; // sentado, o corpo desce um pouco
-  const inset = look.build === "esguio" ? 1 : look.build === "largo" ? -1 : 0;
+  const dy = sit ? 2 : 0; // sentado, cabeça e tronco descem
+  const wide = look.build === "largo" ? 1 : 0;
+  const thin = look.build === "esguio" ? 1 : 0;
 
-  // ---- pernas (atrás do corpo)
-  const pants = dark(look.top, 0.6);
-  const boots = shade(OUTLINE, "#4a3a30", 0.4);
+  const pants = dark(look.top, 0.62);
+  const boots = shade(OUTLINE, "#5a4636", 0.45);
+  const sleeve = look.outer ?? look.top;
+
+  // ---- pernas
   if (sit) {
-    c.rect(4, 15, 8, 3, OUTLINE);
-    c.rect(5, 15, 6, 2, pants);
-    c.rect(5, 17, 2, 1, boots);
-    c.rect(9, 17, 2, 1, boots);
+    // coxas para a frente, botas embaixo
+    if (side) {
+      c.rect(6, 15, 7, 4, OUTLINE);
+      c.rect(7, 16, 5, 1, pants);
+      c.rect(10, 17, 2, 1, boots);
+    } else {
+      c.rect(4, 15, 8, 5, OUTLINE);
+      c.rect(5, 16, 2, 2, pants);
+      c.rect(9, 16, 2, 2, pants);
+      c.rect(5, 18, 2, 1, boots);
+      c.rect(9, 18, 2, 1, boots);
+    }
+  } else if (side) {
+    const swing = pose === "passo1" ? 1 : pose === "passo2" ? -1 : 0;
+    for (const [lx, s] of [
+      [6, -swing],
+      [8, swing],
+    ] as const) {
+      c.rect(lx - 1 + s, 15, 4, 5, OUTLINE);
+      c.rect(lx + s, 16, 2, 2, pants);
+      c.rect(lx + s, 18, 2, 1, boots);
+    }
   } else {
-    const lift = (leg: 0 | 1) =>
-      (pose === "passo1" && leg === 0) || (pose === "passo2" && leg === 1) ? 1 : 0;
-    const legs: [number, 0 | 1][] = side
-      ? [
-          [6, 0],
-          [8, 1],
-        ]
-      : [
-          [5, 0],
-          [9, 1],
-        ];
-    for (const [lx, leg] of legs) {
-      const up = lift(leg);
-      c.rect(lx - 1, 16 - up, 4, 4, OUTLINE);
-      c.rect(lx, 16 - up, 2, 2, pants);
+    for (const [lx, lifted] of [
+      [5, pose === "passo1"],
+      [9, pose === "passo2"],
+    ] as const) {
+      const up = lifted ? 1 : 0;
+      c.rect(lx - 1, 15, 4, 5 - up, OUTLINE);
+      c.rect(lx, 16, 2, 2 - up, pants);
       c.rect(lx, 18 - up, 2, 1, boots);
     }
   }
 
-  // ---- corpo
-  const bx = 3 + inset;
-  const bw = 10 - inset * 2;
-  c.rect(bx, 9 + y0, bw, 8 - (sit ? 1 : 0), OUTLINE);
-  c.rect(bx + 1, 10 + y0, bw - 2, 6 - (sit ? 1 : 0), look.top);
-  c.rect(bx + 1, 15 + y0 - (sit ? 1 : 0), bw - 2, 1, dark(look.top));
-  if (look.outer) {
-    const o = look.outer;
-    if (back) c.rect(bx + 1, 10 + y0, bw - 2, 6 - (sit ? 1 : 0), o);
-    else if (side) c.rect(bx + 1, 10 + y0, 3, 6 - (sit ? 1 : 0), o);
-    else {
-      c.rect(bx + 1, 10 + y0, 2, 6 - (sit ? 1 : 0), o);
-      c.rect(bx + bw - 3, 10 + y0, 2, 6 - (sit ? 1 : 0), o);
+  // ---- tronco
+  if (side) {
+    c.rect(5 - wide, 9 + dy, 6 + wide * 2, 8 - dy, OUTLINE);
+    c.rect(6 - wide, 10 + dy, 4 + wide * 2, 6 - dy, look.top);
+    c.rect(6 - wide, 15, 4 + wide * 2, 1, dark(look.top));
+    if (look.outer) c.rect(6 - wide, 10 + dy, 2, 6 - dy, look.outer);
+  } else {
+    const x0 = 4 + thin - wide;
+    const w = 8 - thin * 2 + wide * 2;
+    c.rect(x0, 9 + dy, w, 8 - dy, OUTLINE);
+    c.rect(x0 + 1, 10 + dy, w - 2, 6 - dy, look.top);
+    c.rect(x0 + 1, 15, w - 2, 1, dark(look.top));
+    if (look.outer) {
+      if (back) c.rect(x0 + 1, 10 + dy, w - 2, 6 - dy, look.outer);
+      else {
+        c.rect(x0 + 1, 10 + dy, 2, 6 - dy, look.outer);
+        c.rect(x0 + w - 3, 10 + dy, 2, 6 - dy, look.outer);
+      }
     }
+    if (!back) c.dot(7, 10 + dy, dark(look.top, 0.2)); // gola
   }
-  // mãos
-  if (!back) {
-    if (side) c.dot(9, 13 + y0, look.skin);
-    else {
-      c.dot(bx + 1, 14 + y0, look.skin);
-      c.dot(bx + bw - 2, 14 + y0, look.skin);
+
+  // ---- braços
+  if (side) {
+    const swing = sit ? 0 : pose === "passo1" ? -1 : pose === "passo2" ? 1 : 0;
+    const ax = 7 + swing;
+    c.rect(ax, 10 + dy, 2, 4, dark(sleeve, 0.2));
+    c.dot(ax + 2, 11 + dy, OUTLINE);
+    c.rect(ax, 14 + dy, 2, 1, look.skin);
+    c.rect(ax, 15 + dy, 2, 1, OUTLINE);
+  } else {
+    const l = 3 + thin - wide;
+    const r = 12 - thin + wide;
+    for (const ax of [l, r]) {
+      c.rect(ax - (ax === l ? 1 : 0), 10 + dy, 2, 6, OUTLINE);
+      c.rect(ax, 10 + dy, 1, 4, dark(sleeve, 0.1));
+      c.rect(ax, 14 + dy, 1, 1, back ? dark(sleeve, 0.1) : look.skin);
     }
   }
 
-  // ---- cabeça
-  const hy = y0;
-  const skinDark = dark(look.skin, 0.25);
-  c.rect(3, hy + 1, 10, 9, OUTLINE);
-  c.rect(4, hy + 2, 8, 7, look.skin);
-  c.rect(4, hy + 8, 8, 1, skinDark);
+  // ---- cabeça (cabelo volumoso fica atrás, em volta dela)
+  const hy = dy;
+  if (look.hairShape === "volume") {
+    c.rect(2, Math.max(0, hy - 1), 12, back ? 11 : 8, OUTLINE);
+    c.rect(3, hy, 10, back ? 9 : 6, look.hair);
+  }
+  c.rect(3, hy, 10, 10, OUTLINE);
+  c.rect(4, hy + 1, 8, 8, look.skin);
+  c.rect(4, hy + 8, 8, 1, dark(look.skin, 0.22));
 
   const hair = look.hair;
   const hairDark = dark(hair, 0.3);
+  const hairLight = shade(hair, "#ffffff", 0.28);
   const shape = look.hairShape;
 
-  // cabelo comprido cai por trás dos ombros
+  // comprido e rabo caem por trás
   if (shape === "longo") {
-    if (back) c.rect(4, hy + 2, 8, 11, hair);
-    else if (side) c.rect(3, hy + 3, 4, 9, hair);
-    else {
-      c.rect(3, hy + 4, 2, 8, hair);
-      c.rect(11, hy + 4, 2, 8, hair);
+    if (back) {
+      c.rect(3, hy + 2, 10, 11, OUTLINE);
+      c.rect(4, hy + 1, 8, 11, hair);
+    } else if (side) {
+      c.rect(2, hy + 3, 5, 10, OUTLINE);
+      c.rect(3, hy + 3, 3, 9, hair);
+    } else {
+      c.rect(2, hy + 3, 3, 10, OUTLINE);
+      c.rect(11, hy + 3, 3, 10, OUTLINE);
+      c.rect(3, hy + 3, 1, 9, hair);
+      c.rect(12, hy + 3, 1, 9, hair);
     }
   }
   if (shape === "rabo") {
-    if (back) c.rect(7, hy + 8, 2, 5, hair);
-    else if (side) c.rect(2, hy + 4, 2, 6, hair);
+    if (back) {
+      c.rect(6, hy + 8, 4, 6, OUTLINE);
+      c.rect(7, hy + 8, 2, 5, hair);
+    } else if (side) {
+      c.rect(1, hy + 3, 4, 7, OUTLINE);
+      c.rect(2, hy + 4, 2, 5, hair);
+    }
   }
 
-  if (shape !== "nenhum") {
-    if (shape === "raspado") {
-      c.rect(4, hy + 2, 8, 1, shade(hair, look.skin, 0.5));
-    } else if (back) {
-      c.rect(4, hy + 2, 8, 6, hair);
+  if (shape === "raspado") {
+    c.rect(4, hy + 1, 8, 2, shade(hair, look.skin, 0.55));
+  } else if (shape !== "nenhum") {
+    if (back) {
+      c.rect(4, hy + 1, 8, 7, hair);
       c.rect(4, hy + 7, 8, 1, hairDark);
     } else if (side) {
-      c.rect(4, hy + 2, 8, 2, hair);
-      c.rect(4, hy + 2, 4, 5, hair);
+      c.rect(4, hy + 1, 8, 2, hair);
+      c.rect(4, hy + 1, 4, 6, hair);
       c.dot(11, hy + 3, hair);
+      c.dot(7, hy + 6, hairDark);
     } else {
-      c.rect(4, hy + 2, 8, 2, hair);
-      c.rect(4, hy + 2, 1, 5, hair);
-      c.rect(11, hy + 2, 1, 5, hair);
-      c.dot(5, hy + 4, hair);
+      c.rect(4, hy + 1, 8, 2, hair);
+      c.rect(4, hy + 3, 1, 3, hair);
+      c.rect(11, hy + 3, 1, 3, hair);
+      c.rect(5, hy + 3, 2, 1, hair); // franja
+      c.dot(9, hy + 3, hair);
     }
-    if (shape === "volume") {
-      c.rect(2, hy + 1, 12, 3, OUTLINE);
-      c.rect(3, hy, 10, 1, OUTLINE);
-      c.rect(3, hy + 1, 10, 3, hair);
-      c.rect(4, hy, 8, 1, hair);
-      if (!back) {
-        c.rect(3, hy + 4, 1, 3, hair);
-        c.rect(12, hy + 4, 1, 3, hair);
-      }
-    }
-    if (shape === "coque") {
-      c.rect(6, Math.max(0, hy - 1), 4, 3, OUTLINE);
-      c.rect(7, hy, 2, 2, hair);
-    }
-    // brilho
-    if (shape !== "raspado") c.dot(6, hy + 2, shade(hair, "#ffffff", 0.3));
+    c.rect(5, hy + 1, 2, 1, hairLight);
+  }
+  if (shape === "coque") {
+    c.rect(5, Math.max(0, hy - 1), 6, 3, OUTLINE);
+    c.rect(6, hy, 4, 1, hair);
+    c.dot(7, hy, hairLight);
   }
 
   // ---- rosto
   if (!back) {
+    const blush = shade(look.skin, "#ff7a7a", 0.3);
     if (side) {
-      c.rect(10, hy + 5, 1, 2, look.eyes);
+      c.rect(10, hy + 4, 1, 2, look.eyes);
+      c.dot(10, hy + 7, blush);
     } else {
-      c.rect(6, hy + 5, 1, 2, look.eyes);
-      c.rect(9, hy + 5, 1, 2, look.eyes);
+      c.rect(6, hy + 4, 1, 2, look.eyes);
+      c.rect(9, hy + 4, 1, 2, look.eyes);
+      c.dot(5, hy + 6, blush);
+      c.dot(10, hy + 6, blush);
     }
   }
 
   // ---- chifres e orelhas de bicho
   if (look.extra === "chifres") {
-    c.dot(4, hy, look.extraColor);
-    c.dot(11, hy, look.extraColor);
+    const ys = Math.max(0, hy - 1);
+    c.rect(3, ys, 2, 2, look.extraColor);
+    c.rect(11, ys, 2, 2, look.extraColor);
+    c.dot(3, ys, shade(look.extraColor, "#ffffff", 0.4));
   } else if (look.extra === "orelhas") {
-    c.rect(4, hy, 2, 2, hair);
-    c.rect(10, hy, 2, 2, hair);
-    if (!back) {
-      c.dot(4, hy + 1, shade(hair, "#ffc0c0", 0.5));
-      c.dot(11, hy + 1, shade(hair, "#ffc0c0", 0.5));
-    }
+    const ys = Math.max(0, hy - 1);
+    c.rect(3, ys, 3, 3, OUTLINE);
+    c.rect(10, ys, 3, 3, OUTLINE);
+    c.rect(4, ys + 1, 1, 2, hair);
+    c.rect(11, ys + 1, 1, 2, hair);
   }
 
   return c.px;
