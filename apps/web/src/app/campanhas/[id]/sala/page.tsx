@@ -1,0 +1,119 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getCampaign, listMembers } from "@/features/campaigns/queries";
+import { isGameMaster } from "@/features/campaigns/schema";
+import { listCampaignCharacters } from "@/features/characters/queries";
+import { LobbyRoom } from "@/features/lobby/LobbyRoom";
+import { lookFromAppearance } from "@/features/lobby/model";
+import { getLobbyState, listNotes, listRolls } from "@/features/lobby/queries";
+import { getCampaignRuleset } from "@/features/rulesets/queries";
+import { formatSessionDate, upcomingSession } from "@/features/sessions/model";
+import { listSessions } from "@/features/sessions/queries";
+import { requireSession } from "@/lib/supabase/session";
+
+type Props = { params: Promise<{ id: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  const { session, supabase } = await requireSession(`/campanhas/${id}/sala`);
+  const campaign = await getCampaign(supabase, id, session.userId);
+  return { title: campaign ? `Sala · ${campaign.name}` : "Sala da mesa" };
+}
+
+/** "em 3 dias", "em 5 horas", "agora". */
+function countdown(iso: string, now: number): string {
+  const ms = new Date(iso).getTime() - now;
+  if (ms <= 0) return "agora";
+  const h = Math.round(ms / 3_600_000);
+  if (h < 1) return "em menos de uma hora";
+  if (h < 48) return `em ${h} ${h === 1 ? "hora" : "horas"}`;
+  const d = Math.round(h / 24);
+  return `em ${d} dias`;
+}
+
+export default async function SalaPage({ params }: Props) {
+  const { id } = await params;
+  const { session, supabase } = await requireSession(`/campanhas/${id}/sala`);
+  const campaign = await getCampaign(supabase, id, session.userId);
+  if (!campaign) notFound();
+  const gm = isGameMaster(campaign.role);
+
+  const { ruleset } = await getCampaignRuleset(supabase, id);
+  const [state, notes, rolls, members, characters, sessions] = await Promise.all([
+    getLobbyState(supabase, id),
+    listNotes(supabase, id),
+    listRolls(supabase, id),
+    listMembers(supabase, id),
+    listCampaignCharacters(supabase, id, ruleset),
+    listSessions(supabase, id),
+  ]);
+
+  const names = Object.fromEntries(members.map((m) => [m.userId, m.displayName ?? "Sem nome"]));
+  const avatars = characters
+    .filter((c) => c.ownerId === session.userId)
+    .map((c) => ({ id: c.id, name: c.name, look: lookFromAppearance(c.appearance) }));
+
+  const now = Date.now();
+  const next = upcomingSession(sessions, now);
+  const last = sessions.find((s) => s.status === "jogada" && s.recap);
+
+  return (
+    <div className="grid gap-6 py-10">
+      <header>
+        <Link href={`/campanhas/${id}`} className="text-sm text-white/50 hover:text-white">
+          ← {campaign.name}
+        </Link>
+        <h1 className="mt-3 font-display text-3xl">Sala da mesa</h1>
+        <p className="mt-2 text-white/70">
+          Um canto só do grupo para passar o tempo entre as sessões. Só os membros da mesa entram.
+        </p>
+      </header>
+      <LobbyRoom
+        campaignId={id}
+        me={{
+          userId: session.userId,
+          name: names[session.userId] ?? "Você",
+          gm,
+          canWrite: campaign.role !== "observador",
+        }}
+        avatars={avatars}
+        initialState={state}
+        initialNotes={notes}
+        initialRolls={rolls}
+        names={names}
+        aside={
+          <section className="rounded-2xl border border-white/10 bg-breu-900/70 p-4">
+            <h2 className="text-sm text-white/50">Próxima sessão</h2>
+            {next ? (
+              <>
+                <p className="mt-1 font-display text-lg">
+                  #{next.number} · {next.title}
+                </p>
+                <p className="text-sm text-white/70">
+                  {formatSessionDate(next.scheduledAt)}
+                  {next.scheduledAt && (
+                    <span className="text-amber-200"> · {countdown(next.scheduledAt, now)}</span>
+                  )}
+                </p>
+              </>
+            ) : (
+              <p className="mt-1 text-sm text-white/70">Nenhuma marcada.</p>
+            )}
+            {last && (
+              <p className="mt-3 text-xs text-white/50">
+                Última:{" "}
+                <Link
+                  href={`/campanhas/${id}/sessoes/${last.id}`}
+                  className="text-arcano-300 hover:text-white"
+                >
+                  #{last.number} · {last.title}
+                </Link>
+              </p>
+            )}
+          </section>
+        }
+      />
+    </div>
+  );
+}
