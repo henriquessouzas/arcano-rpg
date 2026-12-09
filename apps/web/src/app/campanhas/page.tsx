@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { buttonPrimary } from "@/components/form";
+import { buttonPrimary } from "@/components/styles";
 import { listMyCampaigns } from "@/features/campaigns/queries";
 import { RoleBadge } from "@/features/campaigns/RoleBadge";
 import { requireSession } from "@/lib/supabase/session";

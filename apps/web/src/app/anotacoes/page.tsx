@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { buttonPrimary, inputClass } from "@/components/form";
+import { buttonPrimary, inputClass } from "@/components/styles";
 import { listMyCampaigns } from "@/features/campaigns/queries";
 import { filterNotes, type NoteFilter } from "@/features/notes/model";
 import { NoteCard } from "@/features/notes/NoteCard";

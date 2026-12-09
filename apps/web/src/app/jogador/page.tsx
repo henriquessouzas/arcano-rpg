@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { buttonGhost, buttonPrimary } from "@/components/form";
+import { buttonGhost, buttonPrimary } from "@/components/styles";
 import { Portrait } from "@/features/appearance/Portrait";
 import { listMembers, listMyCampaigns } from "@/features/campaigns/queries";
 import { RoleBadge } from "@/features/campaigns/RoleBadge";

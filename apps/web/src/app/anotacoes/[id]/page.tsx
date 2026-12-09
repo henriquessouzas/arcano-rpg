@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ConfirmButton } from "@/components/ConfirmButton";
-import { buttonGhost } from "@/components/form";
+import { buttonGhost } from "@/components/styles";
 import { Markdown } from "@/features/library/Markdown";
 import { deleteNote, setPinned } from "@/features/notes/actions";
 import { visibilityLabel } from "@/features/notes/model";

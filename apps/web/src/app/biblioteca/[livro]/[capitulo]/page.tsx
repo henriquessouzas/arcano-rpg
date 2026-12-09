@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { buttonGhost } from "@/components/form";
+import { buttonGhost } from "@/components/styles";
 import { AudienceBadge, BookNav } from "@/features/library/BookNav";
 import { Markdown } from "@/features/library/Markdown";
 import { getBook, getChapter, isLibraryEditor } from "@/features/library/queries";

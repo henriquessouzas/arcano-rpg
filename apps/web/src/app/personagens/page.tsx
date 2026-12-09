@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { buttonPrimary } from "@/components/form";
+import { buttonPrimary } from "@/components/styles";
 import { Portrait } from "@/features/appearance/Portrait";
 import { listMyCharacters } from "@/features/characters/queries";
 import { StatusBadge } from "@/features/characters/StatusBadge";
