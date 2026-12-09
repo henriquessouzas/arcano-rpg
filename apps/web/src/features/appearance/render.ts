@@ -1,7 +1,11 @@
 import type { Appearance, BodyType } from "./model";
 
 /**
- * Retrato em pixel art (busto) numa grade de 48 x 48, montado por camadas.
+ * Retrato em pixel art (busto), montado por camadas.
+ *
+ * O desenho é pensado numa grade de 48 x 48 (as medidas abaixo estão nela), mas a tela tem
+ * SCALE vezes mais pixels: as formas são contínuas, então ganham detalhe sem mudar de lugar, e
+ * o rosto (olhos, cílios, boca) é desenhado direto na resolução cheia.
  *
  * Cada camada é uma forma (elipses, polígonos, faixas) calculada no centro de cada pixel.
  * O compositor dá a cada camada contorno, sombra embaixo/à direita e luz em cima/à esquerda,
@@ -9,8 +13,14 @@ import type { Appearance, BodyType } from "./model";
  * desenhados pixel a pixel. Tudo é determinístico: a mesma aparência dá a mesma imagem.
  */
 
-export const PORTRAIT_SIZE = 48;
-const N = PORTRAIT_SIZE;
+/** Lado da grade de desenho (as coordenadas do código). */
+export const PORTRAIT_GRID = 48;
+/** Pixels da tela por unidade da grade. */
+const SCALE = 2;
+/** Lado do retrato pronto, em pixels. */
+export const PORTRAIT_SIZE = PORTRAIT_GRID * SCALE;
+const N = PORTRAIT_GRID;
+const R = PORTRAIT_SIZE;
 const CX = N / 2;
 
 export interface PortraitRect {
@@ -138,9 +148,12 @@ const above =
     py <= y;
 const NONE: Shape = () => false;
 
+/** Centro do pixel da tela (fx, fy) em coordenadas da grade. */
+const toGrid = (f: number) => (f + 0.5) / SCALE;
+
 function materialize(shape: Shape): Mask {
-  return Array.from({ length: N }, (_, y) =>
-    Array.from({ length: N }, (_, x) => shape(x + 0.5, y + 0.5)),
+  return Array.from({ length: R }, (_, y) =>
+    Array.from({ length: R }, (_, x) => shape(toGrid(x), toGrid(y))),
   );
 }
 
@@ -170,21 +183,23 @@ interface LayerOptions {
 }
 
 class Canvas {
-  readonly cells: (Cell | null)[][] = Array.from({ length: N }, () =>
-    Array<Cell | null>(N).fill(null),
+  /** Pixels da tela (R x R). */
+  readonly cells: (Cell | null)[][] = Array.from({ length: R }, () =>
+    Array<Cell | null>(R).fill(null),
   );
 
   layer(name: string, shape: Shape, base: string, o: LayerOptions = {}): Mask {
     const m = materialize(shape);
     const inside = (x: number, y: number) => {
-      if (x < 0 || x >= N || y < 0) return false;
-      if (y >= N) return o.openBottom !== false;
+      if (x < 0 || x >= R || y < 0) return false;
+      if (y >= R) return o.openBottom !== false;
       return m[y]![x]!;
     };
     const outline = o.outline !== false;
     const shadeOn = o.shade !== false;
-    for (let y = 0; y < N; y++) {
-      for (let x = 0; x < N; x++) {
+    const S = SCALE;
+    for (let y = 0; y < R; y++) {
+      for (let x = 0; x < R; x++) {
         if (!m[y]![x]) continue;
         let fill = base;
         const edge =
@@ -203,12 +218,15 @@ class Canvas {
               return layer !== undefined && o.softOver!.includes(layer);
             });
           fill = dark(base, soft ? 0.32 : 0.62);
-        } else if (shadeOn && (!inside(x + 1, y + 1) || !inside(x + 2, y) || !inside(x, y + 2))) {
+        } else if (
+          shadeOn &&
+          (!inside(x + S, y + S) || !inside(x + 2 * S, y) || !inside(x, y + 2 * S))
+        ) {
           fill = dark(base, 0.26);
-        } else if (shadeOn && (!inside(x - 1, y - 1) || !inside(x - 2, y))) {
+        } else if (shadeOn && (!inside(x - S, y - S) || !inside(x - 2 * S, y))) {
           fill = light(base, 0.16);
         } else if (o.texture) {
-          const t = o.texture(x, y);
+          const t = o.texture(Math.floor(x / S), Math.floor(y / S));
           if (t < 0) fill = dark(base, 0.22 * -t);
           else if (t > 0) fill = light(base, 0.18 * t);
         }
@@ -220,22 +238,50 @@ class Canvas {
     return m;
   }
 
-  /** Pinta pixels soltos (sem contorno), em coordenadas de grade. */
+  /** Pinta blocos da grade (SCALE x SCALE pixels cada), sem contorno. */
   dots(name: string, points: readonly (readonly [number, number])[], fill: string): void {
-    for (const [x, y] of points) {
-      if (x < 0 || y < 0 || x >= N || y >= N) continue;
-      this.cells[y]![x] = { fill, layer: name };
-    }
+    for (const [x, y] of points)
+      for (let dy = 0; dy < SCALE; dy++)
+        for (let dx = 0; dx < SCALE; dx++) this.pixel(name, x * SCALE + dx, y * SCALE + dy, fill);
   }
 
+  /** Pinta pixels da tela, em resolução cheia (para os detalhes do rosto). */
+  fine(name: string, points: readonly (readonly [number, number])[], fill: string): void {
+    for (const [x, y] of points) this.pixel(name, x, y, fill);
+  }
+
+  private pixel(name: string, fx: number, fy: number, fill: string) {
+    const x = Math.floor(fx);
+    const y = Math.floor(fy);
+    if (x < 0 || y < 0 || x >= R || y >= R) return;
+    this.cells[y]![x] = { fill, layer: name };
+  }
+
+  /** A célula (x, y) da grade é desta camada? Olha o pixel do meio do bloco. */
   is(x: number, y: number, layer: string): boolean {
-    return this.cells[y]?.[x]?.layer === layer;
+    const h = Math.floor(SCALE / 2);
+    return this.cells[y * SCALE + h]?.[x * SCALE + h]?.layer === layer;
+  }
+
+  /** O ponto (px, py) da grade cai num pixel desta camada? */
+  at(px: number, py: number, layer: string): boolean {
+    return this.cells[Math.floor(py * SCALE)]?.[Math.floor(px * SCALE)]?.layer === layer;
+  }
+
+  /** Percorre os pixels da tela; px e py são o centro do pixel na grade. */
+  each(fn: (cell: Cell | null, fx: number, fy: number, px: number, py: number) => void): void {
+    for (let fy = 0; fy < R; fy++)
+      for (let fx = 0; fx < R; fx++) fn(this.cells[fy]![fx]!, fx, fy, toGrid(fx), toGrid(fy));
   }
 }
 
 /** Pontos do lado esquerdo + o espelho no lado direito. */
 const mirrorPts = (pts: readonly (readonly [number, number])[]) =>
   pts.flatMap(([x, y]) => [[x, y] as const, [N - 1 - x, y] as const]);
+
+/** O mesmo, em pixels da tela. */
+const mirrorFine = (pts: readonly (readonly [number, number])[]) =>
+  pts.flatMap(([x, y]) => [[x, y] as const, [R - 1 - x, y] as const]);
 
 /** Pixels de um desenho em texto: cada caractere vira um papel de cor. */
 function sprite(
@@ -627,10 +673,11 @@ function drawBody(c: Canvas, a: Appearance, f: Frame) {
   c.layer("pele", (px, py) => Math.abs(dxOf(px)) <= f.torso(py), a.skin, { texture: skinTex });
   // sombra do queixo no pescoço
   const shadow = dark(a.skin, 0.28);
-  for (let y = Math.ceil(f.chin); y < Math.ceil(f.chin) + 2; y++)
-    for (let x = 0; x < N; x++)
-      if (c.is(x, y, "pele") && Math.abs(dxOf(x + 0.5)) < f.neck - 0.4)
-        c.cells[y]![x] = { fill: shadow, layer: "pele" };
+  const top = Math.ceil(f.chin);
+  c.each((cell, _fx, _fy, px, py) => {
+    if (cell?.layer === "pele" && py >= top && py < top + 2 && Math.abs(dxOf(px)) < f.neck - 0.4)
+      cell.fill = shadow;
+  });
 }
 
 /** Onde a parte de cima começa a cobrir o corpo (linha do decote), por traje. */
@@ -746,8 +793,10 @@ function drawTop(c: Canvas, a: Appearance, f: Frame) {
     }
     case "armadura": {
       // aresta do peitoral e rebites
-      for (let y = 38; y < N; y++)
-        if (c.is(23, y, "roupa")) c.cells[y]![23] = { fill: light(base, 0.35), layer: "roupa" };
+      c.each((cell, _fx, _fy, px, py) => {
+        if (cell?.layer === "roupa" && py >= 38 && px >= 23 && px < 23.6)
+          cell.fill = light(base, 0.35);
+      });
       c.dots(
         "roupa",
         mirrorPts([
@@ -759,9 +808,10 @@ function drawTop(c: Canvas, a: Appearance, f: Frame) {
       break;
     }
     case "gola-alta": {
-      for (let x = 0; x < N; x++)
-        if (c.is(x, 34, "roupa") && d(x) < f.neck + 1)
-          c.cells[34]![x] = { fill: dark(color, 0.3), layer: "roupa" };
+      c.each((cell, _fx, _fy, px, py) => {
+        if (cell?.layer === "roupa" && py >= 34 && py < 35 && d(Math.floor(px)) < f.neck + 1)
+          cell.fill = dark(color, 0.3);
+      });
       break;
     }
     default:
@@ -773,12 +823,9 @@ function drawTop(c: Canvas, a: Appearance, f: Frame) {
     const rb = a.bust === "pequeno" ? 2.6 : a.bust === "medio" ? 3.3 : 4.1;
     const off = f.shoulder * 0.3 + rb * 0.35;
     const cy = 45.2 - (a.bust === "grande" ? 0 : 0.4);
-    for (let y = 38; y < N; y++)
-      for (let x = 0; x < N; x++) {
-        const cell = c.cells[y]![x];
-        if (!cell || (cell.layer !== "roupa" && cell.layer !== "pele")) continue;
-        const px = x + 0.5;
-        const py = y + 0.5;
+    c.each((cell, _fx, _fy, px, py) => {
+      if (py < 38 || !cell || (cell.layer !== "roupa" && cell.layer !== "pele")) return;
+      {
         const dist = Math.min(
           Math.hypot(px - (CX - off), py - cy),
           Math.hypot(px - (CX + off), py - cy),
@@ -786,6 +833,7 @@ function drawTop(c: Canvas, a: Appearance, f: Frame) {
         if (Math.abs(dist - rb) < 0.6 && py > cy - 0.2) cell.fill = dark(cell.fill, 0.22);
         else if (dist < rb - 1 && py < cy - rb * 0.35) cell.fill = light(cell.fill, 0.08);
       }
+    });
   }
 }
 
@@ -965,263 +1013,418 @@ function drawHead(c: Canvas, a: Appearance, f: Frame) {
   c.layer("rosto", (px, py) => Math.abs(dxOf(px)) < f.hw(py), a.skin, { texture: cheek });
 }
 
-const EYE_ROWS: Record<Appearance["eyes"], { rows: string[]; top: number }> = {
-  amendoados: { rows: [".llll", "lWgIW", ".kII."], top: 20 },
-  redondos: { rows: [".lll.", "lWgIl", "lWIIl", ".kkk."], top: 19 },
-  grandes: { rows: [".llll.", "lWgPIW", "lWIIIW", ".kkkk."], top: 19 },
-  felinos: { rows: ["l....", ".llll", ".WgIW", "..kI."], top: 19 },
-  sonolentos: { rows: ["lllll", ".kgIW", "....."], top: 20 },
-  severos: { rows: ["ll...", ".llll", ".WgIW"], top: 19 },
+// ---------------------------------------------------------------------------
+// Rosto em resolução cheia: tudo abaixo está em pixels da tela (0 a R), não na grade.
+
+/** Centro horizontal do rosto e linha dos olhos, em pixels da tela. */
+const FACE_X = R / 2;
+const EYE_X = 20 * SCALE; // centro do olho esquerdo (o do lado esquerdo da imagem)
+const EYE_Y = 21.4 * SCALE;
+const MOUTH_Y = 29 * SCALE;
+
+interface EyeShape {
+  /** Meia largura. */
+  readonly w: number;
+  /** Altura do arco de cima e do de baixo. */
+  readonly up: number;
+  readonly low: number;
+  /** Quanto o canto de fora sobe (puxado, felino). */
+  readonly tilt: number;
+  readonly iris: number;
+}
+
+const EYE_SHAPES: Record<Appearance["eyes"], EyeShape> = {
+  amendoados: { w: 5.2, up: 3.1, low: 2, tilt: 1, iris: 2.7 },
+  redondos: { w: 4.8, up: 3.4, low: 2.8, tilt: 0, iris: 2.9 },
+  grandes: { w: 5.6, up: 4, low: 3.1, tilt: 0.4, iris: 3.4 },
+  felinos: { w: 5.6, up: 2.6, low: 1.7, tilt: 2.6, iris: 2.5 },
+  sonolentos: { w: 5.2, up: 1.9, low: 1.9, tilt: -0.4, iris: 2.6 },
+  severos: { w: 5.2, up: 2.3, low: 1.7, tilt: 1.3, iris: 2.4 },
 };
 
-function drawFace(c: Canvas, a: Appearance, f: Frame) {
-  const skinShadow = dark(a.skin, 0.28);
+/** Um olho: o lado vem de `dir` (1 = olho da esquerda da imagem, -1 = da direita). */
+function eyeGeometry(shape: EyeShape, dir: 1 | -1) {
+  const cx = dir === 1 ? EYE_X : R - EYE_X;
+  // t vai de -1 (canto de fora) a 1 (canto de dentro)
+  const tOf = (px: number) => ((px - cx) * dir) / shape.w;
+  const mid = (t: number) => shape.tilt * t * 0.5;
+  const top = (t: number) => EYE_Y + mid(t) - shape.up * Math.max(0, 1 - t * t) ** 0.75;
+  const bottom = (t: number) => EYE_Y + mid(t) + shape.low * Math.max(0, 1 - t * t);
+  const inside = (fx: number, fy: number) => {
+    const t = tOf(fx + 0.5);
+    if (Math.abs(t) >= 1) return false;
+    return fy + 0.5 >= top(t) && fy + 0.5 <= bottom(t);
+  };
+  /** Ponto da imagem a `d` pixels para fora do canto externo (d < 0 entra no olho). */
+  const outerX = (d: number) => cx - dir * (shape.w + d);
+  return { cx, tOf, mid, top, bottom, inside, outerX };
+}
+
+function drawEyes(c: Canvas, a: Appearance) {
+  const shape = EYE_SHAPES[a.eyes];
+  const made = a.lashes !== "nenhum" || a.eyeliner !== "nenhum";
+  const lid = made ? INK : dark(a.skin, 0.72);
+  const lowLid = mix(a.skin, INK, 0.38);
   const iris = a.eyeGlow ? a.glow : a.eyeColor;
-  const colors: Record<string, string> = {
-    l: a.eyeliner === "nenhum" ? dark(a.skin, 0.75) : INK,
-    W: a.eyeGlow ? light(a.glow, 0.7) : "#f2efe6",
-    I: iris,
-    P: dark(iris, 0.45),
-    g: a.eyeGlow ? WHITE : light(iris, 0.75),
-    k: skinShadow,
-  };
-  const eye = EYE_ROWS[a.eyes];
-  const x0 = 18;
-  const pixels = sprite(eye.rows, x0, eye.top);
-  const width = Math.max(...eye.rows.map((r) => r.length));
+  const white = a.eyeGlow ? light(a.glow, 0.7) : "#f3efe6";
+  const crease = dark(a.skin, 0.14);
 
-  // sombra (maquiagem) acima do olho
-  if (a.eyeshadow) {
-    const shadowPts: [number, number][] = [];
-    for (let i = 0; i < width; i++) shadowPts.push([x0 + i, eye.top - 1]);
-    shadowPts.push([x0 - 1, eye.top]);
-    c.dots("maquiagem", mirrorPts(shadowPts), mix(a.skin, a.eyeshadow, 0.65));
+  for (const dir of [1, -1] as const) {
+    const g = eyeGeometry(shape, dir);
+    const x0 = Math.floor(g.cx - shape.w - 6);
+    const x1 = Math.ceil(g.cx + shape.w + 6);
+    const y0 = Math.floor(EYE_Y - shape.up - 7);
+    const y1 = Math.ceil(EYE_Y + shape.low + 3);
+    const shadow: [number, number][] = [];
+    const lines: [number, number][] = [];
+    const lower: [number, number][] = [];
+    const creases: [number, number][] = [];
+    const eye: [number, number, string][] = [];
+    const ix = g.cx + dir * 0.4;
+    const iy = EYE_Y + 0.3;
+
+    for (let fy = y0; fy <= y1; fy++)
+      for (let fx = x0; fx <= x1; fx++) {
+        const t = g.tOf(fx + 0.5);
+        if (g.inside(fx, fy)) {
+          if (!g.inside(fx, fy - 1)) lines.push([fx, fy]);
+          else if (!g.inside(fx, fy + 1) && Math.abs(t) < 0.85) lower.push([fx, fy]);
+          else {
+            const d = Math.hypot(fx + 0.5 - ix, fy + 0.5 - iy);
+            let fill = white;
+            if (d <= shape.iris) {
+              fill = iris;
+              if (d <= shape.iris * 0.42) fill = dark(iris, 0.6);
+              else if (fy + 0.5 > iy + shape.iris * 0.35) fill = light(iris, 0.28);
+              if (!g.inside(fx, fy - 2)) fill = dark(fill, 0.3); // sombra da pálpebra
+            } else if (!g.inside(fx, fy - 2) || Math.abs(t) > 0.8) fill = mix(white, a.skin, 0.35);
+            eye.push([fx, fy, fill]);
+          }
+          continue;
+        }
+        if (Math.abs(t) >= 1.05) continue;
+        // logo acima da pálpebra
+        const above = g.top(t) - (fy + 0.5);
+        if (above > 0 && above < 1.2 && (a.lashes === "volumosos" || a.eyeliner === "fino"))
+          lines.push([fx, fy]);
+        else if (above > 0 && above < 1.2 && a.lashes === "longos" && t < 0.2) lines.push([fx, fy]);
+        else if (a.eyeshadow && above > 0 && above < 4.2 && Math.abs(t) < 1) shadow.push([fx, fy]);
+        else if (!a.eyeshadow && above > 2 && above < 3 && Math.abs(t) < 0.7 && shape.up >= 3)
+          creases.push([fx, fy]);
+      }
+
+    if (a.eyeshadow) c.fine("maquiagem", shadow, mix(a.skin, a.eyeshadow, 0.55));
+    c.fine("rosto", creases, crease);
+    for (const [x, y, fill] of eye) c.fine("olho", [[x, y]], fill);
+    c.fine("olho", lower, lowLid);
+    c.fine("olho", lines, lid);
+
+    // cílios e delineado no canto de fora
+    const ty = Math.round(g.top(-0.92) - 0.5);
+    const ox = (d: number) => Math.round(g.outerX(d) - 0.5);
+    const wing: [number, number][] = [];
+    if (a.lashes === "longos") wing.push([ox(0), ty - 1], [ox(1), ty - 2]);
+    if (a.lashes === "volumosos")
+      wing.push(
+        [ox(0), ty - 1],
+        [ox(1), ty - 1],
+        [ox(1), ty - 2],
+        [ox(2), ty - 3],
+        [Math.round(g.cx - dir * shape.w * 0.4), Math.round(g.top(-0.4)) - 2],
+      );
+    if (a.eyeliner === "gatinho")
+      wing.push([ox(0), ty], [ox(1), ty], [ox(2), ty - 1], [ox(3), ty - 1], [ox(4), ty - 2]);
+    c.fine("olho", wing, INK);
+
+    // brilho: sempre em cima à esquerda da íris, nos dois olhos (a luz vem do mesmo lado)
+    const gx = Math.round(ix - shape.iris * 0.45 - 0.5);
+    const gy = Math.round(iy - shape.iris * 0.5 - 0.5);
+    if (g.inside(gx, gy)) c.fine("olho", [[gx, gy]], WHITE);
+    if (shape.iris >= 2.7 && g.inside(gx + 1, gy)) c.fine("olho", [[gx + 1, gy]], WHITE);
   }
+}
 
-  for (const [x, y, ch] of pixels) {
-    c.dots("olho", mirrorPts([[x, y]]), colors[ch]!);
+interface BrowShape {
+  readonly thick: number;
+  readonly arc: number;
+  /** Onde fica o pico (t, de -1 fora a 1 dentro). */
+  readonly peak: number;
+  /** Distância acima do olho. */
+  readonly gap: number;
+  /** Quanto o lado de dentro desce (cara brava). */
+  readonly slope: number;
+  /** Afina para fora (0 a 1). */
+  readonly taper: number;
+}
+
+const BROW_SHAPES: Record<Appearance["brows"], BrowShape> = {
+  finas: { thick: 1.1, arc: 2, peak: -0.25, gap: 4.4, slope: 0, taper: 0.5 },
+  arqueadas: { thick: 1.7, arc: 3.2, peak: -0.4, gap: 4, slope: 0, taper: 0.6 },
+  retas: { thick: 2, arc: 0.6, peak: 0, gap: 3.4, slope: 0.3, taper: 0.2 },
+  grossas: { thick: 3, arc: 1, peak: -0.1, gap: 3, slope: 0.4, taper: 0.25 },
+  bravas: { thick: 2.3, arc: 0.6, peak: -0.6, gap: 2.6, slope: 2.6, taper: 0.3 },
+};
+
+function drawBrows(c: Canvas, a: Appearance) {
+  const shape = EYE_SHAPES[a.eyes];
+  const brow = BROW_SHAPES[a.brows];
+  const base = a.hairColor === "#f2f0f5" ? "#b0aab8" : a.hairColor;
+  const color = dark(base, 0.25);
+  for (const dir of [1, -1] as const) {
+    const g = eyeGeometry(shape, dir);
+    const pts: [number, number][] = [];
+    const tips: [number, number][] = [];
+    for (let fx = Math.floor(g.cx - shape.w - 3); fx <= Math.ceil(g.cx + shape.w + 3); fx++) {
+      const t = g.tOf(fx + 0.5) / 1.12;
+      if (t < -1.05 || t > 0.95) continue;
+      const y =
+        EYE_Y -
+        shape.up -
+        brow.gap +
+        g.mid(t) * 0.5 +
+        brow.slope * t -
+        brow.arc * Math.max(0, 1 - ((t - brow.peak) / 1.4) ** 2);
+      const th = brow.thick * (1 - brow.taper * Math.max(0, -t));
+      for (let fy = Math.floor(y - th); fy <= Math.ceil(y + th); fy++) {
+        if (Math.abs(fy + 0.5 - y) > Math.max(0.5, th / 2)) continue;
+        (t < -0.85 ? tips : pts).push([fx, fy]);
+      }
+    }
+    c.fine("sobrancelha", pts, color);
+    c.fine("sobrancelha", tips, mix(color, a.skin, 0.4));
   }
-  // íris dos dois olhos olhando para frente: o espelho já inverte, o brilho fica por dentro
+}
 
-  // cílios e delineado, sempre no canto de fora
-  const lashTop = eye.top + eye.rows.findIndex((r) => r.includes("l"));
-  const lash: [number, number][] = [];
-  if (a.lashes === "longos" || a.lashes === "volumosos")
-    lash.push([x0 - 1, lashTop - 1], [x0, lashTop - 1]);
-  if (a.lashes === "volumosos") lash.push([x0 - 2, lashTop - 2], [x0 + 2, lashTop - 1]);
-  if (a.eyeliner === "fino") lash.push([x0 - 1, lashTop + 1]);
-  if (a.eyeliner === "gatinho") lash.push([x0 - 1, lashTop], [x0 - 2, lashTop - 1]);
-  c.dots("olho", mirrorPts(lash), INK);
+function drawNose(c: Canvas, a: Appearance) {
+  const shade = dark(a.skin, 0.24);
+  const soft = dark(a.skin, 0.13);
+  const hi = light(a.skin, 0.28);
+  const tip = 25.6 * SCALE;
+  const x = FACE_X;
+  const fine = (pts: [number, number][], fill: string) => c.fine("nariz", pts, fill);
+  switch (a.nose) {
+    case "pequeno":
+      fine([[x - 1, tip - 2]], hi);
+      fine([[x, tip]], shade);
+      fine(
+        [
+          [x - 1, tip],
+          [x + 1, tip - 1],
+        ],
+        soft,
+      );
+      break;
+    case "reto":
+      fine(
+        [
+          [x + 1, tip - 7],
+          [x + 1, tip - 6],
+          [x + 1, tip - 5],
+          [x + 1, tip - 4],
+          [x + 2, tip - 3],
+        ],
+        soft,
+      );
+      fine([[x - 1, tip - 2]], hi);
+      fine(
+        [
+          [x - 2, tip],
+          [x + 2, tip],
+          [x, tip + 1],
+        ],
+        shade,
+      );
+      fine(
+        [
+          [x - 1, tip + 1],
+          [x + 1, tip + 1],
+        ],
+        soft,
+      );
+      break;
+    case "arrebitado":
+      fine(
+        [
+          [x - 1, tip - 3],
+          [x - 1, tip - 2],
+        ],
+        hi,
+      );
+      fine(
+        [
+          [x - 2, tip],
+          [x + 1, tip],
+        ],
+        shade,
+      );
+      fine(
+        [
+          [x - 1, tip + 1],
+          [x, tip + 1],
+        ],
+        soft,
+      );
+      break;
+    case "largo":
+      fine(
+        [
+          [x - 2, tip - 6],
+          [x + 2, tip - 6],
+          [x - 2, tip - 4],
+          [x + 2, tip - 4],
+          [x + 3, tip - 2],
+        ],
+        soft,
+      );
+      fine([[x - 1, tip - 2]], hi);
+      fine(
+        [
+          [x - 4, tip],
+          [x - 3, tip],
+          [x + 3, tip],
+          [x + 4, tip],
+          [x - 1, tip + 1],
+          [x, tip + 1],
+          [x + 1, tip + 1],
+        ],
+        shade,
+      );
+      fine(
+        [
+          [x - 3, tip - 1],
+          [x + 3, tip - 1],
+        ],
+        soft,
+      );
+      break;
+  }
+}
 
-  // sobrancelhas
-  const browColor = dark(a.hairColor === "#f2f0f5" ? "#b0aab8" : a.hairColor, 0.25);
-  const BROW: Record<Appearance["brows"], string[]> = {
-    finas: [".bbbb."],
-    arqueadas: ["..bbb.", ".b...b"],
-    retas: ["bbbbbb"],
-    grossas: ["bbbbbb", ".bbbbb"],
-    bravas: ["bb....", ".bbbb.", "....bb"],
-  };
-  const brow = BROW[a.brows];
-  const browTop = lashTop - 1 - brow.length - (a.brows === "bravas" ? 0 : 1);
-  c.dots(
-    "sobrancelha",
-    mirrorPts(sprite(brow, x0 - 1, browTop).map(([x, y]) => [x, y] as const)),
-    browColor,
-  );
+function drawCheeks(c: Canvas, a: Appearance) {
+  const blush = mix(a.skin, "#e06a82", 0.32);
+  const bags = mix(a.skin, "#5a3a6a", 0.3);
+  const shape = EYE_SHAPES[a.eyes];
+  const cheek: [number, number][] = [];
+  const under: [number, number][] = [];
+  for (let fy = 0; fy < R; fy++)
+    for (let fx = 0; fx < R / 2; fx++) {
+      const px = fx + 0.5;
+      const py = fy + 0.5;
+      if (a.blush && ((px - (EYE_X - 3)) / 4) ** 2 + ((py - (EYE_Y + 9)) / 1.9) ** 2 <= 1)
+        cheek.push([fx, fy]);
+      const below = py - (EYE_Y + shape.low + 1.6);
+      if (
+        a.marks.includes("olheiras") &&
+        below > 0 &&
+        below < 1 &&
+        Math.abs(px - EYE_X) < shape.w - 1
+      )
+        under.push([fx, fy]);
+    }
+  c.fine("rosto", mirrorFine(cheek), blush);
+  c.fine("rosto", mirrorFine(under), bags);
+}
 
-  // olheiras, blush
-  if (a.marks.includes("olheiras"))
-    c.dots(
-      "rosto",
-      mirrorPts([
-        [19, 24],
-        [20, 24],
-        [21, 24],
-      ]),
-      mix(a.skin, "#5a3a6a", 0.3),
-    );
-  if (a.blush)
-    c.dots(
-      "rosto",
-      mirrorPts([
-        [18, 26],
-        [19, 26],
-        [20, 26],
-        [19, 27],
-      ]),
-      mix(a.skin, "#e0607a", 0.35),
-    );
-
-  // nariz
-  const NOSE: Record<Appearance["nose"], [number, number][]> = {
-    pequeno: [
-      [24, 25],
-      [23, 26],
-    ],
-    reto: [
-      [24, 22],
-      [24, 23],
-      [24, 24],
-      [25, 25],
-      [23, 26],
-      [24, 26],
-    ],
-    arrebitado: [
-      [24, 24],
-      [22, 26],
-      [25, 26],
-    ],
-    largo: [
-      [24, 23],
-      [24, 24],
-      [21, 25],
-      [26, 25],
-      [22, 26],
-      [25, 26],
-    ],
-  };
-  c.dots("nariz", NOSE[a.nose], skinShadow);
-  if (a.nose === "arrebitado") c.dots("nariz", [[23, 24]], light(a.skin, 0.3));
-
+function drawFace(c: Canvas, a: Appearance, f: Frame) {
+  drawCheeks(c, a);
+  drawEyes(c, a);
+  drawBrows(c, a);
+  drawNose(c, a);
   drawMouth(c, a);
   drawMarks(c, a, f);
 }
 
-function drawMouth(c: Canvas, a: Appearance) {
-  const lip = a.lipColor || mix(a.skin, "#a04050", 0.32);
-  const line = dark(lip, a.lipColor ? 0.45 : 0.55);
-  const upper = dark(lip, 0.12);
-  const lower = light(lip, 0.12);
-  const y = 29;
-  const pts = (list: [number, number][], fill: string, mirror = true) =>
-    c.dots("boca", mirror ? mirrorPts(list) : list, fill);
+/** Meia largura da boca e o desenho de cada lábio, por expressão. */
+const MOUTH_WIDTH: Record<Appearance["mouth"], number> = {
+  neutra: 4,
+  firme: 5,
+  sorriso: 5,
+  "sorriso-de-lado": 4,
+  aberta: 5,
+  beicinho: 3,
+};
 
-  const thick = a.lips;
-  // lábio de cima e de baixo (aparecem mais com batom ou lábios cheios)
-  if (thick !== "finos") {
-    pts(
-      [
-        [22, y - 1],
-        [23, y - 1],
-      ],
-      upper,
-    );
-    pts(
-      [
-        [22, y + 1],
-        [23, y + 1],
-      ],
-      lower,
-    );
-    if (thick === "cheios") {
-      pts([[21, y - 1]], upper);
-      pts(
-        [
-          [21, y + 1],
-          [22, y + 2],
-          [23, y + 2],
-        ],
-        lower,
-      );
-    }
-  } else if (a.lipColor) {
-    pts(
-      [
-        [22, y + 1],
-        [23, y + 1],
-      ],
-      lower,
-    );
+function drawMouth(c: Canvas, a: Appearance) {
+  const painted = Boolean(a.lipColor);
+  const lip = a.lipColor || mix(a.skin, "#b04a58", 0.3);
+  const line = dark(lip, painted ? 0.45 : 0.5);
+  const upper = dark(lip, 0.1);
+  const lower = light(lip, 0.1);
+  const shine = light(lip, 0.38);
+  const y = MOUTH_Y;
+  const w = MOUTH_WIDTH[a.mouth];
+  const full = a.lips === "cheios" ? 1 : 0;
+  const showLips = a.lips !== "finos" || painted;
+  const row = (fy: number, half: number, skip = 0): [number, number][] => {
+    const pts: [number, number][] = [];
+    for (let fx = Math.floor(FACE_X - half); fx < Math.ceil(FACE_X + half); fx++)
+      if (Math.abs(fx + 0.5 - FACE_X) >= skip) pts.push([fx, fy]);
+    return pts;
+  };
+  const put = (pts: [number, number][], fill: string) => c.fine("boca", pts, fill);
+
+  if (showLips) {
+    // lábio de cima com o arco do cupido; o de baixo mais cheio, com brilho
+    const upHalf = w - 0.5;
+    put(row(y - 1, upHalf), upper);
+    if (a.lips !== "finos") put([...row(y - 2, upHalf - 1.2, 0.9)], upper);
+    if (full) put(row(y - 3, upHalf - 2.2, 1.6), upper);
+    put(row(y + 1, w - 0.5), lower);
+    if (a.lips !== "finos") put(row(y + 2, w - 1.5), lower);
+    if (full) put(row(y + 3, w - 2.6), lower);
+    put([[FACE_X - 2, y + 1 + (a.lips !== "finos" ? 1 : 0)]], shine);
   }
+  // sombra embaixo do lábio
+  const chinShadow = y + 2 + (a.lips !== "finos" ? 1 : 0) + full;
+  put(row(chinShadow, 1.6), dark(a.skin, 0.12));
 
   switch (a.mouth) {
     case "neutra":
-      pts(
-        [
-          [21, y],
-          [22, y],
-          [23, y],
-        ],
-        line,
-      );
+      put(row(y, w), line);
       break;
     case "firme":
-      pts(
-        [
-          [20, y],
-          [21, y],
-          [22, y],
-          [23, y],
-        ],
-        dark(line, 0.2),
-      );
+      put(row(y, w), dark(line, 0.2));
       break;
     case "sorriso":
-      pts(
+      put(row(y, w - 1), line);
+      put(
         [
-          [20, y - 1],
-          [21, y],
-          [22, y],
-          [23, y],
+          [FACE_X - w - 1, y - 1],
+          [FACE_X + w, y - 1],
+          [FACE_X - w, y],
+          [FACE_X + w - 1, y],
         ],
         line,
       );
       break;
     case "sorriso-de-lado":
-      pts(
+      put(row(y, w), line);
+      put(
         [
-          [21, y],
-          [22, y],
-          [23, y],
-          [24, y],
-          [25, y],
-          [26, y - 1],
+          [FACE_X + w, y - 1],
+          [FACE_X + w + 1, y - 2],
         ],
         line,
-        false,
       );
       break;
     case "aberta":
-      pts(
+      put(
         [
-          [20, y - 1],
-          [21, y],
-          [22, y],
-          [23, y],
+          [FACE_X - w - 1, y - 2],
+          [FACE_X + w, y - 2],
+          [FACE_X - w, y - 1],
+          [FACE_X + w - 1, y - 1],
         ],
         line,
       );
-      pts(
-        [
-          [22, y + 1],
-          [23, y + 1],
-        ],
-        "#3a1820",
-      );
-      pts(
-        [
-          [22, y],
-          [23, y],
-        ],
-        "#f2efe6",
-      );
+      put(row(y - 1, w - 1), line);
+      put(row(y, w - 1), "#f3efe6");
+      put(row(y + 1, w - 1.5), "#4a1c26");
+      put(row(y + 2, w - 2.5), line);
       break;
     case "beicinho":
-      pts(
-        [
-          [22, y],
-          [23, y],
-        ],
-        line,
-      );
-      pts(
-        [
-          [22, y + 1],
-          [23, y + 1],
-        ],
-        lower,
-      );
+      put(row(y, w - 0.5), line);
+      put(row(y + 2, w - 1), lower);
       break;
   }
 }
@@ -1321,10 +1524,10 @@ function drawBeard(c: Canvas, a: Appearance, f: Frame) {
     face(px, py) && py >= 24 && (Math.abs(dxOf(px)) > f.hw(py) - 2.6 || py >= 31);
   const stache = (px: number, py: number) => Math.abs(dxOf(px)) < 3.6 && py >= 27 && py <= 28.4;
   if (a.beard === "por-fazer") {
-    for (let y = 24; y < N; y++)
-      for (let x = 0; x < N; x++)
-        if (c.is(x, y, "rosto") && (jaw(x + 0.5, y + 0.5) || stache(x + 0.5, y + 0.5)))
-          c.cells[y]![x] = { fill: mix(c.cells[y]![x]!.fill, color, 0.28), layer: "rosto" };
+    c.each((cell, _fx, _fy, px, py) => {
+      if (cell?.layer === "rosto" && py >= 24 && (jaw(px, py) || stache(px, py)))
+        cell.fill = mix(cell.fill, color, 0.28);
+    });
     return;
   }
   const tex = HAIR_TEXTURE[a.hair] ?? TEX.liso;
@@ -1638,7 +1841,7 @@ function drawFaceAccessory(c: Canvas, a: Appearance, f: Frame) {
     case "mascara": {
       const band = (px: number, py: number) =>
         py >= 18 && py <= 24 && Math.abs(dxOf(px)) < f.hw(py) + 0.8;
-      const holes = (px: number, py: number) => c.is(Math.floor(px), Math.floor(py), "olho");
+      const holes = (px: number, py: number) => c.at(px, py, "olho");
       c.layer(
         "acessorio",
         minus(band, holes),
@@ -1909,22 +2112,21 @@ export function portraitPixels(a: Appearance): (string | null)[][] {
     );
 
   // sombra do cabelo na testa
-  for (let y = 1; y < N; y++)
-    for (let x = 0; x < N; x++)
-      if (c.is(x, y, "rosto") && c.is(x, y - 1, "cabelo"))
-        c.cells[y]![x] = { fill: dark(a.skin, 0.22), layer: "rosto" };
+  c.each((cell, fx, fy) => {
+    if (cell?.layer !== "rosto") return;
+    const hairAbove = [1, 2].some((d) => c.cells[fy - d]?.[fx]?.layer === "cabelo");
+    if (hairAbove) cell.fill = dark(a.skin, 0.22);
+  });
 
   // mechas
   if (a.hairHighlight) {
-    for (let y = 0; y < N; y++)
-      for (let x = 0; x < N; x++) {
-        const cell = c.cells[y]![x];
-        if (!cell || cell.layer !== "cabelo" || x % 6 !== 2) continue;
-        // só no miolo da mecha, sem pintar o contorno
-        if (!c.is(x - 1, y, "cabelo") || !c.is(x + 1, y, "cabelo") || !c.is(x, y - 1, "cabelo"))
-          continue;
-        cell.fill = mix(cell.fill, a.hairHighlight, 0.7);
-      }
+    const hair = (x: number, y: number) => c.cells[y]?.[x]?.layer === "cabelo";
+    c.each((cell, fx, fy) => {
+      if (!cell || cell.layer !== "cabelo" || Math.floor(fx / SCALE) % 6 !== 2) return;
+      // só no miolo da mecha, sem pintar o contorno
+      if (!hair(fx - 1, fy) || !hair(fx + 1, fy) || !hair(fx, fy - 1)) return;
+      cell.fill = mix(cell.fill, a.hairHighlight!, 0.7);
+    });
   }
 
   if (hooded) drawHood(c, a, f);
@@ -1949,7 +2151,7 @@ interface OutCell {
 /** Halo de duas camadas em volta da silhueta, na cor do brilho. */
 function aura(pixels: (string | null)[][], glow: string): (OutCell | null)[][] {
   const filled = (x: number, y: number) =>
-    x >= 0 && y >= 0 && x < N && y < N && pixels[y]![x] !== null;
+    x >= 0 && y >= 0 && x < R && y < R && pixels[y]![x] !== null;
   const near = (x: number, y: number, r: number) => {
     for (let dy = -r; dy <= r; dy++)
       for (let dx = -r; dx <= r; dx++)
@@ -1959,9 +2161,9 @@ function aura(pixels: (string | null)[][], glow: string): (OutCell | null)[][] {
   return pixels.map((row, y) =>
     row.map((fill, x) => {
       if (fill !== null) return null;
-      if (near(x, y, 1)) return { fill: glow, opacity: 0.55 };
-      if (near(x, y, 2)) return { fill: glow, opacity: 0.22 };
-      if (near(x, y, 3)) return { fill: glow, opacity: 0.08 };
+      if (near(x, y, SCALE)) return { fill: glow, opacity: 0.55 };
+      if (near(x, y, 2 * SCALE)) return { fill: glow, opacity: 0.22 };
+      if (near(x, y, 3 * SCALE)) return { fill: glow, opacity: 0.08 };
       return null;
     }),
   );
@@ -2009,7 +2211,7 @@ export function renderPortrait(a: Appearance): PortraitImage {
   const body = pixels.map((row) => row.map((fill): OutCell | null => (fill ? { fill } : null)));
   const halo = a.background === "aura" ? runs(aura(pixels, a.glow)) : [];
   return {
-    size: N,
+    size: R,
     background: a.background === "nenhum" ? null : a.backgroundColor,
     rects: [...halo, ...runs(body)],
   };

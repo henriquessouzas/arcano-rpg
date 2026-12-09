@@ -1,7 +1,7 @@
 import type { Appearance } from "./model";
-import { renderPortrait } from "./render";
+import { PORTRAIT_GRID, renderPortrait } from "./render";
 
-/** Recortes para as miniaturas do editor: mostram de perto a parte que muda. */
+/** Recortes para as miniaturas do editor (na grade de desenho): mostram de perto a parte que muda. */
 export const CROPS = {
   inteiro: [0, 0, 48, 48],
   rosto: [11, 8, 26, 26],
@@ -29,7 +29,7 @@ export function Portrait({
   const { size, background, rects } = renderPortrait(appearance);
   return (
     <svg
-      viewBox={CROPS[crop].join(" ")}
+      viewBox={CROPS[crop].map((v) => (v * size) / PORTRAIT_GRID).join(" ")}
       preserveAspectRatio="xMidYMid slice"
       shapeRendering="crispEdges"
       role="img"
