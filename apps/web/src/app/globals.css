@@ -68,7 +68,26 @@ body {
   }
 }
 
+/* Mensagem nova na conversa: sobe um pouco e aparece. */
+.message-in {
+  animation: message-in 180ms var(--ease-out);
+}
+@keyframes message-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .message-in {
+    animation-name: fade-in;
+  }
   .step-panel {
     transition: opacity 220ms var(--ease-out);
 
