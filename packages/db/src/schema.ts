@@ -115,13 +115,14 @@ export const characters = pgTable("characters", {
 
 export const notes = pgTable("notes", {
   id: uuid("id").primaryKey().defaultRandom(),
-  campaignId: uuid("campaign_id")
-    .notNull()
-    .references(() => campaigns.id, { onDelete: "cascade" }),
+  /** Nula para anotação pessoal, fora de qualquer mesa (sempre privada). */
+  campaignId: uuid("campaign_id").references(() => campaigns.id, { onDelete: "cascade" }),
   authorId: uuid("author_id").notNull(),
+  characterId: uuid("character_id").references(() => characters.id, { onDelete: "set null" }),
   title: text("title").notNull(),
   body: text("body").notNull().default(""),
   visibility: noteVisibility("visibility").notNull().default("privada"),
+  pinned: boolean("pinned").notNull().default(false),
   ...withUpdated,
 });
 
@@ -135,6 +136,17 @@ export const noteShares = pgTable(
   },
   (t) => [primaryKey({ columns: [t.noteId, t.userId] })],
 );
+
+/** Conversa da mesa: só membros leem e escrevem; chega ao vivo pelo Realtime. */
+export const campaignMessages = pgTable("campaign_messages", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  campaignId: uuid("campaign_id")
+    .notNull()
+    .references(() => campaigns.id, { onDelete: "cascade" }),
+  authorId: uuid("author_id").notNull(),
+  body: text("body").notNull(),
+  ...timestamps,
+});
 
 const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
 
@@ -179,6 +191,7 @@ export type NoteVisibility = (typeof noteVisibility.enumValues)[number];
 export type Campaign = typeof campaigns.$inferSelect;
 export type Character = typeof characters.$inferSelect;
 export type Note = typeof notes.$inferSelect;
+export type CampaignMessage = typeof campaignMessages.$inferSelect;
 export type LibraryAudience = (typeof libraryAudience.enumValues)[number];
 export type LibraryBook = typeof libraryBooks.$inferSelect;
 export type LibraryPage = typeof libraryPages.$inferSelect;

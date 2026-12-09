@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { inputClass } from "@/components/form";
+import { inputClass } from "@/components/styles";
 import { AudienceBadge } from "@/features/library/BookNav";
 import { listBooks, searchLibrary } from "@/features/library/queries";
 import { snippetParts } from "@/features/library/text";
