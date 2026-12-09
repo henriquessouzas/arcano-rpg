@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { signOut } from "@/app/entrar/actions";
 
 export interface NavItem {
   readonly href: string;
@@ -26,9 +27,18 @@ export function HeaderNav({
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   // trocou de página: o menu fecha sozinho
   useEffect(() => setOpen(false), [pathname]);
+
+  // passou do topo: o cabeçalho ganha fundo e sombra
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -38,7 +48,10 @@ export function HeaderNav({
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-pergaminho/8 bg-breu-950/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+    <header
+      data-scrolled={scrolled}
+      className="site-header sticky top-0 z-40 border-b border-pergaminho/8 bg-breu-950/85 pt-[env(safe-area-inset-top)] backdrop-blur-md"
+    >
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-5 sm:px-6">
         <Link href="/" className="flex items-center gap-2" aria-label="Arcano, início">
           <Sigil />
@@ -53,14 +66,17 @@ export function HeaderNav({
           ))}
         </nav>
 
-        {account && (
-          <Link
-            href={account.href}
-            className="ml-auto hidden max-w-40 truncate rounded-md border border-pergaminho/12 px-3 py-1.5 text-sm text-pergaminho/85 transition-colors hover:border-arcano-500/60 hover:text-pergaminho lg:block"
-          >
-            {account.label}
-          </Link>
-        )}
+        {account &&
+          (account.href === "/conta" ? (
+            <AccountMenu label={account.label} />
+          ) : (
+            <Link
+              href={account.href}
+              className="press ml-auto hidden rounded-md border border-pergaminho/12 px-3 py-1.5 text-sm text-pergaminho/85 transition-colors hover:border-arcano-500/60 hover:text-pergaminho lg:block"
+            >
+              {account.label}
+            </Link>
+          ))}
 
         <button
           type="button"
@@ -96,7 +112,7 @@ function NavLink({ item, active, large }: { item: NavItem; active: boolean; larg
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
-      className={`relative whitespace-nowrap rounded-md transition-colors ${
+      className={`${large ? "" : "nav-link "}relative whitespace-nowrap rounded-md transition-colors ${
         large ? "px-3 py-3 text-base" : "px-3 py-1.5 text-sm"
       } ${
         active
@@ -147,5 +163,79 @@ function MenuIcon({ open }: { open: boolean }) {
         <line x1="3" y1="14" x2="17" y2="14" />
       </g>
     </svg>
+  );
+}
+
+/** Menu da conta (desktop): abre por clique, fecha com Esc, clique fora ou ao trocar de página. */
+function AccountMenu({ label }: { label: string }) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => setOpen(false), [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!root.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const item =
+    "block w-full rounded px-3 py-2 text-left text-sm text-pergaminho/75 transition-colors hover:bg-pergaminho/6 hover:text-pergaminho";
+
+  return (
+    <div ref={root} className="relative ml-auto hidden lg:block">
+      <button
+        ref={button}
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        className="press flex max-w-48 items-center gap-2 rounded-md border border-pergaminho/12 px-3 py-1.5 text-sm text-pergaminho/85 transition-colors hover:border-arcano-500/60 hover:text-pergaminho"
+      >
+        <span className="truncate">{label}</span>
+        <svg
+          width="10"
+          height="10"
+          viewBox="0 0 10 10"
+          aria-hidden
+          className={`shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+        >
+          <path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" strokeWidth="1.4" />
+        </svg>
+      </button>
+      {open && (
+        <div
+          role="menu"
+          className="account-menu card absolute right-0 mt-2 w-48 rounded-lg p-1 shadow-xl"
+        >
+          <Link role="menuitem" href="/conta" className={item}>
+            Minha conta
+          </Link>
+          <Link role="menuitem" href="/jogador" className={item}>
+            Minha área
+          </Link>
+          <div className="my-1 h-px bg-pergaminho/8" />
+          <form action={signOut}>
+            <button role="menuitem" type="submit" className={item}>
+              Sair
+            </button>
+          </form>
+        </div>
+      )}
+    </div>
   );
 }
