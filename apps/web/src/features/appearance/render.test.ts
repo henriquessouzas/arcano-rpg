@@ -1,54 +1,114 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_APPEARANCE, type Appearance } from "./model";
-import { mix, portraitGrid, PORTRAIT_SIZE, renderPortrait } from "./render";
+import {
+  ANIMAL_EARS,
+  BANGS,
+  BEARD_STYLES,
+  BODY_TYPES,
+  BROWS,
+  BUSTS,
+  DEFAULT_APPEARANCE,
+  EARRINGS,
+  EARS,
+  EYE_STYLES,
+  EYELINERS,
+  FACE_ACCESSORIES,
+  FACE_SHAPES,
+  HAIR_STYLES,
+  HEADWEAR,
+  HORNS,
+  LASHES,
+  LIPS,
+  MARKS,
+  MOUTH_STYLES,
+  NECKWEAR,
+  NOSES,
+  OUTERS,
+  PRESETS,
+  applyPreset,
+  SHOULDERS,
+  TOPS,
+  WINGS,
+  type Appearance,
+  type Option,
+} from "./model";
+import { mix, portraitPixels, PORTRAIT_SIZE, renderPortrait } from "./render";
 
 const look = (patch: Partial<Appearance> = {}): Appearance => ({ ...DEFAULT_APPEARANCE, ...patch });
-const at = (a: Appearance, x: number, y: number) => portraitGrid(a)[y]![x];
+const key = (a: Appearance) => JSON.stringify(portraitPixels(a));
 
 describe("retrato", () => {
-  it("é espelhado: a metade direita só muda pela sombra", () => {
-    const grid = portraitGrid(look({ hair: "longo", outfit: "armadura" }));
-    for (const row of grid) {
-      for (let x = 0; x < PORTRAIT_SIZE / 2; x++) {
-        const left = row[x]?.toUpperCase() ?? null;
-        const right = row[PORTRAIT_SIZE - 1 - x]?.toUpperCase() ?? null;
-        if (left === "W" || left === "E") continue; // a íris fica do lado do nariz
-        expect(right).toBe(left);
-      }
-    }
+  it("tem 48 x 48 pixels", () => {
+    const pixels = portraitPixels(look());
+    expect(pixels).toHaveLength(PORTRAIT_SIZE);
+    for (const row of pixels) expect(row).toHaveLength(PORTRAIT_SIZE);
   });
 
-  it("a luz vem da esquerda", () => {
-    expect(at(look(), 11, 15)).toBe("S");
-    expect(at(look(), 20, 15)).toBe("s");
+  it("a silhueta é simétrica quando o visual é simétrico", () => {
+    const pixels = portraitPixels(look({ hair: "longo", top: "armadura" }));
+    for (const row of pixels)
+      for (let x = 0; x < PORTRAIT_SIZE / 2; x++)
+        expect(row[PORTRAIT_SIZE - 1 - x] === null).toBe(row[x] === null);
   });
 
-  it("o capuz esconde o coque e o cabelo longo de trás", () => {
-    expect(at(look({ hair: "coque" }), 15, 2)).toBe("H");
-    expect(at(look({ hair: "coque", accessory: "capuz" }), 15, 2)).toBeNull();
-    expect(at(look({ hair: "longo" }), 7, 20)).toBe("H");
-    expect(at(look({ hair: "longo", accessory: "capuz" }), 7, 20)).not.toBe("H");
+  const fields: [keyof Appearance, readonly Option<string>[]][] = [
+    ["body", BODY_TYPES],
+    ["bust", BUSTS],
+    ["face", FACE_SHAPES],
+    ["ears", EARS],
+    ["horns", HORNS],
+    ["animalEars", ANIMAL_EARS],
+    ["wings", WINGS],
+    ["eyes", EYE_STYLES],
+    ["lashes", LASHES],
+    ["brows", BROWS],
+    ["nose", NOSES],
+    ["mouth", MOUTH_STYLES],
+    ["eyeliner", EYELINERS],
+    ["hair", HAIR_STYLES],
+    ["beard", BEARD_STYLES],
+    ["top", TOPS],
+    ["outer", OUTERS],
+    ["shoulders", SHOULDERS],
+    ["headwear", HEADWEAR],
+    ["faceAccessory", FACE_ACCESSORIES],
+    ["neckwear", NECKWEAR],
+    ["earrings", EARRINGS],
+  ];
+
+  it.each(fields)("cada opção de %s dá um desenho diferente", (field, list) => {
+    // base com cabelo curto e lábios médios para toda opção ter onde aparecer
+    const base = look({ hair: "curto", bust: "medio", lips: "medios" });
+    const seen = new Set(list.map((o) => key({ ...base, [field]: o.key } as Appearance)));
+    expect(seen.size).toBe(list.length);
   });
 
-  it("o tapa-olho cobre só o olho direito", () => {
-    const a = look({ accessory: "tapa-olho" });
-    expect(at(a, 18, 12)).toBe("K");
-    expect(at(a, 13, 12)).toBe("E");
+  it("franjas, lábios e marcas mudam o desenho", () => {
+    const base = look({ hair: "longo" });
+    expect(new Set(BANGS.map((o) => key({ ...base, bangs: o.key }))).size).toBe(BANGS.length);
+    expect(new Set(LIPS.map((o) => key({ ...base, lips: o.key }))).size).toBe(LIPS.length);
+    for (const m of MARKS) expect(key({ ...base, marks: [m.key] })).not.toBe(key(base));
   });
 
-  it("cada estilo muda o desenho", () => {
-    const base = JSON.stringify(portraitGrid(look()));
-    for (const patch of [
-      { hair: "moicano" },
-      { beard: "cheia" },
-      { eyes: "severos" },
-      { mouth: "sorriso" },
-      { marks: "sardas" },
-      { outfit: "casaco" },
-      { accessory: "cachecol" },
-    ] as const) {
-      expect(JSON.stringify(portraitGrid(look(patch)))).not.toBe(base);
-    }
+  it("maquiagem aparece com a cor escolhida", () => {
+    const fills = new Set(
+      renderPortrait(look({ lipColor: "#b0202e", lips: "cheios" })).rects.map((r) => r.fill),
+    );
+    expect([...fills].some((f) => f.startsWith("#") && f !== "#b0202e")).toBe(true);
+    expect(key(look({ eyeshadow: "#3a6aa0" }))).not.toBe(key(look()));
+    expect(key(look({ blush: true }))).not.toBe(key(look()));
+  });
+
+  it("o capuz esconde o cabelo comprido de trás", () => {
+    const hood = look({ hair: "longo", headwear: "capuz" });
+    expect(key(hood)).not.toBe(key(look({ hair: "longo" })));
+    const hairFill = DEFAULT_APPEARANCE.hairColor;
+    // na altura dos ombros, fora do capuz, não sobra cabelo
+    expect(portraitPixels(hood)[44]!.filter((f) => f === hairFill)).toHaveLength(0);
+  });
+
+  it("todas as predefinições desenham sem erro", () => {
+    for (const p of PRESETS)
+      expect(renderPortrait(applyPreset(DEFAULT_APPEARANCE, p)).rects.length).toBeGreaterThan(50);
   });
 
   it("usa as cores escolhidas", () => {
@@ -63,6 +123,7 @@ describe("retrato", () => {
     const pixels = rects.reduce((n, r) => n + r.w * r.h, 0);
     expect(rects.length).toBeLessThan(pixels);
     for (const r of rects) {
+      expect(r.x).toBeGreaterThanOrEqual(0);
       expect(r.x + r.w).toBeLessThanOrEqual(PORTRAIT_SIZE);
       expect(r.y).toBeLessThan(PORTRAIT_SIZE);
     }
