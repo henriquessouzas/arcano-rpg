@@ -1,0 +1,13 @@
+{
+  "name": "@arcano/lobby",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Motor da sala da mesa: cenários em tiles, movimento, caminhos e avatares em pixel art",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}
