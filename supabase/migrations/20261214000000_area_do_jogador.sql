@@ -96,8 +96,12 @@ alter table public.campaign_messages enable row level security;
 
 create policy campaign_messages_select on public.campaign_messages for select to authenticated
   using ((select private.is_member(campaign_id)));
+-- Observadores leem, mas não escrevem.
 create policy campaign_messages_insert on public.campaign_messages for insert to authenticated
-  with check (author_id = (select auth.uid()) and (select private.is_member(campaign_id)));
+  with check (
+    author_id = (select auth.uid())
+    and (select private.campaign_role(campaign_id)) in ('mestre', 'comestre', 'jogador')
+  );
 -- Quem escreveu apaga a própria mensagem; o mestre modera a mesa.
 create policy campaign_messages_delete on public.campaign_messages for delete to authenticated
   using (author_id = (select auth.uid()) or (select private.is_gm(campaign_id)));

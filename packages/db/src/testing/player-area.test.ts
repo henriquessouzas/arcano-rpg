@@ -145,6 +145,17 @@ describe("conversa da mesa", () => {
     await expect(enviar(estranho, "Entrei?")).rejects.toThrow();
   });
 
+  it("observador lê, mas não escreve", async () => {
+    const plateia = await t.createUser("plateia@teste.dev");
+    await t.db.query(
+      `insert into campaign_members (campaign_id, user_id, role) values ($1, $2, 'observador')`,
+      [mesa, plateia],
+    );
+    await enviar(jogadora, "Começando");
+    expect(await ler(plateia)).toEqual(["Começando"]);
+    await expect(enviar(plateia, "Posso?")).rejects.toThrow();
+  });
+
   it("não aceita mensagem vazia", async () => {
     await expect(enviar(jogadora, "   ")).rejects.toThrow();
   });
