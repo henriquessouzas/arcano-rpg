@@ -185,7 +185,7 @@ Editor de texto rico com links internos (`[[Lugar]]`, `@Personagem`), histórico
 
 Sala em pixel art exclusiva para os membros da campanha: avatares originais, presença, movimento, chat, emotes, mural, cenários escolhidos pelo mestre, hora e clima ligados ao tempo do jogo, trilha ambiente, bandeja de dados compartilhada e efeitos pixelfx. Canvas 2D, mapa em tiles, Presence para posições, Broadcast para chat e dados, estado persistente no Postgres. Toda a arte é original.
 
-O motor fica em `packages/lobby` (cenários em tiles, caminhos, movimento, avatares 16×20 desenhados por código a partir da aparência do personagem, luz e clima) e não depende de React nem do Supabase. A página `campanhas/[id]/sala` liga o motor a dois canais: `sala:<id>`, privado (Presence e Broadcast, autorizado por políticas em `realtime.messages` que só deixam entrar membros da mesa), e um canal de mudanças do banco para o ambiente, o mural, os dados e a conversa. As falas viram mensagens da conversa da mesa. O modo leve desliga luzes, clima e chamas para máquinas fracas.
+O motor fica em `packages/lobby` (cenários em tiles, caminhos, movimento, avatares 16×20 desenhados por código a partir da aparência do personagem, luz e clima) e não depende de React nem do Supabase. A página `campanhas/[id]/sala` liga o motor a dois canais: `sala:<id>`, privado (Presence e Broadcast, autorizado por políticas em `realtime.messages` que só deixam entrar membros da mesa), e um canal de mudanças do banco para o ambiente, o mural, os dados e a conversa. As falas viram mensagens da conversa da mesa. O modo leve, para máquinas fracas, desenha cerca de 20 quadros por segundo e tira o clima animado, mantendo a luz da hora do dia.
 
 ### 7.5 Animações (pixelfx)
 
