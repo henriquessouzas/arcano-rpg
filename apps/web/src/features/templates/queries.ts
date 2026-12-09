@@ -18,6 +18,10 @@ export async function listTemplates(
     .order("position")
     .order("name")
     .returns<TemplateRow[]>();
-  if (error) throw new Error(`Falha ao carregar os modelos: ${error.message}`);
+  // Modelos são um atalho: se a leitura falhar, a criação continua em branco.
+  if (error) {
+    console.error(`Falha ao carregar os modelos: ${error.message}`);
+    return [];
+  }
   return data.map((row) => toTemplate(row, fallbackRank));
 }
