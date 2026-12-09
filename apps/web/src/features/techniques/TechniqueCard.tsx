@@ -1,6 +1,6 @@
 "use client";
 
-import { EFFECTS, type EffectKey } from "@arcano/fx";
+import { isEffectKey, type EffectKey } from "@arcano/fx";
 import {
   castCost,
   learningInfo,
@@ -41,7 +41,7 @@ export function TechniqueCard({
   const rank = ruleset.ranks.find((r) => r.key === t.rank)?.name ?? t.rank;
   const above = owner ? ranksAbove(ruleset, t, owner.rank) : 0;
   const learning = owner ? learningInfo(ruleset, t, owner.affinities) : undefined;
-  const effect = (t.effect && t.effect in EFFECTS ? t.effect : "projetil") as EffectKey;
+  const effect: EffectKey = isEffectKey(t.effect) ? t.effect : "projetil";
   const status =
     t.status === "aprendendo" && learning
       ? `${STATUS_LABEL.aprendendo} ${t.progress}/${learning.progressNeeded}`
