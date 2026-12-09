@@ -1,6 +1,6 @@
 "use client";
 
-import { EFFECT_KEYS, EFFECTS, type EffectKey } from "@arcano/fx";
+import { isEffectKey, type EffectKey } from "@arcano/fx";
 import {
   AREA_SHAPES,
   CONDITIONS,
@@ -21,6 +21,7 @@ import type { ReactNode } from "react";
 import { inputClass } from "@/components/form";
 import { BudgetPanel } from "./BudgetPanel";
 import { EffectCanvas } from "./EffectCanvas";
+import { EffectPicker } from "./EffectPicker";
 import {
   ACTION_LABEL,
   CONDITION_LABEL,
@@ -63,7 +64,7 @@ export function TechniqueEditor({ ruleset, value: t, onChange, owner }: Techniqu
   const above = owner ? ranksAbove(ruleset, t, owner.rank) : 0;
   const learning = owner ? learningInfo(ruleset, t, owner.affinities) : undefined;
   const attributes = ruleset.attributes;
-  const effect = (t.effect && t.effect in EFFECTS ? t.effect : "projetil") as EffectKey;
+  const effect: EffectKey = isEffectKey(t.effect) ? t.effect : "projetil";
   const palette = paletteForTechnique(t);
 
   return (
@@ -412,24 +413,7 @@ export function TechniqueEditor({ ruleset, value: t, onChange, owner }: Techniqu
         </Section>
 
         <Section title="Animação">
-          <div className="grid gap-2 sm:grid-cols-3">
-            {EFFECT_KEYS.map((key) => (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={effect === key}
-                onClick={() => set({ effect: key })}
-                className={`press rounded-xl border px-3 py-2 text-left text-sm ${
-                  effect === key
-                    ? "border-arcano-400 bg-arcano-500/15"
-                    : "border-white/10 hover:border-white/30"
-                }`}
-              >
-                <span className="block font-medium">{EFFECTS[key].name}</span>
-                <span className="text-xs text-white/60">{EFFECTS[key].description}</span>
-              </button>
-            ))}
-          </div>
+          <EffectPicker value={effect} onChange={(key) => set({ effect: key })} />
           <div className="grid gap-4 sm:grid-cols-3">
             <Text label="Cores">
               <select
