@@ -32,10 +32,20 @@ export {
   DIRECTIONS,
   drawAvatar,
   GM_LOOK,
+  HEADROOM,
   POSES,
   poseAt,
   shade,
   SPRITE_H,
   SPRITE_W,
 } from "./sprite";
-export type { AvatarLook, Build, Frame, HairShape, HeadExtra, Pose } from "./sprite";
+export type {
+  AvatarLook,
+  Beard,
+  Build,
+  Frame,
+  HairShape,
+  HeadExtra,
+  Headwear,
+  Pose,
+} from "./sprite";
