@@ -17,12 +17,10 @@ export default async function PersonagensPage() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl">Meus personagens</h1>
-          <p className="mt-2 text-pergaminho/70">
-            Os das suas mesas e os livres. Para criar numa mesa, abra a mesa.
-          </p>
+          <p className="mt-2 text-pergaminho/70">Os das suas mesas e os livres.</p>
         </div>
-        <Link href="/personagens/novo" className={buttonPrimary}>
-          Novo personagem livre
+        <Link href="/criar-personagem" className={buttonPrimary}>
+          Novo personagem
         </Link>
       </header>
 

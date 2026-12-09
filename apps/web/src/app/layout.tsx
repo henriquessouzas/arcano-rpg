@@ -39,7 +39,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${titulo.variable} ${texto.variable}`}
     >
       <body className="min-h-dvh font-sans antialiased">
-        <Suspense fallback={<HeaderNav items={[]} account={null} />}>
+        <Suspense fallback={<HeaderNav items={[]} account={null} mode={null} />}>
           <SiteHeader />
         </Suspense>
         <main

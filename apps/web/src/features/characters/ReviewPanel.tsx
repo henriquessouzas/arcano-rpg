@@ -13,6 +13,10 @@ export function ReviewPanel({ id, issueCount }: { id: string; issueCount: number
       className="grid gap-4 rounded-xl border border-arcano-400/30 bg-arcano-500/5 p-5"
     >
       <h2 className="font-display text-xl">Revisão do mestre</h2>
+      <p className="-mt-2 text-sm text-pergaminho/60">
+        Confira atributos, perícias e as técnicas na ficha abaixo. Aprovar libera a ficha inteira
+        para a mesa, técnicas incluídas; “Pedir ajustes” devolve ao jogador com a sua nota.
+      </p>
       {issueCount > 0 && (
         <p className="text-sm text-ouro-400">
           O motor de regras aponta {issueCount} aviso(s) abaixo. Você pode aprovar mesmo assim.

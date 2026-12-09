@@ -6,6 +6,7 @@ import { leaveCampaign } from "@/features/campaigns/actions";
 import { MemberControls } from "@/features/campaigns/MemberControls";
 import { MemberList } from "@/features/campaigns/MemberList";
 import { InvitePanel } from "@/features/campaigns/InvitePanel";
+import { PlayerPath } from "@/features/campaigns/PlayerPath";
 import { getCampaign, listInvites, listMembers } from "@/features/campaigns/queries";
 import { RoleBadge } from "@/features/campaigns/RoleBadge";
 import { isGameMaster } from "@/features/campaigns/schema";
@@ -89,6 +90,12 @@ export default async function CampanhaPage({ params }: Props) {
 
       <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
         <div className="grid h-fit gap-8">
+          {campaign.role === "jogador" && (
+            <PlayerPath
+              campaignId={id}
+              mine={characters.filter((c) => c.ownerId === session.userId)}
+            />
+          )}
           <CampaignCharacters
             campaignId={id}
             characters={characters}

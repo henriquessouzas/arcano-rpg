@@ -34,6 +34,11 @@ export function OwnerActions({
           <SubmitButton pendingText="Enviando…">
             {status === "ajustes" ? "Reenviar ao mestre" : "Enviar ao mestre"}
           </SubmitButton>
+          {ready && state.status === "idle" && (
+            <span className="text-sm text-pergaminho/50">
+              O mestre revisa a ficha e as técnicas juntas.
+            </span>
+          )}
           {!ready && state.status === "idle" && (
             <span className="text-sm text-pergaminho/50">Há pendências nas regras.</span>
           )}

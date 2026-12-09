@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { signOut } from "@/app/entrar/actions";
+import { setMode } from "@/features/mode/actions";
+import type { Mode } from "@/features/mode/model";
 
 export interface NavItem {
   readonly href: string;
@@ -21,9 +23,12 @@ function isActive(pathname: string, href: string): boolean {
 export function HeaderNav({
   items,
   account,
+  mode,
 }: {
   items: readonly NavItem[];
   account: NavItem | null;
+  /** Área atual de quem entrou; null para visitantes. */
+  mode: Mode | null;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -59,6 +64,8 @@ export function HeaderNav({
             Arcano
           </span>
         </Link>
+
+        {mode && <ModeSwitch mode={mode} className="hidden sm:flex" />}
 
         <nav aria-label="Principal" className="hidden flex-1 items-center gap-1 lg:flex">
           {items.map((item) => (
@@ -96,6 +103,7 @@ export function HeaderNav({
         hidden={!open}
         className="mobile-menu border-t border-pergaminho/8 lg:hidden"
       >
+        {mode && <ModeSwitch mode={mode} className="mx-auto mt-3 flex w-fit sm:hidden" />}
         <nav aria-label="Principal" className="mx-auto grid max-w-6xl gap-0.5 px-3 py-3">
           {items.map((item) => (
             <NavLink key={item.href} item={item} active={isActive(pathname, item.href)} large />
@@ -237,5 +245,32 @@ function AccountMenu({ label }: { label: string }) {
         </div>
       )}
     </div>
+  );
+}
+
+/** Jogar / Mestrar: troca a área do site (o papel em cada mesa não muda). */
+function ModeSwitch({ mode, className = "" }: { mode: Mode; className?: string }) {
+  const option = (value: Mode, label: string) => (
+    <button
+      type="submit"
+      name="mode"
+      value={value}
+      aria-pressed={mode === value}
+      className={`press relative rounded-[5px] px-3 py-1 text-xs font-medium transition-colors ${
+        mode === value ? "bg-arcano-500 text-breu-950" : "text-pergaminho/60 hover:text-pergaminho"
+      }`}
+    >
+      {label}
+    </button>
+  );
+  return (
+    <form
+      action={setMode}
+      aria-label="Área do site"
+      className={`items-center gap-0.5 rounded-md border border-pergaminho/12 p-0.5 ${className}`}
+    >
+      {option("jogar", "Jogar")}
+      {option("mestrar", "Mestrar")}
+    </form>
   );
 }
