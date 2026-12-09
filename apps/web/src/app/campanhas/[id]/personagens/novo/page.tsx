@@ -4,14 +4,20 @@ import { notFound } from "next/navigation";
 import { getCampaign } from "@/features/campaigns/queries";
 import { CharacterWizard } from "@/features/characters/CharacterWizard";
 import { rulesFor } from "@/features/characters/queries";
+import { listTemplates } from "@/features/templates/queries";
+import { TemplatePicker } from "@/features/templates/TemplatePicker";
 import { requireSession } from "@/lib/supabase/session";
 
 export const metadata: Metadata = { title: "Novo personagem" };
 
-type Props = { params: Promise<{ id: string }> };
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ modelo?: string | string[] }>;
+};
 
-export default async function NovoPersonagemDaMesaPage({ params }: Props) {
+export default async function NovoPersonagemDaMesaPage({ params, searchParams }: Props) {
   const { id } = await params;
+  const { modelo } = await searchParams;
   const { session, supabase } = await requireSession(`/campanhas/${id}/personagens/novo`);
   const campaign = await getCampaign(supabase, id, session.userId);
   if (!campaign) notFound();
@@ -29,6 +35,9 @@ export default async function NovoPersonagemDaMesaPage({ params }: Props) {
   }
 
   const { ruleset, limits } = await rulesFor(supabase, id);
+  const basePath = `/campanhas/${id}/personagens/novo`;
+  const templates = await listTemplates(supabase, id, ruleset.ranks[0]?.key ?? "");
+  const template = templates.find((t) => t.id === modelo) ?? null;
   return (
     <div className="py-10">
       <header className="mb-8">
@@ -44,7 +53,10 @@ export default async function NovoPersonagemDaMesaPage({ params }: Props) {
           {limits.mode === "livre" ? "O mestre deu liberdade total." : ""}
         </p>
       </header>
+      <TemplatePicker basePath={basePath} templates={templates} selected={template?.id ?? null} />
       <CharacterWizard
+        key={template?.id ?? "em-branco"}
+        initial={template?.draft}
         target={{ kind: "create", campaignId: id }}
         ruleset={ruleset}
         limits={limits}
