@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@arcano/fx": "*",
+    "@arcano/lobby": "*",
     "@arcano/rules": "*",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
