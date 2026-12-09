@@ -22,6 +22,7 @@ export const EFFECT_GROUPS = {
   luz: "Luz e cura",
   protecao: "Proteção",
   elemento: "Elementos",
+  fusao: "Fusões de elementos",
   sombra: "Sombra e maldição",
   estado: "Estados",
 } as const;
@@ -86,6 +87,19 @@ export const EFFECTS = {
     "Um círculo se desenha no chão, a energia se junta no cano e um disparo enorme rompe o alvo.",
     () => import("./moves/tiro-supremo.js"),
   ),
+  "tiro-de-sniper": entry(
+    "disparo",
+    "Tiro de sniper",
+    "Ajoelhado, a mira laser para no alvo e um único disparo pesado o derruba.",
+    () => import("./moves/tiro-de-sniper.js"),
+  ),
+  "sniper-explosivo": entry(
+    "disparo",
+    "Sniper explosivo",
+    "Uma bala carregada de runas acerta o alvo e explode logo depois.",
+    () => import("./moves/sniper-explosivo.js"),
+  ),
+
   flecha: entry(
     "disparo",
     "Flecha",
@@ -256,6 +270,19 @@ export const EFFECTS = {
     "O corpo se espreme numa linha de luz e some.",
     () => import("../vendor/pixelfx/src/fx/arcane/blink-out.js"),
   ),
+  "teleporte-golpe": entry(
+    "magia",
+    "Teleporte e golpe",
+    "Some num lampejo, reaparece colado no alvo e corta.",
+    () => import("./moves/teleporte-golpe.js"),
+  ),
+  piscar: entry(
+    "magia",
+    "Piscar",
+    "Some e reaparece mais à frente, duas vezes seguidas.",
+    () => import("./moves/piscar.js"),
+  ),
+
   tempo: entry(
     "magia",
     "Parar o tempo",
@@ -311,6 +338,25 @@ export const EFFECTS = {
     "Uma semente de luz afunda no chão e um anel suave se espalha.",
     () => import("../vendor/pixelfx/src/fx/holy/heal-aoe.js"),
   ),
+  "cura-runica": entry(
+    "luz",
+    "Cura rúnica",
+    "Runas sob os pés, flores de luz e a cura subindo pelo corpo.",
+    () => import("./moves/cura-runica.js"),
+  ),
+  "cura-a-distancia": entry(
+    "luz",
+    "Cura à distância",
+    "Aponta para um aliado: luz desce sobre ele e flores de cura brotam aos pés dele.",
+    () => import("./moves/cura-a-distancia.js"),
+  ),
+  santuario: entry(
+    "luz",
+    "Santuário",
+    "Crava a luz no chão: um pilar se abre e uma onda de cura se espalha.",
+    () => import("./moves/santuario.js"),
+  ),
+
   bencao: entry(
     "luz",
     "Bênção",
@@ -445,6 +491,43 @@ export const EFFECTS = {
     "Uma fenda corre pelo chão e espinhos brotam um depois do outro.",
     () => import("../vendor/pixelfx/src/fx/nature/thorns.js"),
   ),
+  "lamina-fogo-e-gelo": entry(
+    "fusao",
+    "Lâmina de fogo e gelo",
+    "Um corte de fogo e, no rastro dele, espinhos de gelo até o alvo.",
+    () => import("./moves/lamina-fogo-e-gelo.js"),
+  ),
+  "fusao-vapor": entry(
+    "fusao",
+    "Fogo e gelo: vapor",
+    "Bola de fogo e lança de gelo voam juntas e explodem em vapor.",
+    () => import("./moves/fusao-vapor.js"),
+  ),
+  "fusao-tempestade": entry(
+    "fusao",
+    "Água e raio: tempestade",
+    "Uma onda varre o alvo e um raio cai na água.",
+    () => import("./moves/fusao-tempestade.js"),
+  ),
+  "fusao-tornado-de-fogo": entry(
+    "fusao",
+    "Vento e fogo: tornado de fogo",
+    "Um redemoinho se levanta no alvo e pega fogo.",
+    () => import("./moves/fusao-tornado-de-fogo.js"),
+  ),
+  "fusao-magma": entry(
+    "fusao",
+    "Terra e fogo: magma",
+    "Rocha incandescente rompe o chão e uma coluna de fogo sobe.",
+    () => import("./moves/fusao-magma.js"),
+  ),
+  "fusao-nevasca": entry(
+    "fusao",
+    "Gelo e vento: nevasca",
+    "Um redemoinho de neve envolve o alvo e explode em gelo.",
+    () => import("./moves/fusao-nevasca.js"),
+  ),
+
   // sombra
   "explosao-sombria": entry(
     "sombra",
