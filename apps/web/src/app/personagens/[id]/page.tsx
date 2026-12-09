@@ -97,7 +97,8 @@ export default async function PersonagemPage({ params }: Props) {
       )}
       {owner && character.status === "pendente" && (
         <p className="text-sm text-pergaminho/60">
-          Com o mestre para revisão. Ele pode aprovar ou pedir ajustes.
+          Com o mestre para revisão. Ele aprova a ficha inteira, técnicas incluídas, ou pede ajustes
+          com uma nota.
         </p>
       )}
 
