@@ -166,3 +166,26 @@ export async function countMyCharactersIn(
   if (error) throw fail("suas fichas", error.message);
   return count ?? 0;
 }
+
+export interface PendingReview {
+  readonly id: string;
+  readonly name: string;
+  readonly campaignId: string;
+}
+
+/** Fichas enviadas para revisão nas mesas dadas (o painel do mestre). */
+export async function listPendingReviews(
+  supabase: SupabaseClient,
+  campaignIds: readonly string[],
+): Promise<PendingReview[]> {
+  if (campaignIds.length === 0) return [];
+  const { data, error } = await supabase
+    .from("characters")
+    .select("id, name, campaign_id")
+    .in("campaign_id", campaignIds)
+    .eq("status", "pendente")
+    .order("updated_at", { ascending: true })
+    .returns<{ id: string; name: string; campaign_id: string }[]>();
+  if (error) throw fail("as fichas para revisar", error.message);
+  return data.map((r) => ({ id: r.id, name: r.name, campaignId: r.campaign_id }));
+}
