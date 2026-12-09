@@ -194,6 +194,8 @@ Uma técnica guarda só a referência ao efeito e suas opções:
 
 Catálogo pesquisável com pré-visualização ao vivo, paleta padrão por tipo de energia, nenhum upload. Respeita `prefers-reduced-motion`. A licença e o aviso de copyright do pixelfx ficam junto do código copiado.
 
+Na prática a técnica guarda a chave do catálogo (`effect`) e a paleta (`palette`). O catálogo em `packages/fx/src/effects.ts` agrupa os efeitos por tipo (disparos, corpo a corpo, magia, luz, proteção, elementos, sombra, estados) e carrega cada módulo só quando ele vai tocar. Efeitos com personagem tocam o `act` do pixelfx: preparo, congelamento no impacto, alvo reagindo e volta. Movimentos próprios ficam em `packages/fx/src/moves/`, montados com peças do pixelfx; neles a paleta da técnica vale para todas as peças.
+
 ---
 
 ## 8. Roadmap
@@ -215,5 +217,5 @@ As fases 1 e 2 formam o MVP.
 
 - **Área do jogador:** fichas, anotações pessoais e conversa entre jogadores da mesa.
 - **Aparência mais rica:** o editor atual tem poucas opções e é especialmente pobre para personagens femininas. Faltam tipos de corpo, formatos de rosto, cílios, sobrancelhas e maquiagem, muito mais cabelos (tranças, rabos, cachos, crespos, franjas), roupas em camadas (parte de cima, de baixo, capa, botas, luvas), vestidos e saias, acessórios, armas visíveis, traços de raça (orelhas, chifres, cauda, asas), seletor de cor livre, corpo inteiro e predefinições.
-- **Mais animações:** hoje há só cinco efeitos, de três categorias do pixelfx. A meta é cada técnica ter uma animação parecida com ela: disparos de armas de fogo (tiro preparado, rajada dupla, tiro perfurante), transformação de armas, escudos e barreiras, círculos de runas, efeitos por elemento (fogo, gelo, raio, água, terra, vento, sombra, veneno, sangue, luz), golpes corpo a corpo variados, invocações e o personagem animado com preparação, impacto e recuo.
+- **Mais animações:** o catálogo tem cerca de 80 efeitos com personagem animado. Faltam efeitos próprios para invocação de espíritos, arma flutuante e páginas de grimório, e um seletor de cores livre por técnica.
 - **Área do mestre:** planejamento de sessões.
