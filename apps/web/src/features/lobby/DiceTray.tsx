@@ -34,8 +34,8 @@ export function DiceTray({
   }
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-breu-900/70 p-4">
-      <h2 className="text-sm text-white/50">Bandeja de dados</h2>
+    <section className="rounded-xl border border-white/10 bg-breu-900/70 p-4">
+      <h2 className="font-display text-base">Bandeja de dados</h2>
       {canRoll && (
         <>
           <div className="mt-2 flex flex-wrap gap-1">

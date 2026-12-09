@@ -6,6 +6,7 @@ import {
   type AvatarLook,
   type Direction,
   type HairShape,
+  type Headwear,
   type SceneKey,
   type TimeOfDay,
   type Weather,
@@ -45,35 +46,71 @@ export function lobbyFromRow(
 const HAIR: Record<string, HairShape> = {
   careca: "nenhum",
   raspado: "raspado",
+  moicano: "moicano",
   "black-power": "volume",
   cacheado: "volume",
   "crespo-curto": "volume",
-  ondulado: "longo",
+  ondulado: "volume",
   longo: "longo",
   "longo-ondulado": "longo",
   "meio-preso": "longo",
-  tranca: "longo",
-  trancas: "longo",
   dreads: "longo",
-  "maria-chiquinha": "longo",
+  tranca: "tranca",
+  trancas: "tranca",
+  "maria-chiquinha": "chiquinha",
   "rabo-de-cavalo": "rabo",
   "rabo-alto": "rabo",
   coque: "coque",
   "coques-duplos": "coque",
 };
 
+const HEADWEAR: Record<string, Headwear> = {
+  capuz: "capuz",
+  diadema: "tiara",
+  tiara: "tiara",
+  coroa: "coroa",
+  "coroa-de-flores": "flor",
+  flor: "flor",
+  laco: "flor",
+  bandana: "faixa",
+  "chapeu-de-bruxa": "bruxa",
+  chapeu: "chapeu",
+  elmo: "elmo",
+};
+
+const WING_COLORS: Record<string, string> = {
+  penas: "#e8e2d6",
+  morcego: "#3a2a3e",
+};
+
 /** Resume a aparência detalhada (o retrato) no boneco pequeno da sala. */
 export function lookFromAppearance(a: Appearance): AvatarLook {
+  const long = a.outer === "manto" || a.outer === "sobretudo" || a.outer === "capa-lateral";
   return {
     skin: a.skin,
     hair: a.hairColor,
     hairShape: HAIR[a.hair] ?? "curto",
+    bangs: a.bangs === "reta" || a.bangs === "cortina" || a.bangs === "repicada",
+    beard:
+      a.beard === "cheia" || a.beard === "longa"
+        ? "cheia"
+        : a.beard === "nenhuma"
+          ? "nenhuma"
+          : "curta",
     eyes: a.eyeGlow ? a.eyeColor : "#1e1a2a",
     top: a.topColor,
     outer: a.outer === "nenhum" ? null : a.outerColor,
+    cape: long,
+    dress: a.top === "vestido" || a.top === "kimono" || a.top === "sacerdotal",
+    armor: a.top === "armadura" || a.top === "malha" || a.shoulders === "pesadas",
+    bust: a.bust === "medio" || a.bust === "grande",
     build: a.body === "esguio" ? "esguio" : a.body === "largo" ? "largo" : "medio",
     extra: a.horns !== "nenhum" ? "chifres" : a.animalEars !== "nenhuma" ? "orelhas" : "nenhum",
     extraColor: a.hornColor,
+    pointyEars: a.ears !== "humanas",
+    wings: a.wings === "nenhuma" ? null : (WING_COLORS[a.wings] ?? a.glow),
+    headwear: HEADWEAR[a.headwear] ?? "nenhum",
+    accent: a.accentColor,
   };
 }
 
@@ -85,14 +122,38 @@ const hex = z.string().regex(/^#[0-9a-f]{6}$/i);
 const lookSchema: z.ZodType<AvatarLook> = z.object({
   skin: hex,
   hair: hex,
-  hairShape: z.enum(["nenhum", "raspado", "curto", "volume", "longo", "rabo", "coque"]),
+  hairShape: z.enum([
+    "nenhum",
+    "raspado",
+    "curto",
+    "volume",
+    "longo",
+    "rabo",
+    "coque",
+    "tranca",
+    "chiquinha",
+    "moicano",
+  ]),
+  // campos novos têm padrão, para quem ainda está numa versão antiga da página
+  bangs: z.boolean().default(false),
+  beard: z.enum(["nenhuma", "curta", "cheia"]).default("nenhuma"),
   eyes: hex,
   top: hex,
   outer: hex.nullable(),
+  cape: z.boolean().default(false),
+  dress: z.boolean().default(false),
+  armor: z.boolean().default(false),
+  bust: z.boolean().default(false),
   build: z.enum(["esguio", "medio", "largo"]),
   extra: z.enum(["nenhum", "chifres", "orelhas"]),
   extraColor: hex,
-});
+  pointyEars: z.boolean().default(false),
+  wings: hex.nullable().default(null),
+  headwear: z
+    .enum(["nenhum", "capuz", "bruxa", "coroa", "tiara", "elmo", "chapeu", "flor", "faixa"])
+    .default("nenhum"),
+  accent: hex.default("#d4a94a"),
+}) as unknown as z.ZodType<AvatarLook>;
 
 const DIRS = ["baixo", "cima", "esquerda", "direita"] as const satisfies readonly Direction[];
 const coord = z.number().finite().min(0).max(1000);

@@ -3,11 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCampaign, listMembers } from "@/features/campaigns/queries";
 import { isGameMaster } from "@/features/campaigns/schema";
-import { listCampaignCharacters } from "@/features/characters/queries";
+import { listMyCharacters } from "@/features/characters/queries";
 import { LobbyRoom } from "@/features/lobby/LobbyRoom";
 import { lookFromAppearance } from "@/features/lobby/model";
 import { getLobbyState, listNotes, listRolls } from "@/features/lobby/queries";
-import { getCampaignRuleset } from "@/features/rulesets/queries";
 import { formatSessionDate, upcomingSession } from "@/features/sessions/model";
 import { listSessions } from "@/features/sessions/queries";
 import { requireSession } from "@/lib/supabase/session";
@@ -39,19 +38,20 @@ export default async function SalaPage({ params }: Props) {
   if (!campaign) notFound();
   const gm = isGameMaster(campaign.role);
 
-  const { ruleset } = await getCampaignRuleset(supabase, id);
   const [state, notes, rolls, members, characters, sessions] = await Promise.all([
     getLobbyState(supabase, id),
     listNotes(supabase, id),
     listRolls(supabase, id),
     listMembers(supabase, id),
-    listCampaignCharacters(supabase, id, ruleset),
+    listMyCharacters(supabase, session.userId),
     listSessions(supabase, id),
   ]);
 
   const names = Object.fromEntries(members.map((m) => [m.userId, m.displayName ?? "Sem nome"]));
+  // todos os seus personagens servem de avatar; os desta mesa vêm primeiro
   const avatars = characters
-    .filter((c) => c.ownerId === session.userId)
+    .filter((c) => c.status !== "arquivado")
+    .sort((a, b) => Number(b.campaignId === id) - Number(a.campaignId === id))
     .map((c) => ({ id: c.id, name: c.name, look: lookFromAppearance(c.appearance) }));
 
   const now = Date.now();
