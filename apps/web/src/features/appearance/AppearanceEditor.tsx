@@ -321,7 +321,7 @@ export function AppearanceEditor({
 
 function Group({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <fieldset>
+    <fieldset className="min-w-0">
       <legend className="text-sm text-white/70">{label}</legend>
       <div className="mt-2">{children}</div>
     </fieldset>
