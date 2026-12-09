@@ -29,7 +29,11 @@ export function InvitePanel({
 
   return (
     <section className="rounded-xl border border-ouro-400/30 bg-breu-900/70 p-5 text-sm">
-      <h2 className="font-display text-lg text-ouro-400">Convites</h2>
+      <h2 className="font-display text-lg text-ouro-400">Convidar jogadores</h2>
+      <p className="mt-1 text-pergaminho/60">
+        Gere um link e mande para quem vai jogar (WhatsApp, Discord…). Quem abrir o link entra na
+        mesa com o papel escolhido. Também dá para colar o link em “Entrar numa mesa”.
+      </p>
 
       <form action={action} className="mt-4 grid gap-3">
         <div className="grid grid-cols-3 gap-2">
