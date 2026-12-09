@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { deleteTemplate } from "./actions";
 import type { CharacterTemplate } from "./model";
 
 /** Escolha de modelo antes do assistente: começar em branco ou a partir de uma ficha pronta. */
@@ -6,12 +7,22 @@ export function TemplatePicker({
   basePath,
   templates,
   selected,
+  gm = false,
 }: {
   basePath: string;
   templates: readonly CharacterTemplate[];
   selected: string | null;
+  /** Mestre e co-mestre podem tirar modelos da mesa. */
+  gm?: boolean;
 }) {
-  if (templates.length === 0) return null;
+  if (templates.length === 0) {
+    return gm ? (
+      <p className="mb-8 text-sm text-pergaminho/60">
+        Dica: na página de uma ficha da mesa, “Salvar como modelo da mesa” deixa a ficha como ponto
+        de partida para os jogadores.
+      </p>
+    ) : null;
+  }
   const card = (active: boolean) =>
     `block rounded-lg border p-4 transition-colors ${
       active
@@ -50,6 +61,13 @@ export function TemplatePicker({
                 <span className="mt-1 block text-sm text-pergaminho/60">{t.summary}</span>
               ) : null}
             </Link>
+            {gm && (
+              <form action={deleteTemplate.bind(null, t.id, t.campaignId)} className="mt-1">
+                <button type="submit" className="text-xs text-pergaminho/50 hover:text-sangue-400">
+                  Remover modelo
+                </button>
+              </form>
+            )}
           </li>
         ))}
       </ul>

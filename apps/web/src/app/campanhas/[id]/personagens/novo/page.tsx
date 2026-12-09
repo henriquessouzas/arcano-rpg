@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCampaign } from "@/features/campaigns/queries";
+import { isGameMaster } from "@/features/campaigns/schema";
 import { CharacterWizard } from "@/features/characters/CharacterWizard";
 import { rulesFor } from "@/features/characters/queries";
 import { listTemplates } from "@/features/templates/queries";
@@ -53,7 +54,12 @@ export default async function NovoPersonagemDaMesaPage({ params, searchParams }:
           {limits.mode === "livre" ? "O mestre deu liberdade total." : ""}
         </p>
       </header>
-      <TemplatePicker basePath={basePath} templates={templates} selected={template?.id ?? null} />
+      <TemplatePicker
+        basePath={basePath}
+        templates={templates}
+        selected={template?.id ?? null}
+        gm={isGameMaster(campaign.role)}
+      />
       <CharacterWizard
         key={template?.id ?? "em-branco"}
         initial={template?.draft}
