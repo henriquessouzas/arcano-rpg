@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { Field, FormMessage, idle, inputClass, SubmitButton } from "@/components/form";
 import { saveThread } from "./actions";
 import { THREAD_STATUSES, type ThreadStatus } from "./model";
@@ -36,8 +36,13 @@ export function ThreadForm({
   sessions: readonly { id: string; label: string }[];
 }) {
   const [state, action] = useActionState(saveThread.bind(null, campaignId, threadId), idle);
+  const formRef = useRef<HTMLFormElement>(null);
+  // gancho novo criado: limpa o formulário para o próximo
+  useEffect(() => {
+    if (state.status === "ok" && !threadId) formRef.current?.reset();
+  }, [state, threadId]);
   return (
-    <form action={action} className="grid gap-3">
+    <form ref={formRef} action={action} className="grid gap-3">
       <Field label="Título" name="title" error={state.fields?.title}>
         <input
           name="title"
