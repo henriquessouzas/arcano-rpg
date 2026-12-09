@@ -21,6 +21,21 @@ export function OpeningBook({ chapters }: { chapters: readonly Chapter[] }) {
   const router = useRouter();
   const [chosen, setChosen] = useState<Chapter | null>(null);
   const timer = useRef<number | undefined>(undefined);
+  const bookRef = useRef<HTMLDivElement>(null);
+
+  // inclinação: o livro acompanha o mouse (só com mouse; o CSS suaviza o movimento)
+  function tilt(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.pointerType !== "mouse" || chosen) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    bookRef.current?.style.setProperty("--ry", `${(x * 16).toFixed(2)}deg`);
+    bookRef.current?.style.setProperty("--rx", `${(-y * 10).toFixed(2)}deg`);
+  }
+  function untilt() {
+    bookRef.current?.style.removeProperty("--ry");
+    bookRef.current?.style.removeProperty("--rx");
+  }
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -37,8 +52,13 @@ export function OpeningBook({ chapters }: { chapters: readonly Chapter[] }) {
 
   return (
     <div className="grid items-center gap-12 md:grid-cols-[1fr_1.05fr] md:gap-16">
-      <div className="book-stage order-2 md:order-1" data-open={chosen !== null}>
-        <div className="book" aria-hidden>
+      <div
+        className="book-stage order-2 md:order-1"
+        data-open={chosen !== null}
+        onPointerMove={tilt}
+        onPointerLeave={untilt}
+      >
+        <div ref={bookRef} className="book" aria-hidden>
           <div className="book-pages" />
           <div className="book-leaf" style={{ "--d": "260ms" } as React.CSSProperties} />
           <div className="book-leaf" style={{ "--d": "380ms" } as React.CSSProperties} />
