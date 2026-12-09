@@ -217,5 +217,5 @@ As fases 1 e 2 formam o MVP.
 
 - **Área do jogador:** fichas, anotações pessoais e conversa entre jogadores da mesa.
 - **Aparência mais rica:** o editor atual tem poucas opções e é especialmente pobre para personagens femininas. Faltam tipos de corpo, formatos de rosto, cílios, sobrancelhas e maquiagem, muito mais cabelos (tranças, rabos, cachos, crespos, franjas), roupas em camadas (parte de cima, de baixo, capa, botas, luvas), vestidos e saias, acessórios, armas visíveis, traços de raça (orelhas, chifres, cauda, asas), seletor de cor livre, corpo inteiro e predefinições.
-- **Mais animações:** o catálogo tem cerca de 80 efeitos com personagem animado. Faltam efeitos próprios para invocação de espíritos, arma flutuante e páginas de grimório, e um seletor de cores livre por técnica.
+- **Mais animações:** o catálogo tem cerca de 95 efeitos com personagem animado, incluindo tiros de sniper, teleportes, curas e fusões de elementos (as fusões usam cores fixas por elemento; os outros movimentos próprios seguem a paleta da técnica). Faltam efeitos próprios para invocação de espíritos, arma flutuante e páginas de grimório, e um seletor de cores livre por técnica.
 - **Área do mestre:** planejamento de sessões.
