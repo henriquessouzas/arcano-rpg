@@ -286,7 +286,7 @@ summary {
   width: var(--w);
   height: var(--h);
   transform-style: preserve-3d;
-  transform: rotateX(8deg) rotateY(-20deg);
+  transform: rotateX(calc(8deg + var(--rx, 0deg))) rotateY(calc(-14deg + var(--ry, 0deg)));
   transition: transform 900ms var(--ease-in-out);
 }
 /* celular: o livro sobe para o centro da tela antes de abrir */
@@ -316,13 +316,16 @@ summary {
     --h: 23rem;
   }
 }
+/* seguindo o mouse: resposta rápida, como uma mola curta */
 @media (hover: hover) and (pointer: fine) {
   .book-stage:hover .book {
-    transform: rotateX(6deg) rotateY(-12deg);
+    transition-duration: 450ms;
+    transition-timing-function: var(--ease-out);
   }
 }
 /* aberto: o livro se endireita e desliza para mostrar as duas páginas */
 .book-stage[data-open="true"] .book {
+  transition: transform 900ms var(--ease-in-out);
   transform: translateX(50%) rotateX(14deg) rotateY(0deg) scale(0.86);
 }
 .book > * {
@@ -470,5 +473,125 @@ summary {
   }
   .book-spread {
     transition-delay: 0ms;
+  }
+}
+
+/* ---------------------------------------------------------------- Detalhes de interação */
+
+/* rolagem suave para âncoras e "voltar ao topo"; títulos não ficam escondidos sob o cabeçalho */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+[id] {
+  scroll-margin-top: 5rem;
+}
+
+/* cartões: uma luz de vela segue o mouse por dentro */
+.card.lift {
+  position: relative;
+  isolation: isolate;
+}
+.card.lift::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    22rem circle at var(--mx, 50%) var(--my, 0%),
+    rgb(217 173 92 / 0.09),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .card.lift:hover::after {
+    opacity: 1;
+  }
+}
+
+/* aparecer ao rolar: só esconde depois que o script confirmou que vai revelar */
+html[data-reveal="on"] [data-reveal]:not([data-shown]) {
+  opacity: 0;
+  transform: translateY(14px);
+}
+[data-reveal] {
+  transition:
+    opacity 500ms var(--ease-out),
+    transform 500ms var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+/* cabeçalho: ganha fundo e sombra depois que a página rola */
+.site-header {
+  transition:
+    background-color 200ms ease,
+    box-shadow 200ms ease,
+    border-color 200ms ease;
+}
+.site-header[data-scrolled="true"] {
+  background-color: rgb(16 14 12 / 0.92);
+  box-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.6);
+}
+
+/* links do cabeçalho: um fio que cresce do centro ao passar o mouse */
+.nav-link::before {
+  content: "";
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: -13px;
+  height: 1px;
+  background: rgb(236 227 209 / 0.35);
+  transform: scaleX(0);
+  transition: transform 200ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:not([aria-current]):hover::before {
+    transform: scaleX(1);
+  }
+}
+
+/* menu da conta: abre a partir do botão, fecha sem animação */
+.account-menu {
+  transform-origin: top right;
+  transition:
+    opacity 150ms var(--ease-out),
+    transform 150ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+}
+
+/* voltar ao topo */
+.back-to-top {
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out),
+    border-color 160ms ease,
+    color 160ms ease;
+}
+.back-to-top[data-show="false"] {
+  opacity: 0;
+  transform: translateY(8px) scale(0.95);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-reveal="on"] [data-reveal]:not([data-shown]) {
+    transform: none;
+  }
+  .account-menu {
+    @starting-style {
+      transform: none;
+    }
+  }
+  .back-to-top[data-show="false"] {
+    transform: none;
   }
 }
