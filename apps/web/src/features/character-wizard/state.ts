@@ -2,19 +2,28 @@ import type { CharacterChoicesInput, Issue, Technique } from "@arcano/rules";
 import { DEFAULT_APPEARANCE, type Appearance } from "../appearance/model";
 import type { Story } from "../characters/schema";
 
+/** Fases do assistente: quem é o personagem, o que ele sabe fazer e os retoques finais. */
+export const PHASES = [
+  { key: "quem", title: "Quem é" },
+  { key: "poder", title: "Poderes" },
+  { key: "fechar", title: "Fechar" },
+] as const;
+
+export type PhaseKey = (typeof PHASES)[number]["key"];
+
 /** Etapas do assistente, na ordem em que aparecem. */
 export const STEPS = [
-  { key: "conceito", title: "Conceito" },
-  { key: "aparencia", title: "Aparência" },
-  { key: "origem", title: "Origem" },
-  { key: "afinidades", title: "Afinidades" },
-  { key: "atributos", title: "Atributos" },
-  { key: "pericias", title: "Perícias" },
-  { key: "tecnicas", title: "Técnicas" },
-  { key: "equipamento", title: "Equipamento" },
-  { key: "historia", title: "História" },
-  { key: "revisao", title: "Revisão" },
-] as const;
+  { key: "conceito", title: "Conceito", phase: "quem" },
+  { key: "aparencia", title: "Aparência", phase: "quem" },
+  { key: "origem", title: "Origem", phase: "quem" },
+  { key: "historia", title: "História", phase: "quem" },
+  { key: "afinidades", title: "Afinidades", phase: "poder" },
+  { key: "atributos", title: "Atributos", phase: "poder" },
+  { key: "pericias", title: "Perícias", phase: "poder" },
+  { key: "tecnicas", title: "Técnicas", phase: "poder" },
+  { key: "equipamento", title: "Equipamento", phase: "fechar" },
+  { key: "revisao", title: "Revisão", phase: "fechar" },
+] as const satisfies readonly { key: string; title: string; phase: PhaseKey }[];
 
 export type StepKey = (typeof STEPS)[number]["key"];
 

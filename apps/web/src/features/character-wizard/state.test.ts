@@ -1,7 +1,26 @@
 import { describe, expect, it } from "vitest";
 import { withTechniqueDefaults, type Issue } from "@arcano/rules";
 import { DEFAULT_APPEARANCE } from "../appearance/model";
-import { initialState, issuesForStep, stepOfIssue, STEPS, toDraft, wizardReducer } from "./state";
+import {
+  initialState,
+  issuesForStep,
+  PHASES,
+  stepOfIssue,
+  STEPS,
+  toDraft,
+  wizardReducer,
+} from "./state";
+
+describe("etapas", () => {
+  it("cada fase tem etapas seguidas, na ordem das fases", () => {
+    const order = STEPS.map((s) => PHASES.findIndex((p) => p.key === s.phase));
+    expect(order.every((i) => i >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(new Set(order).size).toBe(PHASES.length);
+  });
+
+  it("termina na revisão", () => expect(STEPS.at(-1)?.key).toBe("revisao"));
+});
 
 describe("wizardReducer", () => {
   it("navega sem sair dos limites", () => {
