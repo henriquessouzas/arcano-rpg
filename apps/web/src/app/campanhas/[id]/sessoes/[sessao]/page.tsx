@@ -79,6 +79,8 @@ export default async function SessaoPage({ params }: Props) {
             <h2 className="font-display text-lg">Dados da sessão</h2>
             <div className="mt-4">
               <SessionForm
+                // recria o formulário quando a sessão muda por fora (ex.: publicar o resumo)
+                key={`${s.number}|${s.title}|${s.scheduledAt}|${s.status}`}
                 action={updateSession.bind(null, id, sessao)}
                 initial={s}
                 submitLabel="Salvar"
