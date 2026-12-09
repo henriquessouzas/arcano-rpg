@@ -1,4 +1,4 @@
-import { centerOf, findPath, isSeat, isWalkable, tileOf, type Point } from "./map";
+import { centerOf, findPath, isSeat, isWalkable, tileAt, tileOf, type Point } from "./map";
 import { TILE, type Scene } from "./scenes";
 
 export type Direction = "baixo" | "cima" | "esquerda" | "direita";
@@ -48,12 +48,21 @@ function directionOf(dx: number, dy: number, fallback: Direction): Direction {
   return fallback;
 }
 
+/** Sentado, vira para a mesa ao lado; sem mesa, olha para quem está vendo a sala. */
+function seatFacing(scene: Scene, tx: number, ty: number): Direction {
+  const table = (x: number, y: number) => ["T", "F", "B"].includes(tileAt(scene, x, y));
+  if (table(tx + 1, ty)) return "direita";
+  if (table(tx - 1, ty)) return "esquerda";
+  if (table(tx, ty - 1)) return "cima";
+  return "baixo";
+}
+
 /** Senta quando para em cima de um assento, já encaixado no centro dele. */
 function settle(scene: Scene, w: Walker): Walker {
   const [tx, ty] = tileOf(w.x, w.y);
   if (!isSeat(scene, tx, ty)) return { ...w, moving: false, sitting: false };
   const [cx, cy] = centerOf(tx, ty);
-  return { ...w, x: cx, y: cy, moving: false, sitting: true };
+  return { ...w, x: cx, y: cy, dir: seatFacing(scene, tx, ty), moving: false, sitting: true };
 }
 
 /**
