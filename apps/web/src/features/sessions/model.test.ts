@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   EMPTY_PLAN,
   formatMinutes,
+  formatSessionDate,
   move,
   nextSessionNumber,
   overdueSessions,
@@ -158,5 +159,17 @@ describe("contas", () => {
     expect(move(["a", "b", "c"], 0, 1)).toEqual(["b", "a", "c"]);
     expect(move(["a", "b", "c"], 2, -1)).toEqual(["a", "c", "b"]);
     expect(move(["a", "b"], 0, -1)).toEqual(["a", "b"]);
+  });
+});
+
+describe("datas", () => {
+  it("mostra no fuso da mesa", () => {
+    const text = formatSessionDate("2026-12-20T22:00:00.000Z");
+    expect(text).toContain("20");
+    expect(text).toContain("19:00");
+  });
+
+  it("sem data", () => {
+    expect(formatSessionDate(null)).toBe("Sem data");
   });
 });

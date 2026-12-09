@@ -230,3 +230,27 @@ export function move<T>(list: readonly T[], index: number, dir: -1 | 1): T[] {
   copy[to] = item;
   return copy;
 }
+
+/** Fuso usado para mostrar datas no servidor (a mesa é brasileira). */
+export const TABLE_TIME_ZONE = "America/Sao_Paulo";
+
+/** "sáb., 20 de dez., 19:00" — ou "Sem data". */
+export function formatSessionDate(iso: string | null, timeZone = TABLE_TIME_ZONE): string {
+  if (!iso) return "Sem data";
+  return new Date(iso).toLocaleString("pt-BR", {
+    timeZone,
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+/** Valor de um <input type="datetime-local"> para a data, no fuso do navegador. */
+export function toLocalInput(iso: string | null): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
