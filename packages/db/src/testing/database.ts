@@ -10,8 +10,8 @@ const MIGRATIONS_DIR = join(
 
 /**
  * Imita o mínimo do Supabase que as migrações usam: schema auth com users e auth.uid(),
- * e os papéis anon / authenticated. auth.uid() lê o "sub" do JWT de request.jwt.claims,
- * como no Supabase.
+ * os papéis anon / authenticated e realtime.messages com realtime.topic(). auth.uid() lê o
+ * "sub" do JWT de request.jwt.claims e realtime.topic() lê realtime.topic, como no Supabase.
  */
 const SUPABASE_STUB = `
   create role anon nologin;
@@ -24,6 +24,19 @@ const SUPABASE_STUB = `
   $$;
   grant usage on schema auth to anon, authenticated;
   grant usage on schema public to anon, authenticated;
+  create schema realtime;
+  create table realtime.messages (
+    id bigint generated always as identity primary key,
+    topic text not null,
+    extension text not null,
+    payload jsonb
+  );
+  alter table realtime.messages enable row level security;
+  create function realtime.topic() returns text language sql stable as $$
+    select nullif(current_setting('realtime.topic', true), '')
+  $$;
+  grant usage on schema realtime to anon, authenticated;
+  grant select, insert on realtime.messages to authenticated;
 `;
 
 export interface TestDatabase {
