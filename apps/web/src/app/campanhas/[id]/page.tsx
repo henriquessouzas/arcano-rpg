@@ -56,6 +56,9 @@ export default async function CampanhaPage({ params }: Props) {
           <p className="mt-3 max-w-2xl whitespace-pre-line text-white/70">{campaign.description}</p>
         )}
         <nav className="mt-4 flex flex-wrap gap-4 text-sm">
+          <Link href={`/campanhas/${id}/sala`} className="text-arcano-300 hover:text-white">
+            Entrar na sala
+          </Link>
           <Link href={`/campanhas/${id}/sessoes`} className="text-arcano-300 hover:text-white">
             {gm ? "Planejar sessões" : "Sessões"}
           </Link>
