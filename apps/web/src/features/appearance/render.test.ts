@@ -31,7 +31,7 @@ import {
   type Appearance,
   type Option,
 } from "./model";
-import { mix, portraitPixels, PORTRAIT_SIZE, renderPortrait } from "./render";
+import { mix, PORTRAIT_GRID, portraitPixels, PORTRAIT_SIZE, renderPortrait } from "./render";
 
 const look = (patch: Partial<Appearance> = {}): Appearance => ({ ...DEFAULT_APPEARANCE, ...patch });
 const key = (a: Appearance) => JSON.stringify(portraitPixels(a));
@@ -103,7 +103,25 @@ describe("retrato", () => {
     expect(key(hood)).not.toBe(key(look({ hair: "longo" })));
     const hairFill = DEFAULT_APPEARANCE.hairColor;
     // na altura dos ombros, fora do capuz, não sobra cabelo
-    expect(portraitPixels(hood)[44]!.filter((f) => f === hairFill)).toHaveLength(0);
+    const shoulders = (44 * PORTRAIT_SIZE) / PORTRAIT_GRID;
+    expect(portraitPixels(hood)[shoulders]!.filter((f) => f === hairFill)).toHaveLength(0);
+  });
+
+  it("desenha o rosto em resolução maior que a grade", () => {
+    expect(PORTRAIT_SIZE).toBeGreaterThan(PORTRAIT_GRID);
+    // cílios volumosos mudam pixels sem precisar de um bloco inteiro da grade
+    expect(key(look({ lashes: "volumosos" }))).not.toBe(key(look({ lashes: "nenhum" })));
+  });
+
+  it("cada sobrancelha e cada nariz dão um rosto diferente", () => {
+    const brows = (["finas", "arqueadas", "retas", "grossas", "bravas"] as const).map((brows) =>
+      key(look({ brows })),
+    );
+    expect(new Set(brows).size).toBe(brows.length);
+    const noses = (["pequeno", "reto", "arrebitado", "largo"] as const).map((nose) =>
+      key(look({ nose })),
+    );
+    expect(new Set(noses).size).toBe(noses.length);
   });
 
   it("todas as predefinições desenham sem erro", () => {

@@ -1,7 +1,7 @@
 "use client";
 
 import { canSubmit, computeSheet, validateCharacter, type Ruleset } from "@arcano/rules";
-import { useMemo, useReducer, useRef, type ReactNode } from "react";
+import { useEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
 import {
   allowedEnergies,
   allowedRanks,
@@ -13,6 +13,7 @@ import {
   conceptMissing,
   initialState,
   issuesForStep,
+  PHASES,
   STEPS,
   wizardReducer,
   type WizardDraft,
@@ -54,6 +55,15 @@ export function Wizard({ ruleset, limits, initial, note, reviewFooter, saveBar }
     (rank) => initialState(rank, initial),
   );
   const previousStep = useRef(state.step);
+  const navRef = useRef<HTMLElement>(null);
+
+  // no celular a lista de etapas rola de lado: mantém a etapa atual à vista
+  useEffect(() => {
+    const here = navRef.current?.querySelector<HTMLElement>('[aria-current="step"]');
+    const nav = navRef.current;
+    if (!here || !nav || nav.scrollWidth <= nav.clientWidth) return;
+    nav.scrollTo({ left: here.offsetLeft - nav.clientWidth / 2 + here.offsetWidth / 2 });
+  }, [state.step]);
 
   const sheet = useMemo(() => computeSheet(ruleset, state.choices), [ruleset, state.choices]);
   const issues = useMemo(
@@ -74,40 +84,63 @@ export function Wizard({ ruleset, limits, initial, note, reviewFooter, saveBar }
   const step = { ruleset, state, dispatch };
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_18rem]">
-      <section>
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <section className="min-w-0">
         {note && (
           <p className="mb-6 whitespace-pre-line rounded-xl border border-ouro-400/30 bg-ouro-400/5 px-4 py-3 text-sm text-pergaminho/80">
             <span className="font-medium text-ouro-400">Do mestre: </span>
             {note}
           </p>
         )}
-        <ol className="flex flex-wrap gap-2 text-sm">
-          {STEPS.map((s, i) => {
-            const pending = issuesForStep(issues, s.key).some((x) => x.severity === "erro");
-            return (
-              <li key={s.key}>
-                <button
-                  type="button"
-                  onClick={() => dispatch({ type: "go-to", step: i })}
-                  aria-current={i === state.step ? "step" : undefined}
-                  className={`press rounded-md border px-3 py-1 ${
-                    i === state.step
-                      ? "border-arcano-400 bg-arcano-500/20 text-pergaminho"
-                      : "border-pergaminho/10 text-pergaminho/60 hover:text-pergaminho"
-                  }`}
-                >
-                  {i + 1}. {s.title}
-                  {pending && s.key !== "revisao" && (
-                    <span className="ml-1 text-sangue-400" aria-label="com pendências">
-                      •
-                    </span>
-                  )}
-                </button>
-              </li>
-            );
-          })}
-        </ol>
+        <CompactSummary state={state} rank={sheet.rank.name} points={sheet.points.creation} />
+
+        <nav
+          ref={navRef}
+          aria-label="Etapas"
+          className="-mx-5 flex gap-1.5 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-3 sm:overflow-visible sm:px-0"
+        >
+          {PHASES.map((phase) => (
+            <div key={phase.key} className="contents sm:block">
+              <p
+                className={`hidden text-xs uppercase tracking-wider sm:block ${
+                  current.phase === phase.key ? "text-arcano-300" : "text-pergaminho/40"
+                }`}
+              >
+                {phase.title}
+              </p>
+              <ol className="contents text-sm sm:mt-1.5 sm:flex sm:flex-wrap sm:gap-1.5">
+                {STEPS.map((s, i) => {
+                  if (s.phase !== phase.key) return null;
+                  const pending = issuesForStep(issues, s.key).some((x) => x.severity === "erro");
+                  const here = i === state.step;
+                  return (
+                    <li key={s.key} className="shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => dispatch({ type: "go-to", step: i })}
+                        aria-current={here ? "step" : undefined}
+                        className={`press rounded-md border px-2.5 py-1 ${
+                          here
+                            ? "border-arcano-400 bg-arcano-500/20 text-pergaminho"
+                            : i < state.step
+                              ? "border-pergaminho/10 text-pergaminho/75 hover:text-pergaminho"
+                              : "border-pergaminho/10 text-pergaminho/50 hover:text-pergaminho"
+                        }`}
+                      >
+                        {s.title}
+                        {pending && s.key !== "revisao" && (
+                          <span className="ml-1 text-sangue-400" aria-label="com pendências">
+                            •
+                          </span>
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          ))}
+        </nav>
 
         <div className="mt-4 h-1 overflow-hidden rounded-full bg-pergaminho/10" aria-hidden>
           <div
@@ -121,6 +154,9 @@ export function Wizard({ ruleset, limits, initial, note, reviewFooter, saveBar }
           className="step-panel mt-8 card rounded-xl p-6"
           style={{ ["--step-from" as string]: `${12 * direction}px` }}
         >
+          <p className="text-xs text-pergaminho/45">
+            Etapa {state.step + 1} de {STEPS.length}
+          </p>
           <h2 className="font-display text-2xl">{current.title}</h2>
           <div className="mt-6">
             {current.key === "conceito" && <ConceptStep {...step} ranks={ranks} />}
@@ -152,7 +188,11 @@ export function Wizard({ ruleset, limits, initial, note, reviewFooter, saveBar }
           >
             Voltar
           </button>
-          {saveBar?.(state)}
+          {saveBar && (
+            <div className="order-last flex w-full justify-center sm:order-none sm:w-auto">
+              {saveBar(state)}
+            </div>
+          )}
           {!isLast && (
             <button
               type="button"
@@ -165,16 +205,16 @@ export function Wizard({ ruleset, limits, initial, note, reviewFooter, saveBar }
         </div>
       </section>
 
-      <aside className="h-fit card rounded-xl p-5 text-sm lg:sticky lg:top-6">
-        <div className="flex items-center gap-3">
-          <Portrait appearance={state.appearance} className="size-16" />
-          <div className="min-w-0">
-            <h3 className="truncate font-display text-lg text-arcano-300">
-              {state.name.trim() || "Sem nome"}
-            </h3>
-            <p className="text-pergaminho/60">{sheet.rank.name}</p>
-          </div>
-        </div>
+      <aside className="hidden h-fit card rounded-xl p-5 text-sm lg:sticky lg:top-20 lg:block">
+        <Portrait
+          appearance={state.appearance}
+          name={state.name.trim() || undefined}
+          className="aspect-square w-full"
+        />
+        <h3 className="mt-4 truncate font-display text-xl text-arcano-300">
+          {state.name.trim() || "Sem nome"}
+        </h3>
+        <p className="text-pergaminho/60">{sheet.rank.name}</p>
         <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1">
           {Object.entries(sheet.derived).map(([key, value]) => (
             <Stat key={key} label={derivedLabel(key)} value={value} />
@@ -183,10 +223,62 @@ export function Wizard({ ruleset, limits, initial, note, reviewFooter, saveBar }
             <Stat key={e.key} label={e.name} value={e.pool} />
           ))}
         </dl>
-        <p className="mt-4 text-pergaminho/60">
-          Pontos: {sheet.points.creation.spent}/{sheet.points.creation.available}
-        </p>
+        <Points points={sheet.points.creation} />
       </aside>
+    </div>
+  );
+}
+
+type PointsInfo = { readonly spent: number; readonly available: number };
+
+function Points({ points }: { points: PointsInfo }) {
+  const over = points.spent > points.available;
+  const ratio = points.available > 0 ? Math.min(1, points.spent / points.available) : 0;
+  return (
+    <div className="mt-4">
+      <p className={`flex justify-between ${over ? "text-sangue-300" : "text-pergaminho/60"}`}>
+        <span>Pontos de criação</span>
+        <span className="tabular-nums">
+          {points.spent}/{points.available}
+        </span>
+      </p>
+      <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-pergaminho/10" aria-hidden>
+        <div
+          className={`progress-fill h-full ${over ? "bg-sangue-400" : "bg-arcano-400"}`}
+          style={{ transform: `scaleX(${ratio})` }}
+        />
+      </div>
+    </div>
+  );
+}
+
+/** No celular, o retrato e os pontos ficam numa faixa fixa no topo enquanto a pessoa rola. */
+function CompactSummary({
+  state,
+  rank,
+  points,
+}: {
+  state: WizardState;
+  rank: string;
+  points: PointsInfo;
+}) {
+  return (
+    <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 -mx-5 mb-5 flex items-center gap-3 border-b border-pergaminho/8 bg-breu-950/90 px-5 py-2 backdrop-blur-md sm:-mx-6 sm:px-6 lg:hidden">
+      <Portrait appearance={state.appearance} className="size-11 rounded-lg" />
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-display text-base leading-tight text-arcano-300">
+          {state.name.trim() || "Sem nome"}
+        </p>
+        <p className="text-xs text-pergaminho/55">{rank}</p>
+      </div>
+      <p
+        className={`text-right text-xs tabular-nums ${
+          points.spent > points.available ? "text-sangue-300" : "text-pergaminho/60"
+        }`}
+      >
+        {points.spent}/{points.available}
+        <span className="block text-pergaminho/40">pontos</span>
+      </p>
     </div>
   );
 }
