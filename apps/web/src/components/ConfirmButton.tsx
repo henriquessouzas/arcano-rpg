@@ -21,10 +21,16 @@ export function ConfirmButton({
 
   return (
     <button
-      type={armed ? "submit" : "button"}
+      // Sempre "button": trocar o type no clique faria o navegador já enviar no primeiro clique,
+      // porque o React aplica a mudança antes da ação padrão. O envio é feito à mão no segundo.
+      type="button"
       disabled={pending}
-      onClick={() => {
-        if (!armed) setArmed(true);
+      onClick={(e) => {
+        if (!armed) {
+          setArmed(true);
+          return;
+        }
+        e.currentTarget.form?.requestSubmit();
       }}
       onBlur={() => setArmed(false)}
       className={`press rounded-full px-3 py-1 text-xs ${
