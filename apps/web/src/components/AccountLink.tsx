@@ -15,6 +15,9 @@ export async function AccountLink() {
   }
   return (
     <>
+      <Link href="/jogador" className="hover:text-white">
+        Minha área
+      </Link>
       <Link href="/biblioteca" className="hover:text-white">
         Biblioteca
       </Link>
