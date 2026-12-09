@@ -20,7 +20,7 @@ export function Field({
 }) {
   return (
     <label className="block">
-      <span className="text-sm text-white/70">{label}</span>
+      <span className="text-sm text-pergaminho/70">{label}</span>
       {children}
       {error && (
         <span id={`${name}-erro`} className="mt-1 block text-sm text-sangue-400">

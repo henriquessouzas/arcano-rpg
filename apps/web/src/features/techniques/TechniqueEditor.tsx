@@ -104,7 +104,7 @@ export function TechniqueEditor({ ruleset, value: t, onChange, owner }: Techniqu
               </Pill>
             ))}
           </Choice>
-          <p className="-mt-2 text-xs text-white/50">{KIND_HINT[t.kind]}</p>
+          <p className="-mt-2 text-xs text-pergaminho/50">{KIND_HINT[t.kind]}</p>
           <div className="grid gap-4 sm:grid-cols-3">
             <Text label="Energia">
               <select
@@ -378,7 +378,7 @@ export function TechniqueEditor({ ruleset, value: t, onChange, owner }: Techniqu
               </Pill>
             ))}
           </Choice>
-          <p className="-mt-2 text-xs text-white/50">
+          <p className="-mt-2 text-xs text-pergaminho/50">
             {t.status === "teoria"
               ? "Estudada mas ainda não utilizável; vira prática quando o personagem alcança o rank."
               : t.status === "aprendendo"
@@ -447,7 +447,7 @@ export function TechniqueEditor({ ruleset, value: t, onChange, owner }: Techniqu
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <fieldset className="grid gap-4 rounded-2xl border border-white/10 p-5">
+    <fieldset className="grid gap-4 rounded-xl border border-pergaminho/10 p-5">
       <legend className="px-2 font-display text-lg text-arcano-300">{title}</legend>
       {children}
     </fieldset>
@@ -457,9 +457,9 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function Text({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="text-sm text-white/70">{label}</span>
+      <span className="text-sm text-pergaminho/70">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-xs text-white/40">{hint}</span>}
+      {hint && <span className="mt-1 block text-xs text-pergaminho/40">{hint}</span>}
     </label>
   );
 }
@@ -467,7 +467,7 @@ function Text({ label, hint, children }: { label: string; hint?: string; childre
 function Choice({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div role="group" aria-label={label}>
-      <span className="text-sm text-white/70">{label}</span>
+      <span className="text-sm text-pergaminho/70">{label}</span>
       <div className="mt-2 flex flex-wrap gap-2">{children}</div>
     </div>
   );
@@ -490,10 +490,10 @@ function Pill({
       aria-pressed={selected}
       title={title}
       onClick={onClick}
-      className={`press rounded-full border px-3 py-1 text-sm ${
+      className={`press rounded-md border px-3 py-1 text-sm ${
         selected
-          ? "border-arcano-400 bg-arcano-500/20 text-white"
-          : "border-white/10 text-white/60 hover:text-white"
+          ? "border-arcano-400 bg-arcano-500/20 text-pergaminho"
+          : "border-pergaminho/10 text-pergaminho/60 hover:text-pergaminho"
       }`}
     >
       {children}
@@ -522,7 +522,7 @@ function Check({
       />
       <span>
         {label}
-        {hint && <span className="block text-xs text-white/50">{hint}</span>}
+        {hint && <span className="block text-xs text-pergaminho/50">{hint}</span>}
       </span>
     </label>
   );

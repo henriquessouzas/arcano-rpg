@@ -89,8 +89,10 @@ export function ChapterEditor({
             role="tab"
             aria-selected={view === mode}
             onClick={() => setView(mode)}
-            className={`press rounded-full border px-4 py-1 text-sm ${
-              view === mode ? "border-arcano-400 bg-arcano-500/20" : "border-white/15 text-white/60"
+            className={`press rounded-md border px-4 py-1 text-sm ${
+              view === mode
+                ? "border-arcano-400 bg-arcano-500/20"
+                : "border-pergaminho/15 text-pergaminho/60"
             }`}
           >
             {mode === "escrever" ? "Escrever" : "Ver como fica"}
@@ -108,33 +110,33 @@ export function ChapterEditor({
             className={`${inputClass} mt-0 min-h-[60vh] resize-y font-mono text-sm leading-relaxed`}
             placeholder={"Texto do capítulo.\n\n## Primeira seção\n\nUse ## para seções."}
           />
-          <span className="mt-1 block text-xs text-white/40">
+          <span className="mt-1 block text-xs text-pergaminho/40">
             {body.length.toLocaleString("pt-BR")} caracteres
           </span>
         </label>
         <div
-          className={`min-h-[60vh] overflow-auto rounded-xl border border-white/10 bg-breu-900/60 px-5 pb-6 ${
+          className={`min-h-[60vh] overflow-auto rounded-xl border border-pergaminho/10 bg-breu-900/60 px-5 pb-6 ${
             view === "escrever" ? "hidden lg:block" : "block"
           }`}
           aria-label="Prévia do capítulo"
         >
-          <p className="pt-4 text-xs uppercase tracking-wider text-white/40">{bookTitle}</p>
+          <p className="pt-4 text-xs uppercase tracking-wider text-pergaminho/40">{bookTitle}</p>
           <h1 className="mt-1 font-display text-3xl">{title || "Sem título"}</h1>
           {body.trim() ? (
             <Markdown source={body} />
           ) : (
-            <p className="mt-4 text-white/40">A prévia aparece aqui.</p>
+            <p className="mt-4 text-pergaminho/40">A prévia aparece aqui.</p>
           )}
         </div>
       </div>
 
-      <details className="text-sm text-white/60">
+      <details className="text-sm text-pergaminho/60">
         <summary className="cursor-pointer">Como formatar</summary>
         <dl className="mt-2 grid gap-1 sm:grid-cols-[14rem_1fr]">
           {HELP.map(([code, what]) => (
             <div key={code} className="contents">
               <dt>
-                <code className="rounded bg-white/10 px-1.5">{code}</code>
+                <code className="rounded bg-pergaminho/10 px-1.5">{code}</code>
               </dt>
               <dd>{what}</dd>
             </div>

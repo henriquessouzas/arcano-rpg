@@ -51,19 +51,19 @@ export default async function CapituloPage({ params }: Props) {
       </aside>
 
       <article className="min-w-0">
-        <nav className="text-sm text-white/50">
-          <Link href="/biblioteca" className="hover:text-white">
+        <nav className="text-sm text-pergaminho/50">
+          <Link href="/biblioteca" className="hover:text-pergaminho">
             Biblioteca
           </Link>
           {" / "}
-          <Link href={`/biblioteca/${book.slug}`} className="hover:text-white">
+          <Link href={`/biblioteca/${book.slug}`} className="hover:text-pergaminho">
             {book.title}
           </Link>
         </nav>
         <header className="mt-2 flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="font-display text-3xl sm:text-4xl">{chapter.title}</h1>
-            <p className="mt-2 flex items-center gap-2 text-xs text-white/40">
+            <p className="mt-2 flex items-center gap-2 text-xs text-pergaminho/40">
               Atualizado em {updated}
               <AudienceBadge audience={chapter.audience} />
             </p>
@@ -76,8 +76,8 @@ export default async function CapituloPage({ params }: Props) {
         </header>
 
         {sections.length > 2 && (
-          <details className="mt-6 rounded-xl border border-white/10 p-3 text-sm xl:hidden">
-            <summary className="cursor-pointer text-white/70">Nesta página</summary>
+          <details className="mt-6 rounded-xl border border-pergaminho/10 p-3 text-sm xl:hidden">
+            <summary className="cursor-pointer text-pergaminho/70">Nesta página</summary>
             <SectionList sections={sections} />
           </details>
         )}
@@ -85,19 +85,19 @@ export default async function CapituloPage({ params }: Props) {
         {chapter.body.trim() ? (
           <Markdown source={chapter.body} />
         ) : (
-          <p className="mt-6 text-white/50">Capítulo ainda sem texto.</p>
+          <p className="mt-6 text-pergaminho/50">Capítulo ainda sem texto.</p>
         )}
 
         <nav
           aria-label="Capítulos vizinhos"
-          className="mt-12 grid gap-3 border-t border-white/10 pt-6 sm:grid-cols-2"
+          className="mt-12 grid gap-3 border-t border-pergaminho/10 pt-6 sm:grid-cols-2"
         >
           {prev ? (
             <Link
               href={`/biblioteca/${book.slug}/${prev.slug}`}
-              className="rounded-xl border border-white/10 p-3 hover:border-white/25"
+              className="rounded-xl border border-pergaminho/10 p-3 hover:border-pergaminho/25"
             >
-              <span className="block text-xs text-white/40">← Anterior</span>
+              <span className="block text-xs text-pergaminho/40">← Anterior</span>
               {prev.title}
             </Link>
           ) : (
@@ -106,9 +106,9 @@ export default async function CapituloPage({ params }: Props) {
           {next && (
             <Link
               href={`/biblioteca/${book.slug}/${next.slug}`}
-              className="rounded-xl border border-white/10 p-3 text-right hover:border-white/25"
+              className="rounded-xl border border-pergaminho/10 p-3 text-right hover:border-pergaminho/25"
             >
-              <span className="block text-xs text-white/40">Próximo →</span>
+              <span className="block text-xs text-pergaminho/40">Próximo →</span>
               {next.title}
             </Link>
           )}
@@ -118,7 +118,7 @@ export default async function CapituloPage({ params }: Props) {
       {sections.length > 0 && (
         <aside className="hidden xl:block">
           <div className="sticky top-6 text-sm">
-            <p className="text-xs uppercase tracking-wider text-white/40">Nesta página</p>
+            <p className="text-xs uppercase tracking-wider text-pergaminho/40">Nesta página</p>
             <SectionList sections={sections} />
           </div>
         </aside>
@@ -132,7 +132,7 @@ function SectionList({ sections }: { sections: ReturnType<typeof headingsOf> }) 
     <ul className="mt-2 grid gap-1">
       {sections.map((s) => (
         <li key={s.id} className={s.depth === 3 ? "pl-3" : ""}>
-          <a href={`#${s.id}`} className="text-white/60 hover:text-white">
+          <a href={`#${s.id}`} className="text-pergaminho/60 hover:text-pergaminho">
             {s.text}
           </a>
         </li>

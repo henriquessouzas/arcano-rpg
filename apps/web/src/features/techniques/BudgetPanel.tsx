@@ -23,7 +23,7 @@ const VERDICT: Record<BudgetReport["verdict"], { text: string; className: string
   },
   "sem-referencia": {
     text: "Sem medida de dano",
-    className: "border-white/15 bg-white/5 text-white/70",
+    className: "border-pergaminho/15 bg-pergaminho/5 text-pergaminho/70",
   },
 };
 
@@ -64,10 +64,7 @@ export function BudgetPanel({
   const issues = owner ? techniqueIssues(ruleset, technique, owner) : [];
 
   return (
-    <section
-      className="grid gap-4 rounded-2xl border border-white/10 bg-breu-900/70 p-5 text-sm"
-      aria-live="polite"
-    >
+    <section className="grid gap-4 card rounded-xl p-5 text-sm" aria-live="polite">
       <div>
         <h3 className="font-display text-lg text-arcano-300">Orçamento</h3>
         <div className="mt-2">
@@ -76,13 +73,13 @@ export function BudgetPanel({
       </div>
 
       <dl className="grid grid-cols-2 gap-y-1">
-        <dt className="text-white/60">Média da técnica</dt>
+        <dt className="text-pergaminho/60">Média da técnica</dt>
         <dd className="text-right tabular-nums">
           {fmt(report.average)} por {report.cost}
         </dd>
         {ref && (
           <>
-            <dt className="text-white/60">Esperado</dt>
+            <dt className="text-pergaminho/60">Esperado</dt>
             <dd className="text-right tabular-nums">
               {fmt(ref.dice)}d{ref.sides} ({fmt(ref.average)}) por {fmt(ref.cost)}
             </dd>
@@ -90,14 +87,14 @@ export function BudgetPanel({
         )}
         {above > 0 && owner && (
           <>
-            <dt className="text-white/60">Custo para você</dt>
+            <dt className="text-pergaminho/60">Custo para você</dt>
             <dd className="text-right tabular-nums">{castCost(ruleset, technique, owner.rank)}</dd>
           </>
         )}
       </dl>
 
       {report.lines.length > 0 && (
-        <ul className="grid gap-1 text-white/70">
+        <ul className="grid gap-1 text-pergaminho/70">
           {report.lines.map((line) => (
             <li key={line.text} className="flex gap-2">
               <span aria-hidden className="text-arcano-300">
@@ -110,7 +107,7 @@ export function BudgetPanel({
       )}
 
       {learning && (
-        <p className="rounded-xl border border-white/10 px-3 py-2 text-white/70">
+        <p className="rounded-xl border border-pergaminho/10 px-3 py-2 text-pergaminho/70">
           Aprender: {learning.dc !== undefined ? `CD ${learning.dc}, ` : ""}
           {learning.progressNeeded} sucessos
           {!learning.sameAffinity && " (energia fora das suas afinidades)"}.
@@ -134,7 +131,7 @@ export function BudgetPanel({
         </ul>
       )}
 
-      <p className="text-xs text-white/40">
+      <p className="text-xs text-pergaminho/40">
         O mestre pode aprovar fora da curva; o aviso só deixa a decisão visível.
       </p>
     </section>

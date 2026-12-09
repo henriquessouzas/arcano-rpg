@@ -23,7 +23,7 @@ type Props = { params: Promise<{ id: string }> };
 
 export const metadata: Metadata = { title: "Sessões" };
 
-const card = "rounded-2xl border border-white/10 bg-breu-900/70 p-6";
+const card = "card rounded-xl p-6";
 
 export default async function SessoesPage({ params }: Props) {
   const { id } = await params;
@@ -53,11 +53,14 @@ export default async function SessoesPage({ params }: Props) {
   return (
     <div className="grid gap-8 py-12">
       <header>
-        <Link href={`/campanhas/${id}`} className="text-sm text-white/50 hover:text-white">
+        <Link
+          href={`/campanhas/${id}`}
+          className="text-sm text-pergaminho/50 hover:text-pergaminho"
+        >
           ← {campaign.name}
         </Link>
         <h1 className="mt-3 font-display text-3xl">Sessões</h1>
-        <p className="mt-2 max-w-2xl text-white/70">
+        <p className="mt-2 max-w-2xl text-pergaminho/70">
           {gm
             ? "Planeje cada encontro da mesa: objetivo, cenas, preparo e o resumo que os jogadores vão ler."
             : "As datas da mesa e o resumo do que já aconteceu."}
@@ -66,7 +69,7 @@ export default async function SessoesPage({ params }: Props) {
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className={`${card} sm:col-span-2`}>
-          <p className="text-sm text-white/50">Próxima sessão</p>
+          <p className="text-sm text-pergaminho/50">Próxima sessão</p>
           {next ? (
             <>
               <p className="mt-1 font-display text-xl">
@@ -83,20 +86,23 @@ export default async function SessoesPage({ params }: Props) {
                   </>
                 )}
               </p>
-              <p className="text-white/70">{formatSessionDate(next.scheduledAt)}</p>
+              <p className="text-pergaminho/70">{formatSessionDate(next.scheduledAt)}</p>
             </>
           ) : (
-            <p className="mt-1 text-white/70">Nenhuma marcada.</p>
+            <p className="mt-1 text-pergaminho/70">Nenhuma marcada.</p>
           )}
         </div>
         {gm && (
           <>
-            <Link href={`/campanhas/${id}/ganchos`} className={`${card} hover:border-white/25`}>
-              <p className="text-sm text-white/50">Ganchos em aberto</p>
+            <Link
+              href={`/campanhas/${id}/ganchos`}
+              className={`${card} hover:border-pergaminho/25`}
+            >
+              <p className="text-sm text-pergaminho/50">Ganchos em aberto</p>
               <p className="mt-1 font-display text-3xl">{openThreads}</p>
             </Link>
-            <Link href={`/campanhas/${id}`} className={`${card} hover:border-white/25`}>
-              <p className="text-sm text-white/50">Fichas esperando você</p>
+            <Link href={`/campanhas/${id}`} className={`${card} hover:border-pergaminho/25`}>
+              <p className="text-sm text-pergaminho/50">Fichas esperando você</p>
               <p className="mt-1 font-display text-3xl">{pending}</p>
             </Link>
           </>
@@ -136,7 +142,7 @@ export default async function SessoesPage({ params }: Props) {
       <section className="grid gap-3">
         <h2 className="font-display text-xl">Todas as sessões ({sessions.length})</h2>
         {sessions.length === 0 && (
-          <p className="text-white/60">
+          <p className="text-pergaminho/60">
             {gm ? "Crie a primeira sessão acima." : "O mestre ainda não marcou nenhuma sessão."}
           </p>
         )}
@@ -163,10 +169,12 @@ export default async function SessoesPage({ params }: Props) {
                     )}
                   </h3>
                   <SessionStatusBadge status={s.status} />
-                  <span className="text-sm text-white/60">{formatSessionDate(s.scheduledAt)}</span>
+                  <span className="text-sm text-pergaminho/60">
+                    {formatSessionDate(s.scheduledAt)}
+                  </span>
                 </div>
                 {gm && plan && (
-                  <p className="mt-2 text-sm text-white/60">
+                  <p className="mt-2 text-sm text-pergaminho/60">
                     {scenes!.total} cenas ({scenes!.done} jogadas) ·{" "}
                     {formatMinutes(plannedMinutes(plan.scenes))}
                     {" · "}preparo {prep!.done}/{prep!.total}
@@ -176,7 +184,7 @@ export default async function SessoesPage({ params }: Props) {
                 {s.recap && (
                   <details className="mt-3" open={!gm}>
                     <summary className="cursor-pointer text-sm text-arcano-300">Resumo</summary>
-                    <div className="mt-2 text-white/80">
+                    <div className="mt-2 text-pergaminho/80">
                       <Markdown source={s.recap} />
                     </div>
                   </details>

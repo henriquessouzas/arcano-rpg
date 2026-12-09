@@ -22,18 +22,21 @@ export default async function EditarLivroPage({ params }: Props) {
   return (
     <div className="grid max-w-3xl gap-8 py-12">
       <header>
-        <Link href={`/biblioteca/${book.slug}`} className="text-sm text-white/50 hover:text-white">
+        <Link
+          href={`/biblioteca/${book.slug}`}
+          className="text-sm text-pergaminho/50 hover:text-pergaminho"
+        >
           ← {book.title}
         </Link>
         <h1 className="mt-2 font-display text-3xl">Editar livro</h1>
       </header>
-      <section className="rounded-2xl border border-white/10 bg-breu-900/70 p-6">
+      <section className="card rounded-xl p-6">
         <h2 className="font-display text-xl">Importar capítulos</h2>
         <div className="mt-4">
           <ImportForm bookSlug={book.slug} />
         </div>
       </section>
-      <section className="rounded-2xl border border-white/10 bg-breu-900/70 p-6">
+      <section className="card rounded-xl p-6">
         <h2 className="font-display text-xl">Título e resumo</h2>
         <div className="mt-4">
           <BookForm bookSlug={book.slug} title={book.title} summary={book.summary} />

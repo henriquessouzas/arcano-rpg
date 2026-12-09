@@ -9,7 +9,7 @@ export default function CriarPersonagemPage() {
     <>
       <header className="py-10">
         <h1 className="font-display text-3xl sm:text-4xl">Criar personagem</h1>
-        <p className="mt-2 text-white/70">
+        <p className="mt-2 text-pergaminho/70">
           Demonstração com o <strong>{arcanoRuleset.name}</strong>: as regras da sua mesa entram no
           lugar dele.
         </p>

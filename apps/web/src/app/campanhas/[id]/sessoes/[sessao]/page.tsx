@@ -18,7 +18,7 @@ type Props = { params: Promise<{ id: string; sessao: string }> };
 
 export const metadata: Metadata = { title: "Sessão" };
 
-const card = "rounded-2xl border border-white/10 bg-breu-900/70 p-6";
+const card = "card rounded-xl p-6";
 
 export default async function SessaoPage({ params }: Props) {
   const { id, sessao } = await params;
@@ -31,7 +31,10 @@ export default async function SessaoPage({ params }: Props) {
 
   const header = (
     <header>
-      <Link href={`/campanhas/${id}/sessoes`} className="text-sm text-white/50 hover:text-white">
+      <Link
+        href={`/campanhas/${id}/sessoes`}
+        className="text-sm text-pergaminho/50 hover:text-pergaminho"
+      >
         ← Sessões de {campaign.name}
       </Link>
       <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -40,7 +43,7 @@ export default async function SessaoPage({ params }: Props) {
         </h1>
         <SessionStatusBadge status={s.status} />
       </div>
-      <p className="mt-1 text-white/70">{formatSessionDate(s.scheduledAt)}</p>
+      <p className="mt-1 text-pergaminho/70">{formatSessionDate(s.scheduledAt)}</p>
     </header>
   );
 
@@ -50,11 +53,11 @@ export default async function SessaoPage({ params }: Props) {
         {header}
         <section className={card}>
           <h2 className="font-display text-xl">Resumo</h2>
-          <div className="mt-3 text-white/80">
+          <div className="mt-3 text-pergaminho/80">
             {s.recap ? (
               <Markdown source={s.recap} />
             ) : (
-              <p className="text-white/60">Ainda sem resumo.</p>
+              <p className="text-pergaminho/60">Ainda sem resumo.</p>
             )}
           </div>
         </section>
@@ -90,7 +93,7 @@ export default async function SessaoPage({ params }: Props) {
 
           <section className={card}>
             <h2 className="font-display text-lg">Resumo publicado</h2>
-            <p className="mt-1 text-sm text-white/50">
+            <p className="mt-1 text-sm text-pergaminho/50">
               Publica o rascunho salvo no plano. Se a sessão estava planejada, ela passa a jogada.
             </p>
             <div className="mt-3">
@@ -103,13 +106,13 @@ export default async function SessaoPage({ params }: Props) {
               <h2 className="font-display text-lg">Ganchos desta sessão</h2>
               <Link
                 href={`/campanhas/${id}/ganchos`}
-                className="text-sm text-arcano-300 hover:text-white"
+                className="text-sm text-arcano-300 hover:text-pergaminho"
               >
                 Todos
               </Link>
             </div>
             {linked.length === 0 ? (
-              <p className="mt-2 text-sm text-white/60">
+              <p className="mt-2 text-sm text-pergaminho/60">
                 Nenhum. Em Ganchos, escolha esta sessão em &quot;Puxar na sessão&quot;.
               </p>
             ) : (
@@ -117,7 +120,7 @@ export default async function SessaoPage({ params }: Props) {
                 {linked.map((t) => (
                   <li key={t.id} className="text-sm">
                     <ThreadStatusBadge status={t.status} />{" "}
-                    <span className="text-white/80">{t.title}</span>
+                    <span className="text-pergaminho/80">{t.title}</span>
                   </li>
                 ))}
               </ul>

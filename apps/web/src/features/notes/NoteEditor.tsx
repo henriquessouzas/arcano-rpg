@@ -99,7 +99,7 @@ export function NoteEditor({
       </div>
 
       <fieldset>
-        <legend className="text-sm text-white/70">Quem lê</legend>
+        <legend className="text-sm text-pergaminho/70">Quem lê</legend>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {VISIBILITIES.map((v) => {
             const disabled = !allowed.includes(v.key);
@@ -109,7 +109,7 @@ export function NoteEditor({
                 className={`flex cursor-pointer gap-3 rounded-xl border p-3 text-sm ${
                   effective === v.key
                     ? "border-arcano-400 bg-arcano-500/10"
-                    : "border-white/10 hover:border-white/25"
+                    : "border-pergaminho/10 hover:border-pergaminho/25"
                 } ${disabled ? "cursor-not-allowed opacity-40" : ""}`}
               >
                 <input
@@ -123,14 +123,14 @@ export function NoteEditor({
                 />
                 <span>
                   <span className="block font-medium">{v.label}</span>
-                  <span className="text-white/50">{v.hint}</span>
+                  <span className="text-pergaminho/50">{v.hint}</span>
                 </span>
               </label>
             );
           })}
         </div>
         {!campaignId && (
-          <p className="mt-2 text-xs text-white/40">
+          <p className="mt-2 text-xs text-pergaminho/40">
             Para compartilhar, escolha uma mesa: fora de mesa a anotação é só sua.
           </p>
         )}
@@ -138,15 +138,15 @@ export function NoteEditor({
 
       {effective === "especifica" && (
         <fieldset>
-          <legend className="text-sm text-white/70">Compartilhar com</legend>
+          <legend className="text-sm text-pergaminho/70">Compartilhar com</legend>
           {members.length === 0 ? (
-            <p className="mt-2 text-sm text-white/50">Ninguém mais nessa mesa ainda.</p>
+            <p className="mt-2 text-sm text-pergaminho/50">Ninguém mais nessa mesa ainda.</p>
           ) : (
             <div className="mt-2 flex flex-wrap gap-2">
               {members.map((m) => (
                 <label
                   key={m.userId}
-                  className="flex items-center gap-2 rounded-full border border-white/15 px-3 py-1 text-sm has-[:checked]:border-arcano-400 has-[:checked]:bg-arcano-500/15"
+                  className="flex items-center gap-2 rounded-full border border-pergaminho/15 px-3 py-1 text-sm has-[:checked]:border-arcano-400 has-[:checked]:bg-arcano-500/15"
                 >
                   <input
                     type="checkbox"
@@ -175,8 +175,10 @@ export function NoteEditor({
             role="tab"
             aria-selected={view === mode}
             onClick={() => setView(mode)}
-            className={`press rounded-full border px-4 py-1 text-sm ${
-              view === mode ? "border-arcano-400 bg-arcano-500/20" : "border-white/15 text-white/60"
+            className={`press rounded-md border px-4 py-1 text-sm ${
+              view === mode
+                ? "border-arcano-400 bg-arcano-500/20"
+                : "border-pergaminho/15 text-pergaminho/60"
             }`}
           >
             {mode === "escrever" ? "Escrever" : "Ver como fica"}
@@ -195,22 +197,22 @@ export function NoteEditor({
               "O que aconteceu, o que descobri, o que quero fazer.\n\n## Pistas\n- …\n\n## Perguntas\n- …"
             }
           />
-          <span className="mt-1 block text-xs text-white/40">
+          <span className="mt-1 block text-xs text-pergaminho/40">
             Aceita Markdown: ## seção, **negrito**, - lista, | tabela |
           </span>
         </label>
       ) : (
-        <div className="min-h-[45vh] rounded-xl border border-white/10 bg-breu-900/60 px-5 pb-6">
+        <div className="min-h-[45vh] rounded-xl border border-pergaminho/10 bg-breu-900/60 px-5 pb-6">
           {body.trim() ? (
             <Markdown source={body} />
           ) : (
-            <p className="pt-4 text-white/40">Nada escrito ainda.</p>
+            <p className="pt-4 text-pergaminho/40">Nada escrito ainda.</p>
           )}
         </div>
       )}
       {state.fields?.body && <p className="text-sm text-sangue-400">{state.fields.body}</p>}
 
-      <label className="flex items-center gap-2 text-sm text-white/70">
+      <label className="flex items-center gap-2 text-sm text-pergaminho/70">
         <input
           type="checkbox"
           name="pinned"

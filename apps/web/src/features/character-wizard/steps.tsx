@@ -17,9 +17,9 @@ export interface StepProps {
 function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="text-sm text-white/70">{label}</span>
+      <span className="text-sm text-pergaminho/70">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-xs text-white/40">{hint}</span>}
+      {hint && <span className="mt-1 block text-xs text-pergaminho/40">{hint}</span>}
     </label>
   );
 }
@@ -102,7 +102,7 @@ export function OriginStep({ ruleset, state, dispatch }: StepProps) {
         />
       </Field>
       <div>
-        <p className="text-sm text-white/70">
+        <p className="text-sm text-pergaminho/70">
           Bônus da origem: até {ruleset.creation.racialAttributeMax} pontos no total, combinados com
           o mestre ({spent}/{ruleset.creation.racialAttributeMax}).
         </p>
@@ -110,7 +110,7 @@ export function OriginStep({ ruleset, state, dispatch }: StepProps) {
           {ruleset.attributes.map((attr) => (
             <div key={attr.key} className="grid grid-cols-[1fr_6rem] items-center gap-3">
               <span>
-                {attr.name} <span className="text-white/40">({attr.key})</span>
+                {attr.name} <span className="text-pergaminho/40">({attr.key})</span>
               </span>
               <input
                 type="number"
@@ -142,7 +142,7 @@ export function AffinityStep({
 
   return (
     <div>
-      <p className="text-sm text-white/70">
+      <p className="text-sm text-pergaminho/70">
         Escolha até {ruleset.maxAffinities} energias.
         {energies.length < ruleset.energies.length && " Esta mesa liberou só algumas."}
       </p>
@@ -165,11 +165,11 @@ export function AffinityStep({
               className={`press lift rounded-xl border p-4 text-left ${
                 active
                   ? "border-arcano-400 bg-arcano-500/15"
-                  : "border-white/10 hover:border-white/30"
+                  : "border-pergaminho/10 hover:border-pergaminho/30"
               }`}
             >
               <span className="block font-medium">{energy.name}</span>
-              <span className="text-xs text-white/60">
+              <span className="text-xs text-pergaminho/60">
                 Atributo-chave: {attr?.name ?? energy.keyAttribute}
               </span>
             </button>
@@ -179,7 +179,7 @@ export function AffinityStep({
       {stars !== undefined && (
         <p className="mt-4 text-sm" aria-label={`Compatibilidade: ${stars} de 5`}>
           Compatibilidade: <span className="text-ouro-400">{"★".repeat(stars)}</span>
-          <span className="text-white/20">{"★".repeat(5 - stars)}</span>
+          <span className="text-pergaminho/20">{"★".repeat(5 - stars)}</span>
         </p>
       )}
     </div>
@@ -190,7 +190,7 @@ export function AttributeStep({ ruleset, state, dispatch }: StepProps) {
   const base = state.choices.attributes?.base ?? {};
   return (
     <div>
-      <p className="text-sm text-white/70">
+      <p className="text-sm text-pergaminho/70">
         Distribua {ruleset.creation.points} pontos. Abaixo de {ruleset.lowAttribute?.below ?? 0} o
         atributo dá desvantagem. Itens raros do equipamento também custam pontos.
       </p>
@@ -198,7 +198,7 @@ export function AttributeStep({ ruleset, state, dispatch }: StepProps) {
         {ruleset.attributes.map((attr) => (
           <div key={attr.key} className="grid grid-cols-[1fr_6rem] items-center gap-3">
             <span>
-              {attr.name} <span className="text-white/40">({attr.key})</span>
+              {attr.name} <span className="text-pergaminho/40">({attr.key})</span>
             </span>
             <input
               type="number"
@@ -231,7 +231,7 @@ export function SkillStep({ ruleset, state, dispatch }: StepProps) {
   }
   return (
     <div className="grid gap-3">
-      <p className="text-sm text-white/70">
+      <p className="text-sm text-pergaminho/70">
         Na criação:{" "}
         {Object.entries(ruleset.creation.skills)
           .map(([mastery, count]) => `${count} ${masteryLabel(mastery).toLowerCase()}`)
@@ -248,7 +248,9 @@ export function SkillStep({ ruleset, state, dispatch }: StepProps) {
       />
       {[...groups].map(([group, list]) => (
         <fieldset key={group} className="grid gap-2">
-          <legend className="mt-2 text-xs uppercase tracking-wider text-white/40">{group}</legend>
+          <legend className="mt-2 text-xs uppercase tracking-wider text-pergaminho/40">
+            {group}
+          </legend>
           {list.map((skill) => (
             <div key={skill.key} className="grid grid-cols-[1fr_10rem] items-center gap-3">
               <span>{skill.name}</span>
@@ -293,7 +295,7 @@ export function EquipmentStep({ ruleset, state, dispatch }: StepProps) {
 
   return (
     <div className="grid gap-4">
-      <p className="text-sm text-white/70">
+      <p className="text-sm text-pergaminho/70">
         Itens comuns são livres. Raros e acima custam pontos de atributo; alguns são proibidos na
         criação.
       </p>
@@ -335,7 +337,7 @@ export function EquipmentStep({ ruleset, state, dispatch }: StepProps) {
               <button
                 type="button"
                 aria-label={`Remover ${item.name}`}
-                className="press px-2 text-white/60 hover:text-white"
+                className="press px-2 text-pergaminho/60 hover:text-pergaminho"
                 onClick={() => dispatch({ type: "remove-item", index: i })}
               >
                 ✕
@@ -406,14 +408,16 @@ export function ReviewStep({
 }) {
   return (
     <div>
-      {state.story.concept && <p className="italic text-white/70">“{state.story.concept}”</p>}
-      {state.story.origin && <p className="mt-2 text-sm text-white/60">{state.story.origin}</p>}
+      {state.story.concept && <p className="italic text-pergaminho/70">“{state.story.concept}”</p>}
+      {state.story.origin && (
+        <p className="mt-2 text-sm text-pergaminho/60">{state.story.origin}</p>
+      )}
       {conceptMissing(state) && (
         <p className="mt-4 text-sm text-ouro-400">Falta o nome do personagem (etapa Conceito).</p>
       )}
       <IssueList issues={issues} />
       {issues.length === 0 && (
-        <p className="mt-4 text-sm text-white/70">Nenhum problema encontrado.</p>
+        <p className="mt-4 text-sm text-pergaminho/70">Nenhum problema encontrado.</p>
       )}
       <div className="mt-6">{footer}</div>
     </div>

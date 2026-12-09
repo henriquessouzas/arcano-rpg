@@ -642,7 +642,7 @@ export function LobbyRoom({
           onKeyUp={onKey(false)}
           onBlur={() => keys.current.clear()}
           aria-label={`Sala da mesa: ${scene.label}. Clique para andar; com a sala em foco, use WASD ou as setas.`}
-          className="relative overflow-hidden rounded-xl border border-white/10 bg-black shadow-[0_20px_60px_-20px_rgb(0_0_0/0.8)] outline-none focus-visible:ring-2 focus-visible:ring-arcano-400"
+          className="relative overflow-hidden rounded-xl border border-pergaminho/10 bg-black shadow-[0_20px_60px_-20px_rgb(0_0_0/0.8)] outline-none focus-visible:ring-2 focus-visible:ring-arcano-400"
         >
           <div ref={worldRef} className="origin-top-left">
             <canvas
@@ -678,7 +678,7 @@ export function LobbyRoom({
                     )}
                     <span
                       className={`whitespace-nowrap rounded px-1 text-[10px] leading-tight ${
-                        p.gm ? "bg-arcano-700/80 text-white" : "bg-black/55 text-white/90"
+                        p.gm ? "bg-arcano-700/80 text-pergaminho" : "bg-black/55 text-pergaminho/90"
                       }`}
                     >
                       {p.userId === me.userId ? "Você" : p.name}
@@ -689,7 +689,7 @@ export function LobbyRoom({
             </div>
           </div>
           <span
-            className="absolute right-2 top-2 flex items-center gap-1.5 rounded bg-black/60 px-2 py-0.5 text-[11px] text-white/80"
+            className="absolute right-2 top-2 flex items-center gap-1.5 rounded bg-black/60 px-2 py-0.5 text-[11px] text-pergaminho/80"
             aria-live="polite"
           >
             <span
@@ -718,7 +718,7 @@ export function LobbyRoom({
               onClick={() => emote(e.key)}
               title={e.label}
               aria-label={e.label}
-              className="press rounded-lg border border-white/10 bg-breu-900/70 px-2 py-1 text-lg hover:border-white/30"
+              className="press rounded-lg border border-pergaminho/10 bg-breu-900/70 px-2 py-1 text-lg hover:border-pergaminho/30"
             >
               {e.glyph}
             </button>
@@ -728,11 +728,11 @@ export function LobbyRoom({
               type="button"
               onClick={() => setZoomed((z) => !z)}
               aria-pressed={zoomed}
-              className="press rounded-lg border border-white/10 px-2.5 py-1 text-xs text-white/70 hover:border-white/30"
+              className="press rounded-lg border border-pergaminho/10 px-2.5 py-1 text-xs text-pergaminho/70 hover:border-pergaminho/30"
             >
               {zoomed ? "Ver a sala toda" : "Aproximar"}
             </button>
-            <label className="flex items-center gap-2 text-xs text-white/60">
+            <label className="flex items-center gap-2 text-xs text-pergaminho/60">
               <input type="checkbox" checked={light} onChange={toggleLight} />
               Modo leve
             </label>
@@ -747,18 +747,18 @@ export function LobbyRoom({
               maxLength={2000}
               placeholder="Falar com a mesa (vai também para a conversa)"
               aria-label="Falar com a mesa"
-              className="min-w-0 flex-1 rounded-lg border border-white/10 bg-breu-950 px-3 py-2 text-sm"
+              className="min-w-0 flex-1 rounded-lg border border-pergaminho/10 bg-breu-950 px-3 py-2 text-sm"
             />
             <button
               type="submit"
               disabled={saying || !say.trim()}
-              className="press rounded-lg bg-arcano-600 px-4 py-2 text-sm font-medium disabled:opacity-50"
+              className="press rounded-md bg-arcano-500 text-breu-950 hover:bg-arcano-400 px-4 py-2 text-sm font-medium disabled:opacity-50"
             >
               Falar
             </button>
           </form>
         ) : (
-          <p className="text-sm text-white/50">
+          <p className="text-sm text-pergaminho/50">
             Observadores veem a sala, mas não falam nem rolam dados.
           </p>
         )}
@@ -767,14 +767,14 @@ export function LobbyRoom({
             {sayError}
           </p>
         )}
-        <p className="text-xs text-white/40">
+        <p className="text-xs text-pergaminho/40">
           Clique para andar até um lugar; com a sala em foco, use WASD ou as setas. Pare numa
           cadeira para sentar. Clique no mural para ler os bilhetes.
         </p>
       </div>
 
       <aside className="grid h-fit gap-4">
-        <section className="rounded-xl border border-white/10 bg-breu-900/70 p-4">
+        <section className="rounded-xl border border-pergaminho/10 bg-breu-900/70 p-4">
           <h2 className="font-display text-base">Na sala agora ({people.length})</h2>
           {gmHere && <p className="mt-1 text-xs text-arcano-300">O mestre está aqui.</p>}
           <ul className="mt-2 grid gap-1 text-sm">
@@ -782,18 +782,18 @@ export function LobbyRoom({
               <li key={p.userId} className="flex items-center justify-between gap-2">
                 <span className="truncate">
                   {p.userId === me.userId ? `${p.name} (você)` : p.name}
-                  {p.character && <span className="text-white/50"> · {p.character}</span>}
+                  {p.character && <span className="text-pergaminho/50"> · {p.character}</span>}
                 </span>
                 {p.gm && <span className="text-xs text-arcano-300">mestre</span>}
               </li>
             ))}
           </ul>
-          <label className="mt-3 grid gap-1 text-xs text-white/60">
+          <label className="mt-3 grid gap-1 text-xs text-pergaminho/60">
             Entrar como
             <select
               value={avatarId}
               onChange={(e) => pickAvatar(e.target.value)}
-              className="rounded-lg border border-white/10 bg-breu-950 px-2 py-1.5 text-sm text-white"
+              className="rounded-lg border border-pergaminho/10 bg-breu-950 px-2 py-1.5 text-sm text-pergaminho"
             >
               {avatars.map((a) => (
                 <option key={a.id} value={a.id}>
@@ -805,7 +805,7 @@ export function LobbyRoom({
             </select>
           </label>
           {avatars.length === 0 && (
-            <p className="mt-2 text-xs text-white/50">
+            <p className="mt-2 text-xs text-pergaminho/50">
               Seu personagem aparece aqui com a aparência que você escolheu.{" "}
               <a href="/criar-personagem" className="text-arcano-300 underline underline-offset-2">
                 Criar um personagem

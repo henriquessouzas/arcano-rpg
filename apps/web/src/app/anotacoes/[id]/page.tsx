@@ -31,22 +31,22 @@ export default async function AnotacaoPage({ params }: Props) {
 
   return (
     <article className="py-12">
-      <Link href="/anotacoes" className="text-sm text-white/50 hover:text-white">
+      <Link href="/anotacoes" className="text-sm text-pergaminho/50 hover:text-pergaminho">
         ← Anotações
       </Link>
       <header className="mt-3 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl">{note.title}</h1>
-          <p className="mt-2 flex flex-wrap gap-x-3 text-sm text-white/50">
+          <p className="mt-2 flex flex-wrap gap-x-3 text-sm text-pergaminho/50">
             {note.campaignId ? (
-              <Link href={`/campanhas/${note.campaignId}`} className="hover:text-white">
+              <Link href={`/campanhas/${note.campaignId}`} className="hover:text-pergaminho">
                 {note.campaignName ?? "Mesa"}
               </Link>
             ) : (
               <span>Pessoal</span>
             )}
             {note.characterId && note.characterName && (
-              <Link href={`/personagens/${note.characterId}`} className="hover:text-white">
+              <Link href={`/personagens/${note.characterId}`} className="hover:text-pergaminho">
                 {note.characterName}
               </Link>
             )}
@@ -76,7 +76,7 @@ export default async function AnotacaoPage({ params }: Props) {
         {note.body.trim() ? (
           <Markdown source={note.body} />
         ) : (
-          <p className="text-white/40">Sem texto.</p>
+          <p className="text-pergaminho/40">Sem texto.</p>
         )}
       </div>
     </article>

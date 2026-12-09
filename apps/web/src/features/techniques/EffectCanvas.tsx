@@ -40,12 +40,12 @@ export function EffectCanvas({ effect, palette, label }: Props) {
         ref={canvas}
         role="img"
         aria-label={label}
-        className="w-full rounded-xl border border-white/10 [image-rendering:pixelated]"
+        className="w-full rounded-xl border border-pergaminho/10 [image-rendering:pixelated]"
       />
       <button
         type="button"
         onClick={() => (reduced ? setPlayOnce((n) => n + 1) : mounted.current?.replay())}
-        className="press justify-self-start rounded-full border border-white/15 px-4 py-1.5 text-sm"
+        className="press justify-self-start rounded-full border border-pergaminho/15 px-4 py-1.5 text-sm"
       >
         Tocar de novo
       </button>

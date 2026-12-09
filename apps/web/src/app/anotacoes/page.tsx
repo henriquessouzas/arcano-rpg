@@ -40,7 +40,7 @@ export default async function AnotacoesPage({ searchParams }: Props) {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl">Anotações</h1>
-          <p className="mt-2 text-white/70">
+          <p className="mt-2 text-pergaminho/70">
             Suas anotações e as que a mesa compartilhou com você.
           </p>
         </div>
@@ -86,18 +86,18 @@ export default async function AnotacoesPage({ searchParams }: Props) {
         </label>
         <button
           type="submit"
-          className="press rounded-full border border-white/15 px-5 py-2 text-sm hover:border-white/30"
+          className="press rounded-md border border-pergaminho/15 px-5 py-2 text-sm hover:border-pergaminho/30"
         >
           Filtrar
         </button>
       </form>
 
       {shown.length === 0 ? (
-        <p className="mt-10 rounded-2xl border border-dashed border-white/15 p-8 text-center text-white/60">
+        <p className="mt-10 rounded-xl border border-dashed border-pergaminho/15 p-8 text-center text-pergaminho/60">
           {filtering ? (
             <>
               Nada encontrado.{" "}
-              <Link href="/anotacoes" className="text-arcano-300 hover:text-white">
+              <Link href="/anotacoes" className="text-arcano-300 hover:text-pergaminho">
                 Limpar filtros
               </Link>
             </>

@@ -44,7 +44,7 @@ function Section({
 }
 
 const empty =
-  "rounded-2xl border border-dashed border-white/15 p-6 text-center text-sm text-white/60";
+  "rounded-xl border border-dashed border-pergaminho/15 p-6 text-center text-sm text-pergaminho/60";
 
 export default async function JogadorPage() {
   const { session, supabase } = await requireSession("/jogador");
@@ -72,7 +72,7 @@ export default async function JogadorPage() {
         <h1 className="font-display text-3xl">
           Minha área{session.displayName ? `, ${session.displayName}` : ""}
         </h1>
-        <p className="mt-2 text-white/70">
+        <p className="mt-2 text-pergaminho/70">
           Seus personagens, suas mesas e suas anotações num lugar só.
         </p>
       </header>
@@ -80,7 +80,7 @@ export default async function JogadorPage() {
       <Section
         title="Personagens"
         action={
-          <Link href="/personagens" className="text-sm text-arcano-300 hover:text-white">
+          <Link href="/personagens" className="text-sm text-arcano-300 hover:text-pergaminho">
             Ver todos
           </Link>
         }
@@ -88,23 +88,23 @@ export default async function JogadorPage() {
         {characters.length === 0 ? (
           <p className={empty}>
             Nenhum personagem ainda.{" "}
-            <Link href="/personagens/novo" className="text-arcano-300 hover:text-white">
+            <Link href="/personagens/novo" className="text-arcano-300 hover:text-pergaminho">
               Criar um personagem livre
             </Link>{" "}
             ou entre numa mesa para criar lá.
           </p>
         ) : (
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {characters.slice(0, 6).map((c) => (
               <li key={c.id}>
                 <Link
                   href={`/personagens/${c.id}`}
-                  className="lift flex items-center gap-3 rounded-2xl border border-white/10 bg-breu-900/70 p-3 hover:border-white/25"
+                  className="lift flex items-center gap-3 card rounded-xl p-3 hover:border-pergaminho/25"
                 >
                   <Portrait appearance={c.appearance} name={c.name} className="size-14" />
                   <div className="min-w-0">
                     <p className="truncate font-display text-lg">{c.name}</p>
-                    <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-white/50">
+                    <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-pergaminho/50">
                       <StatusBadge status={c.status} livre={!c.campaignId} />
                       <span className="truncate">{c.campaignName ?? "Livre"}</span>
                     </div>
@@ -119,7 +119,7 @@ export default async function JogadorPage() {
       <Section
         title="Mesas"
         action={
-          <Link href="/campanhas" className="text-sm text-arcano-300 hover:text-white">
+          <Link href="/campanhas" className="text-sm text-arcano-300 hover:text-pergaminho">
             Ver todas
           </Link>
         }
@@ -127,7 +127,7 @@ export default async function JogadorPage() {
         {campaigns.length === 0 ? (
           <p className={empty}>
             Você ainda não está em nenhuma mesa. Peça um convite ao mestre ou{" "}
-            <Link href="/campanhas/nova" className="text-arcano-300 hover:text-white">
+            <Link href="/campanhas/nova" className="text-arcano-300 hover:text-pergaminho">
               crie a sua
             </Link>
             .
@@ -137,10 +137,7 @@ export default async function JogadorPage() {
             {campaigns.map((c) => {
               const msg = last.get(c.id);
               return (
-                <li
-                  key={c.id}
-                  className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-breu-900/70 p-4"
-                >
+                <li key={c.id} className="flex flex-col gap-3 card rounded-xl p-4">
                   <div className="flex items-center justify-between gap-3">
                     <Link
                       href={`/campanhas/${c.id}`}
@@ -150,16 +147,17 @@ export default async function JogadorPage() {
                     </Link>
                     <RoleBadge role={c.role} />
                   </div>
-                  <p className="line-clamp-2 min-h-10 text-sm text-white/60">
+                  <p className="line-clamp-2 min-h-10 text-sm text-pergaminho/60">
                     {msg ? (
                       <>
-                        <span className="text-white/80">
+                        <span className="text-pergaminho/80">
                           {msg.authorId === session.userId
                             ? "Você"
                             : (names.get(msg.authorId) ?? "Alguém")}
                           :
                         </span>{" "}
-                        {msg.body} <span className="text-white/30">· {ago(msg.createdAt)}</span>
+                        {msg.body}{" "}
+                        <span className="text-pergaminho/30">· {ago(msg.createdAt)}</span>
                       </>
                     ) : (
                       "Ninguém escreveu na conversa ainda."
@@ -187,7 +185,7 @@ export default async function JogadorPage() {
         title="Anotações"
         action={
           <div className="flex items-center gap-4">
-            <Link href="/anotacoes" className="text-sm text-arcano-300 hover:text-white">
+            <Link href="/anotacoes" className="text-sm text-arcano-300 hover:text-pergaminho">
               Ver todas{sharedWithMe > 0 ? ` (${sharedWithMe} compartilhadas com você)` : ""}
             </Link>
             <Link href="/anotacoes/nova" className={`${buttonPrimary} px-4 py-1`}>
@@ -205,7 +203,7 @@ export default async function JogadorPage() {
           <div className="grid gap-6">
             {pinned.length > 0 && (
               <div>
-                <h3 className="text-sm uppercase tracking-wider text-white/40">Fixadas</h3>
+                <h3 className="text-sm uppercase tracking-wider text-pergaminho/40">Fixadas</h3>
                 <ul className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {pinned.map((n) => (
                     <li key={n.id}>
@@ -217,7 +215,7 @@ export default async function JogadorPage() {
             )}
             {recent.length > 0 && (
               <div>
-                <h3 className="text-sm uppercase tracking-wider text-white/40">Recentes</h3>
+                <h3 className="text-sm uppercase tracking-wider text-pergaminho/40">Recentes</h3>
                 <ul className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {recent.map((n) => (
                     <li key={n.id}>

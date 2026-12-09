@@ -9,9 +9,10 @@ export function ImportForm({ bookSlug }: { bookSlug: string }) {
   const [state, action] = useActionState(importChapters.bind(null, bookSlug), idle);
   return (
     <form action={action} className="grid gap-4">
-      <p className="text-sm text-white/60">
-        Cada título de nível 1 (<code className="rounded bg-white/10 px-1"># Título</code>) vira um
-        capítulo, no fim do livro. O que vier antes do primeiro título vira &quot;Introdução&quot;.
+      <p className="text-sm text-pergaminho/60">
+        Cada título de nível 1 (<code className="rounded bg-pergaminho/10 px-1"># Título</code>)
+        vira um capítulo, no fim do livro. O que vier antes do primeiro título vira
+        &quot;Introdução&quot;.
       </p>
       <Field label="Arquivo .md ou .txt" name="file">
         <input
@@ -69,7 +70,7 @@ export function BookForm({
 }
 
 const small =
-  "press rounded-full border border-white/15 px-3 py-1 text-xs hover:border-white/30 disabled:opacity-40";
+  "press rounded-md border border-pergaminho/15 px-3 py-1 text-xs hover:border-pergaminho/30 disabled:opacity-40";
 
 /** Subir, descer e apagar um capítulo. Apagar pede confirmação. */
 export function ChapterTools({

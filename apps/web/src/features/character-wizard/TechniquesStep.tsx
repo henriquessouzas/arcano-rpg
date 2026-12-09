@@ -68,14 +68,14 @@ export function TechniquesStep({
 
   return (
     <div className="grid gap-4">
-      <p className="text-sm text-white/70">
+      <p className="text-sm text-pergaminho/70">
         Técnicas que o personagem domina, está aprendendo ou estuda como teoria.
         {limit !== null && ` Nesta criação: até ${limit}.`}
         {limits && !limits.customTechniques && " Esta mesa não aceita técnicas próprias."}
         {limits && !limits.aboveRankTechniques && " Acima do rank, só como Teoria."}
       </p>
       {techniques.length === 0 && (
-        <p className="rounded-xl border border-dashed border-white/15 p-4 text-sm text-white/50">
+        <p className="rounded-xl border border-dashed border-pergaminho/15 p-4 text-sm text-pergaminho/50">
           Nenhuma técnica ainda.
         </p>
       )}
@@ -91,14 +91,14 @@ export function TechniquesStep({
               <>
                 <button
                   type="button"
-                  className="press rounded-full border border-white/15 px-3 py-1 text-xs hover:border-arcano-400"
+                  className="press rounded-md border border-pergaminho/15 px-3 py-1 text-xs hover:border-arcano-400"
                   onClick={() => setDraft(t)}
                 >
                   Editar
                 </button>
                 <button
                   type="button"
-                  className="press rounded-full border border-white/15 px-3 py-1 text-xs text-sangue-400 hover:border-sangue-400"
+                  className="press rounded-md border border-pergaminho/15 px-3 py-1 text-xs text-sangue-400 hover:border-sangue-400"
                   onClick={() => dispatch({ type: "remove-technique", id: t.id })}
                 >
                   Remover
@@ -122,7 +122,9 @@ export function TechniquesStep({
         >
           Nova técnica
         </button>
-        {full && <span className="ml-3 text-sm text-white/50">Limite da criação alcançado.</span>}
+        {full && (
+          <span className="ml-3 text-sm text-pergaminho/50">Limite da criação alcançado.</span>
+        )}
       </div>
     </div>
   );

@@ -34,7 +34,7 @@ export function DiceTray({
   }
 
   return (
-    <section className="rounded-xl border border-white/10 bg-breu-900/70 p-4">
+    <section className="rounded-xl border border-pergaminho/10 bg-breu-900/70 p-4">
       <h2 className="font-display text-base">Bandeja de dados</h2>
       {canRoll && (
         <>
@@ -45,7 +45,7 @@ export function DiceTray({
                 type="button"
                 disabled={pending}
                 onClick={() => go(d)}
-                className="press rounded-md border border-white/10 px-2 py-1 text-xs hover:border-white/30 disabled:opacity-50"
+                className="press rounded-md border border-pergaminho/10 px-2 py-1 text-xs hover:border-pergaminho/30 disabled:opacity-50"
               >
                 {d.slice(1)}
               </button>
@@ -64,12 +64,12 @@ export function DiceTray({
               maxLength={60}
               aria-label="Dados para rolar"
               placeholder="2d6+3"
-              className="min-w-0 flex-1 rounded-lg border border-white/10 bg-breu-950 px-2 py-1.5 text-sm"
+              className="min-w-0 flex-1 rounded-lg border border-pergaminho/10 bg-breu-950 px-2 py-1.5 text-sm"
             />
             <button
               type="submit"
               disabled={pending}
-              className="press rounded-lg bg-arcano-600 px-3 py-1.5 text-sm font-medium disabled:opacity-50"
+              className="press rounded-md bg-arcano-500 text-breu-950 hover:bg-arcano-400 px-3 py-1.5 text-sm font-medium disabled:opacity-50"
             >
               {pending ? "…" : "Rolar"}
             </button>
@@ -82,15 +82,15 @@ export function DiceTray({
         </>
       )}
       <ol className="mt-3 grid gap-1.5 text-sm" aria-live="polite">
-        {rolls.length === 0 && <li className="text-white/50">Ninguém rolou ainda.</li>}
+        {rolls.length === 0 && <li className="text-pergaminho/50">Ninguém rolou ainda.</li>}
         {rolls.slice(0, 8).map((r) => (
           <li key={r.id} className="flex items-baseline justify-between gap-2">
             <span className="min-w-0 truncate">
-              <span className="text-white/60">
+              <span className="text-pergaminho/60">
                 {r.authorId === me ? "Você" : (names[r.authorId] ?? "Alguém")}
               </span>{" "}
-              <span className="text-white/40">{r.expression}</span>
-              <span className="block truncate text-xs text-white/35">
+              <span className="text-pergaminho/40">{r.expression}</span>
+              <span className="block truncate text-xs text-pergaminho/35">
                 {r.dice.map((d) => d.value).join(" · ")}
               </span>
             </span>

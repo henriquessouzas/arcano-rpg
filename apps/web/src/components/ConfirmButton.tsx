@@ -34,7 +34,7 @@ export function ConfirmButton({
       }}
       onBlur={() => setArmed(false)}
       className={`press rounded-full px-3 py-1 text-xs ${
-        armed ? "bg-sangue-400/20 text-sangue-400" : "text-white/60 hover:text-sangue-400"
+        armed ? "bg-sangue-400/20 text-sangue-400" : "text-pergaminho/60 hover:text-sangue-400"
       } ${className}`}
     >
       {armed ? confirmText : children}

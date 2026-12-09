@@ -53,7 +53,7 @@ export function CharacterWizard({
       saveBar={(wizard) => saveForm(wizard, "Salvar rascunho")}
       reviewFooter={(wizard, ready) => (
         <div className="grid gap-3">
-          <p className="text-sm text-white/60">
+          <p className="text-sm text-pergaminho/60">
             {ready
               ? "Tudo certo pelas regras. Salve e envie para o mestre na página da ficha."
               : "Você pode salvar o rascunho agora e terminar depois."}

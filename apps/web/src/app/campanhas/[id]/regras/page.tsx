@@ -28,11 +28,14 @@ export default async function RegrasPage({ params }: Props) {
   return (
     <div className="grid gap-6 py-12">
       <header>
-        <Link href={`/campanhas/${id}`} className="text-sm text-white/50 hover:text-white">
+        <Link
+          href={`/campanhas/${id}`}
+          className="text-sm text-pergaminho/50 hover:text-pergaminho"
+        >
           ← {campaign.name}
         </Link>
         <h1 className="mt-3 font-display text-3xl">Regras da mesa</h1>
-        <p className="mt-2 max-w-2xl text-white/70">
+        <p className="mt-2 max-w-2xl text-pergaminho/70">
           {gm
             ? "Esta mesa tem a própria cópia das regras. Mude ranks, estatísticas, energias, perícias e fórmulas: as outras mesas não são afetadas."
             : `Regras usadas nesta mesa: ${ruleset.name}.`}
@@ -46,7 +49,7 @@ export default async function RegrasPage({ params }: Props) {
       </header>
 
       {gm && (
-        <section className="rounded-2xl border border-white/10 bg-breu-900/70 p-5">
+        <section className="card rounded-xl p-5">
           <h2 className="font-display text-xl">Criação de personagem nesta mesa</h2>
           <div className="mt-4">
             <CreationRulesForm
@@ -61,9 +64,9 @@ export default async function RegrasPage({ params }: Props) {
       {gm ? (
         <RulesEditor campaignId={id} initial={ruleset} />
       ) : (
-        <section className="overflow-x-auto rounded-2xl border border-white/10 bg-breu-900/70 p-5">
+        <section className="overflow-x-auto card rounded-xl p-5">
           <table className="w-full text-left text-sm">
-            <thead className="text-xs text-white/50">
+            <thead className="text-xs text-pergaminho/50">
               <tr>
                 <th className="py-1">Rank</th>
                 <th>Pontos ao subir</th>
@@ -75,7 +78,7 @@ export default async function RegrasPage({ params }: Props) {
             </thead>
             <tbody className="tabular-nums">
               {ruleset.ranks.map((r, i) => (
-                <tr key={r.key} className="border-t border-white/5">
+                <tr key={r.key} className="border-t border-pergaminho/5">
                   <td className="py-1">{r.name}</td>
                   <td>
                     {i === 0 ? `${ruleset.creation.points} na criação` : `+${r.attributePoints}`}

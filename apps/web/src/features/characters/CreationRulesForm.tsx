@@ -6,7 +6,7 @@ import { Field, FormMessage, idle, inputClass, SubmitButton } from "@/components
 import { saveCreationRules } from "../campaigns/actions";
 import type { CreationRules } from "./creation-rules";
 
-const box = "rounded-lg border border-white/10 px-3 py-2";
+const box = "rounded-lg border border-pergaminho/10 px-3 py-2";
 
 export function CreationRulesForm({
   campaignId,
@@ -25,7 +25,7 @@ export function CreationRulesForm({
   return (
     <form action={action} className="grid gap-5">
       <fieldset className="grid gap-2 sm:grid-cols-2">
-        <legend className="mb-2 text-sm text-white/70">Liberdade na criação</legend>
+        <legend className="mb-2 text-sm text-pergaminho/70">Liberdade na criação</legend>
         <label className={`${box} flex gap-3`}>
           <input
             type="radio"
@@ -36,7 +36,9 @@ export function CreationRulesForm({
           />
           <span>
             <span className="block font-medium">Com limites</span>
-            <span className="text-sm text-white/60">Você escolhe ranks e energias permitidos.</span>
+            <span className="text-sm text-pergaminho/60">
+              Você escolhe ranks e energias permitidos.
+            </span>
           </span>
         </label>
         <label className={`${box} flex gap-3`}>
@@ -49,7 +51,7 @@ export function CreationRulesForm({
           />
           <span>
             <span className="block font-medium">Liberdade total</span>
-            <span className="text-sm text-white/60">
+            <span className="text-sm text-pergaminho/60">
               Qualquer rank e energia. Bom para one-shots.
             </span>
           </span>
@@ -59,7 +61,9 @@ export function CreationRulesForm({
       {mode === "restrito" && (
         <>
           <fieldset>
-            <legend className="text-sm text-white/70">Ranks em que os jogadores podem criar</legend>
+            <legend className="text-sm text-pergaminho/70">
+              Ranks em que os jogadores podem criar
+            </legend>
             <div className="mt-2 flex flex-wrap gap-2">
               {ruleset.ranks.map((r) => (
                 <label key={r.key} className={`${box} flex items-center gap-2 text-sm`}>
@@ -75,7 +79,7 @@ export function CreationRulesForm({
             </div>
           </fieldset>
           <fieldset>
-            <legend className="text-sm text-white/70">
+            <legend className="text-sm text-pergaminho/70">
               Energias liberadas (nenhuma marcada = todas)
             </legend>
             <div className="mt-2 flex flex-wrap gap-2">

@@ -25,7 +25,7 @@ export default async function EntrarPage({
   return (
     <section className="mx-auto max-w-sm py-16">
       <h1 className="font-display text-3xl">Entrar</h1>
-      <p className="mt-2 text-white/70">Mandamos um link para o seu e-mail. Sem senha.</p>
+      <p className="mt-2 text-pergaminho/70">Mandamos um link para o seu e-mail. Sem senha.</p>
       {error && (
         <p role="alert" className="mt-4 text-sm text-sangue-400">
           {error}

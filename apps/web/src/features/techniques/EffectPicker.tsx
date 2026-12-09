@@ -26,10 +26,10 @@ export function EffectPicker({
             role="tab"
             aria-selected={group === key}
             onClick={() => setGroup(key)}
-            className={`press rounded-full border px-3 py-1 text-xs ${
+            className={`press rounded-md border px-3 py-1 text-xs ${
               group === key
-                ? "border-arcano-400 bg-arcano-500/20 text-white"
-                : "border-white/10 text-white/60 hover:text-white"
+                ? "border-arcano-400 bg-arcano-500/20 text-pergaminho"
+                : "border-pergaminho/10 text-pergaminho/60 hover:text-pergaminho"
             }`}
           >
             {label}
@@ -47,11 +47,11 @@ export function EffectPicker({
             className={`press rounded-xl border px-3 py-2 text-left text-sm ${
               value === key
                 ? "border-arcano-400 bg-arcano-500/15"
-                : "border-white/10 hover:border-white/30"
+                : "border-pergaminho/10 hover:border-pergaminho/30"
             }`}
           >
             <span className="block font-medium">{EFFECTS[key].name}</span>
-            <span className="text-xs text-white/60">{EFFECTS[key].description}</span>
+            <span className="text-xs text-pergaminho/60">{EFFECTS[key].description}</span>
           </button>
         ))}
       </div>

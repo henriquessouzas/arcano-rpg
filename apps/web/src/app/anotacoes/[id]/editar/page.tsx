@@ -22,7 +22,10 @@ export default async function EditarAnotacaoPage({ params }: Props) {
   return (
     <div className="grid gap-6 py-12">
       <header>
-        <Link href={`/anotacoes/${id}`} className="text-sm text-white/50 hover:text-white">
+        <Link
+          href={`/anotacoes/${id}`}
+          className="text-sm text-pergaminho/50 hover:text-pergaminho"
+        >
           ← {note.title}
         </Link>
         <h1 className="mt-3 font-display text-3xl">Editar anotação</h1>

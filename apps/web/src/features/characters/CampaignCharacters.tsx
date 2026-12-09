@@ -3,20 +3,20 @@ import { Portrait } from "../appearance/Portrait";
 import type { Character } from "./queries";
 import { StatusBadge } from "./StatusBadge";
 
-const card = "rounded-2xl border border-white/10 bg-breu-900/70 p-6";
+const card = "card rounded-xl p-6";
 
 function Row({ c, showOwner }: { c: Character; showOwner: boolean }) {
   return (
     <li>
       <Link
         href={`/personagens/${c.id}`}
-        className="flex items-center justify-between gap-3 rounded-lg px-2 py-2 hover:bg-white/5"
+        className="flex items-center justify-between gap-3 rounded-lg px-2 py-2 hover:bg-pergaminho/5"
       >
         <span className="flex min-w-0 items-center gap-3">
           <Portrait appearance={c.appearance} className="size-9 rounded-md" />
           {c.name}
           {showOwner && c.ownerName && (
-            <span className="ml-2 text-sm text-white/50">{c.ownerName}</span>
+            <span className="ml-2 text-sm text-pergaminho/50">{c.ownerName}</span>
           )}
         </span>
         <StatusBadge status={c.status} />
@@ -52,7 +52,7 @@ export function CampaignCharacters({
         {canCreate && (
           <Link
             href={`/campanhas/${campaignId}/personagens/novo`}
-            className="press rounded-full bg-arcano-500 px-4 py-1.5 text-sm font-medium hover:bg-arcano-400"
+            className="press rounded-md bg-arcano-500 text-breu-950 px-4 py-1.5 text-sm font-medium hover:bg-arcano-400"
           >
             Criar personagem
           </Link>
@@ -65,7 +65,7 @@ export function CampaignCharacters({
             Para revisar ({pending.length})
           </h3>
           {pending.length === 0 ? (
-            <p className="mt-2 text-sm text-white/50">Nenhuma ficha esperando você.</p>
+            <p className="mt-2 text-sm text-pergaminho/50">Nenhuma ficha esperando você.</p>
           ) : (
             <ul className="mt-2 grid gap-1">
               {pending.map((c) => (
@@ -77,9 +77,11 @@ export function CampaignCharacters({
       )}
 
       <div className="mt-5">
-        <h3 className="text-xs uppercase tracking-wider text-white/40">Seus</h3>
+        <h3 className="text-xs uppercase tracking-wider text-pergaminho/40">Seus</h3>
         {mine.length === 0 ? (
-          <p className="mt-2 text-sm text-white/50">Você ainda não tem personagem nesta mesa.</p>
+          <p className="mt-2 text-sm text-pergaminho/50">
+            Você ainda não tem personagem nesta mesa.
+          </p>
         ) : (
           <ul className="mt-2 grid gap-1">
             {mine.map((c) => (
@@ -91,7 +93,7 @@ export function CampaignCharacters({
 
       {others.length > 0 && (
         <div className="mt-5">
-          <h3 className="text-xs uppercase tracking-wider text-white/40">
+          <h3 className="text-xs uppercase tracking-wider text-pergaminho/40">
             {gm ? "Dos jogadores" : "Do grupo"}
           </h3>
           <ul className="mt-2 grid gap-1">

@@ -12,11 +12,11 @@ export default async function NovoPersonagemLivrePage() {
   return (
     <div className="py-10">
       <header className="mb-8">
-        <Link href="/personagens" className="text-sm text-white/50 hover:text-white">
+        <Link href="/personagens" className="text-sm text-pergaminho/50 hover:text-pergaminho">
           ← Meus personagens
         </Link>
         <h1 className="mt-3 font-display text-3xl sm:text-4xl">Novo personagem livre</h1>
-        <p className="mt-2 max-w-2xl text-white/70">
+        <p className="mt-2 max-w-2xl text-pergaminho/70">
           Fora de uma mesa a criação é limitada: só o primeiro rank e sem técnicas próprias. Para
           ter mais opções, crie o personagem dentro de uma mesa, onde o mestre define os limites.
         </p>

@@ -31,13 +31,19 @@ export default async function ConversaPage({ params }: Props) {
   return (
     <div className="grid gap-6 py-12">
       <header>
-        <Link href={`/campanhas/${id}`} className="text-sm text-white/50 hover:text-white">
+        <Link
+          href={`/campanhas/${id}`}
+          className="text-sm text-pergaminho/50 hover:text-pergaminho"
+        >
           ← {campaign.name}
         </Link>
         <h1 className="mt-3 font-display text-3xl">Conversa</h1>
-        <p className="mt-2 text-white/70">
+        <p className="mt-2 text-pergaminho/70">
           Só os membros da mesa leem. Para algo só seu ou só para o mestre, use{" "}
-          <Link href={`/anotacoes/nova?mesa=${id}`} className="text-arcano-300 hover:text-white">
+          <Link
+            href={`/anotacoes/nova?mesa=${id}`}
+            className="text-arcano-300 hover:text-pergaminho"
+          >
             uma anotação
           </Link>
           .

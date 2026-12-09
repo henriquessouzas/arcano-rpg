@@ -30,7 +30,7 @@ export function Markdown({ source }: { source: string }) {
           <a
             href={`#${id}`}
             aria-label="Link para esta seção"
-            className="ml-2 text-white/20 opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100"
+            className="ml-2 text-pergaminho/20 opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100"
           >
             #
           </a>
@@ -43,13 +43,13 @@ export function Markdown({ source }: { source: string }) {
     h2: heading("h2", "mt-10 font-display text-2xl text-arcano-300"),
     h3: heading("h3", "mt-8 font-display text-xl"),
     h4: ({ children }) => <h4 className="mt-6 font-semibold">{children}</h4>,
-    p: ({ children }) => <p className="mt-4 leading-relaxed text-white/85">{children}</p>,
+    p: ({ children }) => <p className="mt-4 leading-relaxed text-pergaminho/85">{children}</p>,
     a: ({ href, children }) => {
       const external = href?.startsWith("http");
       return (
         <a
           href={href}
-          className="text-arcano-300 underline decoration-arcano-300/40 underline-offset-2 hover:text-white"
+          className="text-arcano-300 underline decoration-arcano-300/40 underline-offset-2 hover:text-pergaminho"
           {...(external ? { target: "_blank", rel: "noreferrer noopener" } : {})}
         >
           {children}
@@ -57,37 +57,37 @@ export function Markdown({ source }: { source: string }) {
       );
     },
     ul: ({ children }) => (
-      <ul className="mt-4 list-disc space-y-1 pl-6 text-white/85">{children}</ul>
+      <ul className="mt-4 list-disc space-y-1 pl-6 text-pergaminho/85">{children}</ul>
     ),
     ol: ({ children }) => (
-      <ol className="mt-4 list-decimal space-y-1 pl-6 text-white/85">{children}</ol>
+      <ol className="mt-4 list-decimal space-y-1 pl-6 text-pergaminho/85">{children}</ol>
     ),
     blockquote: ({ children }) => (
-      <blockquote className="mt-4 rounded-r-xl border-l-4 border-ouro-400/60 bg-ouro-400/5 px-4 py-1 text-white/80">
+      <blockquote className="mt-4 rounded-r-xl border-l-4 border-ouro-400/60 bg-ouro-400/5 px-4 py-1 text-pergaminho/80">
         {children}
       </blockquote>
     ),
-    hr: () => <hr className="my-8 border-white/10" />,
+    hr: () => <hr className="my-8 border-pergaminho/10" />,
     code: ({ children, className }) =>
       className ? (
         <code className={className}>{children}</code>
       ) : (
-        <code className="rounded bg-white/10 px-1.5 py-0.5 text-[0.9em]">{children}</code>
+        <code className="rounded bg-pergaminho/10 px-1.5 py-0.5 text-[0.9em]">{children}</code>
       ),
     pre: ({ children }) => (
-      <pre className="mt-4 overflow-x-auto rounded-xl border border-white/10 bg-breu-950 p-4 text-sm">
+      <pre className="mt-4 overflow-x-auto rounded-xl border border-pergaminho/10 bg-breu-950 p-4 text-sm">
         {children}
       </pre>
     ),
     table: ({ children }) => (
-      <div className="mt-4 overflow-x-auto rounded-xl border border-white/10">
+      <div className="mt-4 overflow-x-auto rounded-xl border border-pergaminho/10">
         <table className="w-full border-collapse text-sm">{children}</table>
       </div>
     ),
-    thead: ({ children }) => <thead className="bg-white/5 text-left">{children}</thead>,
-    th: ({ children }) => <th className="border-b border-white/10 px-3 py-2">{children}</th>,
-    td: ({ children }) => <td className="border-b border-white/5 px-3 py-2">{children}</td>,
-    img: ({ alt }) => <span className="text-white/50">[imagem: {alt}]</span>,
+    thead: ({ children }) => <thead className="bg-pergaminho/5 text-left">{children}</thead>,
+    th: ({ children }) => <th className="border-b border-pergaminho/10 px-3 py-2">{children}</th>,
+    td: ({ children }) => <td className="border-b border-pergaminho/5 px-3 py-2">{children}</td>,
+    img: ({ alt }) => <span className="text-pergaminho/50">[imagem: {alt}]</span>,
   };
 
   return (

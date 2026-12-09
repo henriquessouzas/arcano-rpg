@@ -77,7 +77,7 @@ export function Wizard({ ruleset, limits, initial, note, reviewFooter, saveBar }
     <div className="grid gap-8 lg:grid-cols-[1fr_18rem]">
       <section>
         {note && (
-          <p className="mb-6 whitespace-pre-line rounded-xl border border-ouro-400/30 bg-ouro-400/5 px-4 py-3 text-sm text-white/80">
+          <p className="mb-6 whitespace-pre-line rounded-xl border border-ouro-400/30 bg-ouro-400/5 px-4 py-3 text-sm text-pergaminho/80">
             <span className="font-medium text-ouro-400">Do mestre: </span>
             {note}
           </p>
@@ -91,10 +91,10 @@ export function Wizard({ ruleset, limits, initial, note, reviewFooter, saveBar }
                   type="button"
                   onClick={() => dispatch({ type: "go-to", step: i })}
                   aria-current={i === state.step ? "step" : undefined}
-                  className={`press rounded-full border px-3 py-1 ${
+                  className={`press rounded-md border px-3 py-1 ${
                     i === state.step
-                      ? "border-arcano-400 bg-arcano-500/20 text-white"
-                      : "border-white/10 text-white/60 hover:text-white"
+                      ? "border-arcano-400 bg-arcano-500/20 text-pergaminho"
+                      : "border-pergaminho/10 text-pergaminho/60 hover:text-pergaminho"
                   }`}
                 >
                   {i + 1}. {s.title}
@@ -109,7 +109,7 @@ export function Wizard({ ruleset, limits, initial, note, reviewFooter, saveBar }
           })}
         </ol>
 
-        <div className="mt-4 h-1 overflow-hidden rounded-full bg-white/10" aria-hidden>
+        <div className="mt-4 h-1 overflow-hidden rounded-full bg-pergaminho/10" aria-hidden>
           <div
             className="progress-fill h-full bg-arcano-400"
             style={{ transform: `scaleX(${(state.step + 1) / STEPS.length})` }}
@@ -118,7 +118,7 @@ export function Wizard({ ruleset, limits, initial, note, reviewFooter, saveBar }
 
         <div
           key={current.key}
-          className="step-panel mt-8 rounded-2xl border border-white/10 bg-breu-900/70 p-6"
+          className="step-panel mt-8 card rounded-xl p-6"
           style={{ ["--step-from" as string]: `${12 * direction}px` }}
         >
           <h2 className="font-display text-2xl">{current.title}</h2>
@@ -148,7 +148,7 @@ export function Wizard({ ruleset, limits, initial, note, reviewFooter, saveBar }
             type="button"
             onClick={() => dispatch({ type: "back" })}
             disabled={state.step === 0}
-            className="press rounded-full border border-white/15 px-5 py-2 text-sm disabled:opacity-40"
+            className="press rounded-md border border-pergaminho/15 px-5 py-2 text-sm disabled:opacity-40"
           >
             Voltar
           </button>
@@ -157,7 +157,7 @@ export function Wizard({ ruleset, limits, initial, note, reviewFooter, saveBar }
             <button
               type="button"
               onClick={() => dispatch({ type: "next" })}
-              className="press rounded-full bg-arcano-500 px-5 py-2 text-sm font-medium hover:bg-arcano-400"
+              className="press rounded-md bg-arcano-500 text-breu-950 px-5 py-2 text-sm font-medium hover:bg-arcano-400"
             >
               Próximo
             </button>
@@ -165,14 +165,14 @@ export function Wizard({ ruleset, limits, initial, note, reviewFooter, saveBar }
         </div>
       </section>
 
-      <aside className="h-fit rounded-2xl border border-white/10 bg-breu-900/70 p-5 text-sm lg:sticky lg:top-6">
+      <aside className="h-fit card rounded-xl p-5 text-sm lg:sticky lg:top-6">
         <div className="flex items-center gap-3">
           <Portrait appearance={state.appearance} className="size-16" />
           <div className="min-w-0">
             <h3 className="truncate font-display text-lg text-arcano-300">
               {state.name.trim() || "Sem nome"}
             </h3>
-            <p className="text-white/60">{sheet.rank.name}</p>
+            <p className="text-pergaminho/60">{sheet.rank.name}</p>
           </div>
         </div>
         <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1">
@@ -183,7 +183,7 @@ export function Wizard({ ruleset, limits, initial, note, reviewFooter, saveBar }
             <Stat key={e.key} label={e.name} value={e.pool} />
           ))}
         </dl>
-        <p className="mt-4 text-white/60">
+        <p className="mt-4 text-pergaminho/60">
           Pontos: {sheet.points.creation.spent}/{sheet.points.creation.available}
         </p>
       </aside>
@@ -194,7 +194,7 @@ export function Wizard({ ruleset, limits, initial, note, reviewFooter, saveBar }
 function Stat({ label, value }: { label: string; value: number }) {
   return (
     <>
-      <dt className="text-white/60">{label}</dt>
+      <dt className="text-pergaminho/60">{label}</dt>
       <dd className="text-right tabular-nums">{value}</dd>
     </>
   );
@@ -202,7 +202,7 @@ function Stat({ label, value }: { label: string; value: number }) {
 
 function DemoFooter({ ready }: { ready: boolean }) {
   return (
-    <p className="text-sm text-white/50">
+    <p className="text-sm text-pergaminho/50">
       {ready ? "Ficha pronta. " : ""}Esta é uma demonstração: entre e crie o personagem em uma mesa
       ou como personagem livre para salvar.
     </p>

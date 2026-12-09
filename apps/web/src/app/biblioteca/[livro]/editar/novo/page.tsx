@@ -21,7 +21,10 @@ export default async function NovoCapituloPage({ params }: Props) {
 
   return (
     <div className="py-10">
-      <Link href={`/biblioteca/${book.slug}`} className="text-sm text-white/50 hover:text-white">
+      <Link
+        href={`/biblioteca/${book.slug}`}
+        className="text-sm text-pergaminho/50 hover:text-pergaminho"
+      >
         ← {book.title}
       </Link>
       <h1 className="mt-2 mb-6 font-display text-3xl">Novo capítulo</h1>

@@ -25,7 +25,7 @@ export default async function EditarCapituloPage({ params }: Props) {
     <div className="py-10">
       <Link
         href={`/biblioteca/${book.slug}/${chapter.slug}`}
-        className="text-sm text-white/50 hover:text-white"
+        className="text-sm text-pergaminho/50 hover:text-pergaminho"
       >
         ← {chapter.title}
       </Link>

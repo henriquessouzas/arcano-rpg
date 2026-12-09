@@ -27,8 +27,8 @@ export default async function LivroPage({ params }: Props) {
 
   return (
     <div className="py-12">
-      <nav className="text-sm text-white/50">
-        <Link href="/biblioteca" className="hover:text-white">
+      <nav className="text-sm text-pergaminho/50">
+        <Link href="/biblioteca" className="hover:text-pergaminho">
           Biblioteca
         </Link>
       </nav>
@@ -38,7 +38,7 @@ export default async function LivroPage({ params }: Props) {
             <h1 className="font-display text-3xl sm:text-4xl">{book.title}</h1>
             <AudienceBadge audience={book.audience} />
           </div>
-          {book.summary && <p className="mt-2 max-w-2xl text-white/70">{book.summary}</p>}
+          {book.summary && <p className="mt-2 max-w-2xl text-pergaminho/70">{book.summary}</p>}
         </div>
         {editor && (
           <div className="flex flex-wrap gap-2">
@@ -53,7 +53,7 @@ export default async function LivroPage({ params }: Props) {
       </header>
 
       {chapters.length === 0 ? (
-        <p className="mt-10 rounded-2xl border border-dashed border-white/15 p-8 text-center text-white/60">
+        <p className="mt-10 rounded-xl border border-dashed border-pergaminho/15 p-8 text-center text-pergaminho/60">
           {editor
             ? "Livro vazio. Escreva o primeiro capítulo ou importe um arquivo Markdown."
             : "Este livro ainda não tem capítulos."}
@@ -63,13 +63,13 @@ export default async function LivroPage({ params }: Props) {
           {chapters.map((c, i) => (
             <li
               key={c.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-breu-900/70 px-4 py-3"
+              className="flex flex-wrap items-center justify-between gap-3 card rounded-xl px-4 py-3"
             >
               <Link
                 href={`/biblioteca/${book.slug}/${c.slug}`}
                 className="flex min-w-0 flex-1 items-baseline gap-3 hover:text-arcano-300"
               >
-                <span className="w-6 shrink-0 text-right text-sm tabular-nums text-white/40">
+                <span className="w-6 shrink-0 text-right text-sm tabular-nums text-pergaminho/40">
                   {i + 1}
                 </span>
                 <span className="truncate font-display text-lg">{c.title}</span>

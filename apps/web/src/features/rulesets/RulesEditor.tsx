@@ -69,10 +69,10 @@ export function RulesEditor({
             type="button"
             aria-current={tab === t.key ? "page" : undefined}
             onClick={() => setTab(t.key)}
-            className={`press rounded-full border px-3 py-1 ${
+            className={`press rounded-md border px-3 py-1 ${
               tab === t.key
-                ? "border-arcano-400 bg-arcano-500/20 text-white"
-                : "border-white/10 text-white/60 hover:text-white"
+                ? "border-arcano-400 bg-arcano-500/20 text-pergaminho"
+                : "border-pergaminho/10 text-pergaminho/60 hover:text-pergaminho"
             }`}
           >
             {t.title}
@@ -80,7 +80,7 @@ export function RulesEditor({
         ))}
       </nav>
 
-      <section className="rounded-2xl border border-white/10 bg-breu-900/70 p-5">
+      <section className="card rounded-xl p-5">
         {tab === "ranks" && <RanksSection {...props} />}
         {tab === "atributos" && <AttributesSection {...props} />}
         {tab === "energias" && <EnergiesSection {...props} />}
@@ -93,7 +93,7 @@ export function RulesEditor({
         <ul className="grid gap-1 text-sm text-sangue-400" aria-live="polite">
           {check.errors.slice(0, 8).map((e) => (
             <li key={`${e.path}-${e.message}`}>
-              {e.path ? <code className="text-white/60">{e.path}</code> : null} {e.message}
+              {e.path ? <code className="text-pergaminho/60">{e.path}</code> : null} {e.message}
             </li>
           ))}
         </ul>
@@ -192,7 +192,7 @@ function IconButton({
       title={label}
       disabled={disabled}
       onClick={onClick}
-      className="press rounded-md px-2 py-1 text-white/60 hover:text-white disabled:opacity-30"
+      className="press rounded-md px-2 py-1 text-pergaminho/60 hover:text-pergaminho disabled:opacity-30"
     >
       {children}
     </button>
@@ -203,13 +203,13 @@ function RanksSection({ rules, set }: SectionProps) {
   const budget = rules.techniqueBudget ?? {};
   return (
     <div>
-      <p className="text-sm text-white/70">
+      <p className="text-sm text-pergaminho/70">
         O primeiro rank é o da criação (usa os pontos da aba Criação). Os outros dão os pontos de
         atributo ao subir. Fichas guardam o rank pela chave, então renomear não quebra nada.
       </p>
       <div className="mt-4 overflow-x-auto">
         <table className="w-full min-w-[60rem] text-left text-sm">
-          <thead className="text-xs text-white/50">
+          <thead className="text-xs text-pergaminho/50">
             <tr>
               <th className="py-1 pr-2">Nome</th>
               <th className="pr-2">Pontos ao subir</th>
@@ -226,7 +226,7 @@ function RanksSection({ rules, set }: SectionProps) {
             {rules.ranks.map((rank, i) => {
               const b = budget[rank.key];
               return (
-                <tr key={rank.key} className="border-t border-white/5">
+                <tr key={rank.key} className="border-t border-pergaminho/5">
                   <td className="py-1 pr-2">
                     <input
                       aria-label="Nome do rank"
@@ -351,7 +351,7 @@ function AttributesSection({ rules, set }: SectionProps) {
         <ul className="mt-3 grid gap-2 sm:grid-cols-2">
           {rules.attributes.map((attr, i) => (
             <li key={attr.key} className="flex items-center gap-2">
-              <code className="w-12 text-xs text-white/50">{attr.key}</code>
+              <code className="w-12 text-xs text-pergaminho/50">{attr.key}</code>
               <input
                 aria-label={`Nome de ${attr.key}`}
                 className={cell}
@@ -369,7 +369,7 @@ function AttributesSection({ rules, set }: SectionProps) {
         </ul>
         <AddRow placeholder="Novo atributo" onAdd={(name) => set(addAttribute(rules, name))} />
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <label className="text-sm text-white/70">
+          <label className="text-sm text-pergaminho/70">
             Valor máximo de atributo
             <Num
               label="Valor máximo de atributo"
@@ -378,7 +378,7 @@ function AttributesSection({ rules, set }: SectionProps) {
               onChange={(n) => set({ ...rules, attributeMax: n ?? 1 })}
             />
           </label>
-          <label className="text-sm text-white/70">
+          <label className="text-sm text-pergaminho/70">
             Abaixo de quanto dá desvantagem
             <Num
               label="Atributo baixo"
@@ -396,7 +396,7 @@ function AttributesSection({ rules, set }: SectionProps) {
 
       <div>
         <h3 className="font-display text-lg">Fórmulas</h3>
-        <p className="text-sm text-white/60">
+        <p className="text-sm text-pergaminho/60">
           Use os atributos (FOR, AGI…), <code>rank.pvBonus</code>, <code>rank.energyBonus</code>,{" "}
           <code>armor</code> e <code>bonus(X)</code>. Operações: + − × ÷, floor, max, min.
         </p>
@@ -449,7 +449,7 @@ function FormulaRow({
 }) {
   return (
     <div className="grid grid-cols-[12rem_1fr_auto] items-center gap-2">
-      <span className="text-sm text-white/70">{label}</span>
+      <span className="text-sm text-pergaminho/70">{label}</span>
       <input
         aria-label={`Fórmula de ${label}`}
         className={`${cell} font-mono`}
@@ -505,7 +505,7 @@ function EnergiesSection({ rules, set }: SectionProps) {
           ))}
         </ul>
         <AddRow placeholder="Nova energia" onAdd={(name) => set(addEnergy(rules, name))} />
-        <label className="mt-4 block max-w-xs text-sm text-white/70">
+        <label className="mt-4 block max-w-xs text-sm text-pergaminho/70">
           Afinidades por personagem
           <Num
             label="Afinidades por personagem"
@@ -524,7 +524,7 @@ function EnergiesSection({ rules, set }: SectionProps) {
               <tr>
                 <th />
                 {rules.energies.map((e) => (
-                  <th key={e.key} className="px-1 text-xs font-normal text-white/60">
+                  <th key={e.key} className="px-1 text-xs font-normal text-pergaminho/60">
                     {e.name}
                   </th>
                 ))}
@@ -533,11 +533,13 @@ function EnergiesSection({ rules, set }: SectionProps) {
             <tbody>
               {rules.energies.map((a, i) => (
                 <tr key={a.key}>
-                  <th className="pr-2 text-left text-xs font-normal text-white/60">{a.name}</th>
+                  <th className="pr-2 text-left text-xs font-normal text-pergaminho/60">
+                    {a.name}
+                  </th>
                   {rules.energies.map((b, j) => (
                     <td key={b.key} className="p-1">
                       {j <= i ? (
-                        <span className="block text-center text-white/20">
+                        <span className="block text-center text-pergaminho/20">
                           {j === i ? "★5" : ""}
                         </span>
                       ) : (
@@ -582,7 +584,7 @@ function SkillsSection({ rules, set }: SectionProps) {
   const groups = [...new Set(skills.map((s) => s.group))];
   return (
     <div>
-      <p className="text-sm text-white/70">
+      <p className="text-sm text-pergaminho/70">
         {skills.length} perícias em {groups.length} grupos.
       </p>
       <ul className="mt-3 grid gap-2">
@@ -612,7 +614,7 @@ function SkillsSection({ rules, set }: SectionProps) {
           <option key={g} value={g} />
         ))}
       </datalist>
-      <label className="mt-4 block max-w-xs text-sm text-white/70">
+      <label className="mt-4 block max-w-xs text-sm text-pergaminho/70">
         Grupo da próxima perícia
         <input
           list="grupos-de-pericia"
@@ -639,7 +641,7 @@ function CreationSection({ rules, set }: SectionProps) {
   };
   return (
     <div className="grid gap-6 sm:grid-cols-2">
-      <label className="text-sm text-white/70">
+      <label className="text-sm text-pergaminho/70">
         Pontos de atributo na criação
         <Num
           label="Pontos na criação"
@@ -648,7 +650,7 @@ function CreationSection({ rules, set }: SectionProps) {
           onChange={(n) => setCreation({ points: n ?? 1 })}
         />
       </label>
-      <label className="text-sm text-white/70">
+      <label className="text-sm text-pergaminho/70">
         Bônus racial máximo
         <Num
           label="Bônus racial máximo"
@@ -659,7 +661,7 @@ function CreationSection({ rules, set }: SectionProps) {
       </label>
 
       <fieldset>
-        <legend className="text-sm text-white/70">Perícias na criação (por maestria)</legend>
+        <legend className="text-sm text-pergaminho/70">Perícias na criação (por maestria)</legend>
         {Object.keys(rules.skillMastery).map((m) => (
           <div key={m} className="mt-2 grid grid-cols-[8rem_1fr] items-center gap-2">
             <span className="capitalize">{m}</span>
@@ -674,7 +676,7 @@ function CreationSection({ rules, set }: SectionProps) {
       </fieldset>
 
       <fieldset>
-        <legend className="text-sm text-white/70">Bônus de cada maestria</legend>
+        <legend className="text-sm text-pergaminho/70">Bônus de cada maestria</legend>
         {Object.entries(rules.skillMastery).map(([m, bonus]) => (
           <div key={m} className="mt-2 grid grid-cols-[8rem_1fr] items-center gap-2">
             <span className="capitalize">{m}</span>
@@ -690,7 +692,9 @@ function CreationSection({ rules, set }: SectionProps) {
       </fieldset>
 
       <fieldset>
-        <legend className="text-sm text-white/70">Custo de equipamento inicial (em pontos)</legend>
+        <legend className="text-sm text-pergaminho/70">
+          Custo de equipamento inicial (em pontos)
+        </legend>
         {Object.entries(c.equipmentCost ?? {}).map(([rarity, cost]) => (
           <div key={rarity} className="mt-2 grid grid-cols-[8rem_1fr] items-center gap-2">
             <span className="capitalize">{rarity}</span>
@@ -704,7 +708,7 @@ function CreationSection({ rules, set }: SectionProps) {
         ))}
       </fieldset>
 
-      <label className="text-sm text-white/70">
+      <label className="text-sm text-pergaminho/70">
         Raridades proibidas na criação (separe por vírgula)
         <input
           className={cell}
@@ -728,7 +732,7 @@ function JsonSection({ rules, set }: SectionProps) {
   const [error, setError] = useState<string | null>(null);
   return (
     <div>
-      <p className="text-sm text-white/70">
+      <p className="text-sm text-pergaminho/70">
         Tudo o que as outras abas não cobrem (dificuldades, empilhamento, chaves internas). Aplique
         antes de salvar.
       </p>

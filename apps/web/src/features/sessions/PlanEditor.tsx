@@ -19,7 +19,7 @@ import {
 
 const newId = () => crypto.randomUUID();
 const small =
-  "press rounded-full px-2 py-1 text-xs text-white/60 hover:text-white disabled:opacity-30";
+  "press rounded-full px-2 py-1 text-xs text-pergaminho/60 hover:text-pergaminho disabled:opacity-30";
 
 /**
  * O planejamento da sessão: objetivo, cenas em ordem, lista de preparo, notas secretas e o
@@ -78,7 +78,9 @@ export function PlanEditor({
 
       <section className="grid gap-2">
         <h2 className="font-display text-xl">Objetivo</h2>
-        <p className="text-sm text-white/50">O que esta sessão precisa entregar para a história.</p>
+        <p className="text-sm text-pergaminho/50">
+          O que esta sessão precisa entregar para a história.
+        </p>
         <textarea
           value={plan.goal}
           onChange={(e) => set("goal", e.target.value)}
@@ -92,12 +94,12 @@ export function PlanEditor({
       <section className="grid gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="font-display text-xl">Cenas</h2>
-          <p className="text-sm text-white/60">
+          <p className="text-sm text-pergaminho/60">
             {scenesDone.done}/{scenesDone.total} jogadas · {formatMinutes(minutes)} previstos
           </p>
         </div>
         {plan.scenes.length === 0 && (
-          <p className="text-sm text-white/50">
+          <p className="text-sm text-pergaminho/50">
             Nenhuma cena ainda. Monte a sessão em blocos: chegada, conflito, revelação…
           </p>
         )}
@@ -106,11 +108,13 @@ export function PlanEditor({
             <li
               key={s.id}
               className={`rounded-xl border p-4 ${
-                s.done ? "border-emerald-400/30 bg-emerald-400/5" : "border-white/10 bg-breu-950/60"
+                s.done
+                  ? "border-emerald-400/30 bg-emerald-400/5"
+                  : "border-pergaminho/10 bg-breu-950/60"
               }`}
             >
               <div className="flex flex-wrap items-center gap-2">
-                <span className="w-6 text-sm text-white/40">{i + 1}.</span>
+                <span className="w-6 text-sm text-pergaminho/40">{i + 1}.</span>
                 <input
                   aria-label={`Título da cena ${i + 1}`}
                   value={s.title}
@@ -131,7 +135,7 @@ export function PlanEditor({
                     </option>
                   ))}
                 </select>
-                <label className="flex items-center gap-1 text-sm text-white/60">
+                <label className="flex items-center gap-1 text-sm text-pergaminho/60">
                   <input
                     type="number"
                     min={0}
@@ -159,7 +163,7 @@ export function PlanEditor({
                 className={`${inputClass} text-sm`}
               />
               <div className="mt-2 flex flex-wrap items-center gap-1">
-                <label className="mr-auto flex items-center gap-2 text-sm text-white/70">
+                <label className="mr-auto flex items-center gap-2 text-sm text-pergaminho/70">
                   <input
                     type="checkbox"
                     checked={s.done}
@@ -217,7 +221,7 @@ export function PlanEditor({
       <section className="grid gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="font-display text-xl">Preparo</h2>
-          <p className="text-sm text-white/60">
+          <p className="text-sm text-pergaminho/60">
             {prep.done}/{prep.total} feitos
           </p>
         </div>
@@ -235,7 +239,7 @@ export function PlanEditor({
                 value={c.text}
                 maxLength={200}
                 onChange={(e) => setItem(i, { text: e.target.value })}
-                className={`${inputClass} mt-0 flex-1 ${c.done ? "text-white/40 line-through" : ""}`}
+                className={`${inputClass} mt-0 flex-1 ${c.done ? "text-pergaminho/40 line-through" : ""}`}
               />
               <button
                 type="button"
@@ -269,7 +273,7 @@ export function PlanEditor({
               key={text}
               type="button"
               disabled={plan.checklist.length >= 60}
-              className="press rounded-full border border-dashed border-white/15 px-3 py-1 text-xs text-white/60 hover:border-white/30 hover:text-white"
+              className="press rounded-md border border-dashed border-pergaminho/15 px-3 py-1 text-xs text-pergaminho/60 hover:border-pergaminho/30 hover:text-pergaminho"
               onClick={() =>
                 set("checklist", [...plan.checklist, { id: newId(), text, done: false }])
               }
@@ -282,7 +286,7 @@ export function PlanEditor({
 
       <section className="grid gap-2">
         <h2 className="font-display text-xl">Notas secretas</h2>
-        <p className="text-sm text-white/50">Só você e os co-mestres leem.</p>
+        <p className="text-sm text-pergaminho/50">Só você e os co-mestres leem.</p>
         <textarea
           value={plan.notes}
           onChange={(e) => set("notes", e.target.value)}
@@ -295,7 +299,7 @@ export function PlanEditor({
 
       <section className="grid gap-2">
         <h2 className="font-display text-xl">Resumo para a mesa</h2>
-        <p className="text-sm text-white/50">
+        <p className="text-sm text-pergaminho/50">
           Rascunho do que aconteceu. Os jogadores só veem depois que você publicar (abaixo).
         </p>
         <textarea
@@ -308,9 +312,9 @@ export function PlanEditor({
         />
       </section>
 
-      <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-4 rounded-full border border-white/10 bg-breu-900/90 px-4 py-2 backdrop-blur">
+      <div className="sticky bottom-4 z-10 flex flex-wrap items-center gap-4 rounded-full border border-pergaminho/10 bg-breu-900/90 px-4 py-2 backdrop-blur">
         <SubmitButton pendingText="Salvando…">Salvar plano</SubmitButton>
-        <span className="text-sm text-white/50">
+        <span className="text-sm text-pergaminho/50">
           {dirty ? "Alterações não salvas" : "Tudo salvo"}
         </span>
         <FormMessage state={state} />
