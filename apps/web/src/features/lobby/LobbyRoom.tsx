@@ -641,7 +641,7 @@ export function LobbyRoom({
           onKeyDown={onKey(true)}
           onKeyUp={onKey(false)}
           onBlur={() => keys.current.clear()}
-          aria-label={`Sala da mesa: ${scene.label}. Clique para andar; com a sala em foco, use WASD ou as setas.`}
+          aria-label={`Sala da mesa: ${scene.label}. Toque ou clique para andar; com a sala em foco, use WASD ou as setas.`}
           className="relative overflow-hidden rounded-xl border border-pergaminho/10 bg-black shadow-[0_20px_60px_-20px_rgb(0_0_0/0.8)] outline-none focus-visible:ring-2 focus-visible:ring-arcano-400"
         >
           <div ref={worldRef} className="origin-top-left">
@@ -767,9 +767,14 @@ export function LobbyRoom({
             {sayError}
           </p>
         )}
-        <p className="text-xs text-pergaminho/40">
+        {/* o texto muda com o tipo de ponteiro: toque no celular, mouse e teclado no computador */}
+        <p className="text-xs text-pergaminho/40 pointer-coarse:hidden">
           Clique para andar até um lugar; com a sala em foco, use WASD ou as setas. Pare numa
           cadeira para sentar. Clique no mural para ler os bilhetes.
+        </p>
+        <p className="hidden text-xs text-pergaminho/40 pointer-coarse:block">
+          Toque num lugar para andar até ele. Pare numa cadeira para sentar. Toque no mural para ler
+          os bilhetes.
         </p>
       </div>
 
