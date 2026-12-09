@@ -158,8 +158,9 @@ document_locks         trechos trancados + condição de liberação
 
 notes, note_shares, reveals
 
-lobby_state            cenário, hora/clima, música, mural
-lobby_avatars          aparência do avatar por membro
+lobby_state            cenário, hora do dia e clima escolhidos pelo mestre
+lobby_notes            mural de bilhetes
+lobby_rolls            últimas rolagens da bandeja de dados (sorteio no servidor)
 ```
 
 **Biblioteca:** importar conteúdo gera uma **cópia** com `source_id`, para a campanha não quebrar se o original mudar.
@@ -183,6 +184,8 @@ Editor de texto rico com links internos (`[[Lugar]]`, `@Personagem`), histórico
 ### 7.4 Sala da mesa
 
 Sala em pixel art exclusiva para os membros da campanha: avatares originais, presença, movimento, chat, emotes, mural, cenários escolhidos pelo mestre, hora e clima ligados ao tempo do jogo, trilha ambiente, bandeja de dados compartilhada e efeitos pixelfx. Canvas 2D, mapa em tiles, Presence para posições, Broadcast para chat e dados, estado persistente no Postgres. Toda a arte é original.
+
+O motor fica em `packages/lobby` (cenários em tiles, caminhos, movimento, avatares 16×20 desenhados por código a partir da aparência do personagem, luz e clima) e não depende de React nem do Supabase. A página `campanhas/[id]/sala` liga o motor a dois canais: `sala:<id>`, privado (Presence e Broadcast, autorizado por políticas em `realtime.messages` que só deixam entrar membros da mesa), e um canal de mudanças do banco para o ambiente, o mural, os dados e a conversa. As falas viram mensagens da conversa da mesa. O modo leve desliga luzes, clima e chamas para máquinas fracas.
 
 ### 7.5 Animações (pixelfx)
 
@@ -218,4 +221,5 @@ As fases 1 e 2 formam o MVP.
 - **Área do jogador:** fichas, anotações pessoais e conversa entre jogadores da mesa.
 - **Aparência mais rica:** o editor atual tem poucas opções e é especialmente pobre para personagens femininas. Faltam tipos de corpo, formatos de rosto, cílios, sobrancelhas e maquiagem, muito mais cabelos (tranças, rabos, cachos, crespos, franjas), roupas em camadas (parte de cima, de baixo, capa, botas, luvas), vestidos e saias, acessórios, armas visíveis, traços de raça (orelhas, chifres, cauda, asas), seletor de cor livre, corpo inteiro e predefinições.
 - **Mais animações:** o catálogo tem cerca de 95 efeitos com personagem animado, incluindo tiros de sniper, teleportes, curas e fusões de elementos (as fusões usam cores fixas por elemento; os outros movimentos próprios seguem a paleta da técnica). Faltam efeitos próprios para invocação de espíritos, arma flutuante e páginas de grimório, e um seletor de cores livre por técnica.
+- **Sala da mesa:** já há sete cenários, presença e movimento ao vivo, falas, emotes, hora do dia, clima, mural, bandeja de dados e cartão da próxima sessão. Faltam a trilha ambiente (rádio) e os efeitos das técnicas na sala.
 - **Área do mestre:** já há sessões com planejamento (objetivo, cenas, preparo, notas secretas e resumo publicável) e um quadro de ganchos. Faltam arcos, segredos e pistas com "quem já sabe", linha do tempo e encontros prontos.
