@@ -57,9 +57,9 @@ export function NoteBoard({
     <details
       open={open}
       onToggle={(e) => onOpenChange((e.currentTarget as HTMLDetailsElement).open)}
-      className="rounded-2xl border border-white/10 bg-breu-900/70 p-4"
+      className="rounded-xl border border-white/10 bg-breu-900/70 p-4"
     >
-      <summary className="cursor-pointer text-sm text-white/50">Mural ({notes.length})</summary>
+      <summary className="cursor-pointer font-display text-base">Mural ({notes.length})</summary>
       {canWrite && (
         <form onSubmit={pin} className="mt-3 grid gap-2">
           <textarea

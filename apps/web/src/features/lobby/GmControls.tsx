@@ -14,8 +14,8 @@ export function GmControls({
   onChange: (patch: Partial<LobbyState>) => void;
 }) {
   return (
-    <section className="rounded-2xl border border-arcano-500/30 bg-breu-900/70 p-4">
-      <h2 className="text-sm text-white/50">Ambiente (só o mestre)</h2>
+    <section className="rounded-xl border border-arcano-500/30 bg-breu-900/70 p-4">
+      <h2 className="font-display text-base">Ambiente (só o mestre)</h2>
       <div className="mt-2 grid gap-2">
         <label className="grid gap-1 text-xs text-white/60">
           Cenário
