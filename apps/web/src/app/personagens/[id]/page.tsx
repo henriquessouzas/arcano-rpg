@@ -12,6 +12,8 @@ import { OwnerActions } from "@/features/characters/OwnerActions";
 import { getCharacter } from "@/features/characters/queries";
 import { ReviewPanel } from "@/features/characters/ReviewPanel";
 import { StatusBadge } from "@/features/characters/StatusBadge";
+import { CharacterNotes } from "@/features/notes/CharacterNotes";
+import { listNotes } from "@/features/notes/queries";
 import { requireSession } from "@/lib/supabase/session";
 
 type Props = { params: Promise<{ id: string }> };
@@ -40,6 +42,9 @@ export default async function PersonagemPage({ params }: Props) {
     ...creationIssues(limits, ruleset, character.choices),
   ];
   const showIssues = (owner || gm) && character.status !== "aprovado";
+  const notes = owner
+    ? (await listNotes(supabase, session.userId)).filter((n) => n.characterId === id && n.mine)
+    : [];
 
   return (
     <div className="grid gap-6 py-12">
@@ -99,6 +104,8 @@ export default async function PersonagemPage({ params }: Props) {
       {showIssues && <IssueList issues={issues} />}
 
       <CharacterSheet character={character} ruleset={ruleset} />
+
+      {owner && <CharacterNotes characterId={id} notes={notes} />}
     </div>
   );
 }
