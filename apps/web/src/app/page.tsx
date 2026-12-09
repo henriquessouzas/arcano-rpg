@@ -54,13 +54,17 @@ export default function Home() {
         <OpeningBook chapters={chapters} />
       </section>
 
-      <div className="rule mt-20 sm:mt-28" aria-hidden>
+      <div data-reveal className="rule mt-20 sm:mt-28" aria-hidden>
         ◆
       </div>
 
       <section className="mt-10 grid gap-10 sm:grid-cols-3 sm:gap-8">
-        {notes.map((n) => (
-          <article key={n.title}>
+        {notes.map((n, i) => (
+          <article
+            key={n.title}
+            data-reveal
+            style={{ "--reveal-delay": `${i * 80}ms` } as React.CSSProperties}
+          >
             <h2 className="font-display text-lg">{n.title}</h2>
             <p className="mt-2 text-sm leading-relaxed text-pergaminho/60">{n.text}</p>
           </article>
