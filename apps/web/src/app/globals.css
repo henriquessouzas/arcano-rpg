@@ -1,33 +1,170 @@
 @import "tailwindcss";
 
+/*
+ * Identidade: mesa de jogo à luz de vela. Tinta quente em vez de preto azulado, texto cor de
+ * pergaminho e um só destaque, latão. Títulos numa serifada com personalidade; o resto numa
+ * sem serifa limpa.
+ */
 @theme {
-  --color-breu-950: #07060b;
-  --color-breu-900: #0e0c16;
-  --color-breu-800: #17142a;
-  --color-breu-700: #241f3d;
-  --color-breu-600: #3a3260;
-  --color-arcano-300: #c9b8ff;
-  --color-arcano-400: #a68bff;
-  --color-arcano-500: #8463f5;
-  --color-ouro-400: #f2c46d;
-  --color-sangue-400: #ff6b7a;
+  --color-breu-950: #100e0c;
+  --color-breu-900: #181512;
+  --color-breu-800: #221e19;
+  --color-breu-700: #2f2922;
+  --color-breu-600: #433a30;
 
-  --font-display: "Georgia", "Times New Roman", serif;
+  --color-arcano-200: #f3dfb4;
+  --color-arcano-300: #e7c98c;
+  --color-arcano-400: #d9ad5c;
+  --color-arcano-500: #c4923f;
+  --color-arcano-600: #9e7230;
+  --color-arcano-700: #6b4c22;
+
+  --color-ouro-400: #f0c56a;
+
+  --color-sangue-300: #f2a39a;
+  --color-sangue-400: #e5766a;
+  --color-sangue-500: #c9503f;
+
+  --color-pergaminho: #ece3d1;
 
   /* curvas fortes: as nativas do CSS são fracas demais para UI */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* as fontes chegam do next/font como variáveis no <html> */
+@theme inline {
+  --font-display: var(--font-titulo), "Georgia", serif;
+  --font-sans: var(--font-texto), system-ui, sans-serif;
 }
 
 :root {
   color-scheme: dark;
 }
 
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
+  /* grão de papel bem leve por cima da tinta: tira o ar de tela lisa */
+  background-color: var(--color-breu-950);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .9 0 0 0 0 .75 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  color: var(--color-pergaminho);
+  font-feature-settings: "ss01", "cv11";
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: rgb(196 146 63 / 0.4);
+}
+
+/* celular: sem zoom ao focar campos, toque sem atraso e controles que não selecionam texto */
+input,
+textarea,
+select {
+  font-size: max(16px, 1em);
+}
+@media (pointer: fine) {
+  input,
+  textarea,
+  select {
+    font-size: inherit;
+  }
+}
+button,
+a,
+[role="button"],
+summary,
+label {
+  touch-action: manipulation;
+}
+button,
+[role="button"],
+summary {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* foco visível e consistente em tudo que se usa pelo teclado */
+:where(a, button, summary, select, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-arcano-400);
+  outline-offset: 2px;
+}
+
+/* Fio ornamental: separa seções sem caixa em volta. */
+.rule {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--color-arcano-500);
+}
+.rule::before,
+.rule::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(to right, transparent, rgb(196 146 63 / 0.45), transparent);
+}
+
+/* Cartão: superfície levemente acima da mesa, com uma borda de luz em cima. */
+.card {
+  border: 1px solid rgb(236 227 209 / 0.09);
   background:
-    radial-gradient(60rem 40rem at 50% -10%, rgb(132 99 245 / 0.18), transparent 70%),
-    var(--color-breu-950);
-  color: rgb(236 233 245);
+    linear-gradient(to bottom, rgb(236 227 209 / 0.035), transparent 60%), var(--color-breu-900);
+  box-shadow:
+    inset 0 1px 0 rgb(236 227 209 / 0.05),
+    0 1px 2px rgb(0 0 0 / 0.3);
+}
+
+/* Entrada de página: cada página chega subindo um pouco, como uma folha que assenta. */
+.page-enter {
+  animation: page-enter 280ms var(--ease-out) both;
+}
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Itens de lista que entram em cascata: 40ms entre um e outro, no máximo oito degraus. */
+.stagger > * {
+  animation: page-enter 260ms var(--ease-out) both;
+}
+.stagger > :nth-child(2) {
+  animation-delay: 40ms;
+}
+.stagger > :nth-child(3) {
+  animation-delay: 80ms;
+}
+.stagger > :nth-child(4) {
+  animation-delay: 120ms;
+}
+.stagger > :nth-child(5) {
+  animation-delay: 160ms;
+}
+.stagger > :nth-child(6) {
+  animation-delay: 200ms;
+}
+.stagger > :nth-child(7) {
+  animation-delay: 240ms;
+}
+.stagger > :nth-child(8) {
+  animation-delay: 280ms;
+}
+.stagger > :nth-child(n + 9) {
+  animation-delay: 320ms;
 }
 
 /* Troca de etapa do assistente: o painel novo chega de onde o jogador está indo. */
@@ -98,5 +235,240 @@ body {
   .press:active,
   .lift:hover {
     transform: none;
+  }
+  .page-enter,
+  .stagger > * {
+    animation-name: fade-in;
+  }
+}
+
+/* Menu do celular: desce um pouco e aparece; fecha na hora (sair é sempre mais rápido). */
+.mobile-menu {
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.menu-icon line {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 200ms var(--ease-out);
+}
+.menu-icon[data-open="true"] line:first-child {
+  transform: translateY(4px) rotate(45deg);
+}
+.menu-icon[data-open="true"] line:last-child {
+  transform: translateY(-4px) rotate(-45deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu {
+    transition: opacity 200ms ease;
+    @starting-style {
+      transform: none;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------- Livro da home */
+.book-stage {
+  display: flex;
+  justify-content: center;
+  perspective: 1800px;
+  padding-block: 1rem;
+}
+.book {
+  --w: 15rem;
+  --h: 20rem;
+  position: relative;
+  width: var(--w);
+  height: var(--h);
+  transform-style: preserve-3d;
+  transform: rotateX(8deg) rotateY(-20deg);
+  transition: transform 900ms var(--ease-in-out);
+}
+/* celular: o livro sobe para o centro da tela antes de abrir */
+@media (max-width: 767px) {
+  .book {
+    --w: 11rem;
+    --h: 15rem;
+  }
+  .book-stage[data-open="true"] {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    align-items: center;
+    background: rgb(16 14 12 / 0.9);
+    animation: fade-in 200ms var(--ease-out);
+  }
+}
+@media (min-width: 768px) {
+  .book {
+    --w: 15rem;
+    --h: 20rem;
+  }
+}
+@media (min-width: 1024px) {
+  .book {
+    --w: 17rem;
+    --h: 23rem;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .book-stage:hover .book {
+    transform: rotateX(6deg) rotateY(-12deg);
+  }
+}
+/* aberto: o livro se endireita e desliza para mostrar as duas páginas */
+.book-stage[data-open="true"] .book {
+  transform: translateX(50%) rotateX(14deg) rotateY(0deg) scale(0.86);
+}
+.book > * {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px 6px 6px 2px;
+}
+.book-pages,
+.book-spread,
+.book-leaf {
+  background: linear-gradient(to right, #d9c9a3, #efe3c6 12%, #f3e8cf);
+}
+.book-pages {
+  inset: 3px 0 3px 4px;
+  /* folhas empilhadas na lateral e sombra no chão */
+  box-shadow:
+    2px 1px 0 #e3d4b0,
+    4px 2px 0 #cdbb93,
+    6px 3px 0 #e0cfa8,
+    8px 4px 0 #bfa97c,
+    24px 30px 40px -10px rgb(0 0 0 / 0.7);
+}
+.book-spread {
+  inset: 3px 0 3px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 300ms var(--ease-out) 650ms;
+}
+.book-stage[data-open="true"] .book-spread {
+  opacity: 1;
+}
+.book-leaf {
+  inset: 3px 0 3px 4px;
+  transform-origin: left center;
+  transform: translateZ(1px);
+  box-shadow: inset 6px 0 10px -6px rgb(80 50 20 / 0.35);
+  transition: transform 620ms var(--ease-in-out) var(--d, 0ms);
+}
+.book-stage[data-open="true"] .book-leaf {
+  transform: translateZ(1px) rotateY(-176deg);
+}
+.book-cover {
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transform: translateZ(3px);
+  transition: transform 750ms var(--ease-in-out);
+}
+.book-stage[data-open="true"] .book-cover {
+  transform: translateZ(3px) rotateY(-178deg);
+}
+.book-cover-front,
+.book-cover-back {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  backface-visibility: hidden;
+}
+.book-cover-front {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background:
+    linear-gradient(
+      to right,
+      rgb(0 0 0 / 0.45),
+      transparent 9%,
+      rgb(255 255 255 / 0.04) 11%,
+      transparent 14%
+    ),
+    radial-gradient(120% 90% at 30% 20%, #4a3423, #24170f 70%);
+  box-shadow: inset 0 2px 1px rgb(255 255 255 / 0.08);
+}
+/* filetes dourados gravados na capa */
+.book-cover-front::before,
+.book-cover-front::after {
+  content: "";
+  position: absolute;
+  border-radius: 2px;
+  pointer-events: none;
+}
+.book-cover-front::before {
+  inset: 12px 12px 12px 22px;
+  border: 1px solid rgb(217 173 92 / 0.5);
+}
+.book-cover-front::after {
+  inset: 16px 16px 16px 26px;
+  border: 1px solid rgb(217 173 92 / 0.18);
+}
+.book-cover-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(to left, #3a2617, #5a3d25);
+  box-shadow: inset 0 0 0 8px #2c1c11;
+}
+
+/* sumário: a seta anda um pouco; o capítulo escolhido fica dourado */
+.toc-arrow {
+  opacity: 0;
+  transform: translateX(-6px);
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .toc-entry:hover .toc-arrow {
+    opacity: 1;
+    transform: none;
+  }
+}
+.toc-entry:active {
+  background: rgb(236 227 209 / 0.03);
+}
+.toc-entry[aria-current="page"] .toc-arrow {
+  opacity: 1;
+  transform: none;
+}
+.toc-entry[aria-current="page"] .font-display {
+  color: var(--color-arcano-300);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book,
+  .book-stage[data-open="true"] .book {
+    transform: none;
+    transition: none;
+  }
+  .book-leaf,
+  .book-stage[data-open="true"] .book-leaf {
+    transform: none;
+    opacity: 0;
+    transition: none;
+  }
+  .book-cover,
+  .book-stage[data-open="true"] .book-cover {
+    transform: none;
+    transition: opacity 200ms ease;
+  }
+  .book-stage[data-open="true"] .book-cover {
+    opacity: 0;
+  }
+  .book-spread {
+    transition-delay: 0ms;
   }
 }

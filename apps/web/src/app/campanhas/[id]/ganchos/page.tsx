@@ -16,7 +16,7 @@ type Props = { params: Promise<{ id: string }> };
 
 export const metadata: Metadata = { title: "Ganchos" };
 
-const card = "rounded-2xl border border-white/10 bg-breu-900/70 p-6";
+const card = "card rounded-xl p-6";
 
 export default async function GanchosPage({ params }: Props) {
   const { id } = await params;
@@ -44,11 +44,14 @@ export default async function GanchosPage({ params }: Props) {
   return (
     <div className="grid gap-8 py-12">
       <header>
-        <Link href={`/campanhas/${id}`} className="text-sm text-white/50 hover:text-white">
+        <Link
+          href={`/campanhas/${id}`}
+          className="text-sm text-pergaminho/50 hover:text-pergaminho"
+        >
           ← {campaign.name}
         </Link>
         <h1 className="mt-3 font-display text-3xl">Ganchos e fios soltos</h1>
-        <p className="mt-2 max-w-2xl text-white/70">
+        <p className="mt-2 max-w-2xl text-pergaminho/70">
           O que ficou pendente na história: mistérios, promessas, inimigos que escaparam, o passado
           de cada personagem. Só você e os co-mestres veem esta página.
         </p>
@@ -73,22 +76,24 @@ export default async function GanchosPage({ params }: Props) {
           return (
             <section key={col.key} className="grid h-fit gap-3">
               <h2 className="font-display text-xl">
-                {col.label} <span className="text-white/40">({list.length})</span>
+                {col.label} <span className="text-pergaminho/40">({list.length})</span>
               </h2>
-              {list.length === 0 && <p className="text-sm text-white/50">Nada aqui.</p>}
+              {list.length === 0 && <p className="text-sm text-pergaminho/50">Nada aqui.</p>}
               {list.map((t) => (
                 <article
                   key={t.id}
-                  className="rounded-xl border border-white/10 bg-breu-900/70 p-4"
+                  className="rounded-xl border border-pergaminho/10 bg-breu-900/70 p-4"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="font-medium">{t.title}</h3>
                     <ThreadStatusBadge status={t.status} />
                   </div>
                   {t.details && (
-                    <p className="mt-2 whitespace-pre-line text-sm text-white/70">{t.details}</p>
+                    <p className="mt-2 whitespace-pre-line text-sm text-pergaminho/70">
+                      {t.details}
+                    </p>
                   )}
-                  <p className="mt-2 text-xs text-white/50">
+                  <p className="mt-2 text-xs text-pergaminho/50">
                     {t.characterId && characterName.has(t.characterId)
                       ? `De ${characterName.get(t.characterId)}`
                       : "Da mesa toda"}
@@ -97,7 +102,7 @@ export default async function GanchosPage({ params }: Props) {
                         {" · puxar em "}
                         <Link
                           href={`/campanhas/${id}/sessoes/${t.sessionId}`}
-                          className="text-arcano-300 hover:text-white"
+                          className="text-arcano-300 hover:text-pergaminho"
                         >
                           {sessionLabel.get(t.sessionId)}
                         </Link>

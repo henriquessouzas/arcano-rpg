@@ -28,7 +28,7 @@ export function InvitePanel({
   const [state, action] = useActionState(createInvite.bind(null, campaignId), idle);
 
   return (
-    <section className="rounded-2xl border border-ouro-400/30 bg-breu-900/70 p-5 text-sm">
+    <section className="rounded-xl border border-ouro-400/30 bg-breu-900/70 p-5 text-sm">
       <h2 className="font-display text-lg text-ouro-400">Convites</h2>
 
       <form action={action} className="mt-4 grid gap-3">
@@ -74,9 +74,9 @@ export function InvitePanel({
             return (
               <li
                 key={invite.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 px-3 py-2"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-pergaminho/10 px-3 py-2"
               >
-                <span className={status ? "text-white/40" : undefined}>
+                <span className={status ? "text-pergaminho/40" : undefined}>
                   {ROLE_LABEL[invite.role]} · {invite.uses}
                   {invite.maxUses !== null ? `/${invite.maxUses}` : ""} usos ·{" "}
                   {status ?? `até ${dateFormat.format(new Date(invite.expiresAt))}`}

@@ -24,7 +24,7 @@ export function BookNav({
     <nav aria-label={`Capítulos de ${book.title}`} className="text-sm">
       <Link
         href={`/biblioteca/${book.slug}`}
-        className="font-display text-lg text-arcano-300 hover:text-white"
+        className="font-display text-lg text-arcano-300 hover:text-pergaminho"
       >
         {book.title}
       </Link>
@@ -38,8 +38,8 @@ export function BookNav({
                 aria-current={active ? "page" : undefined}
                 className={`block rounded-lg px-3 py-1.5 ${
                   active
-                    ? "bg-arcano-500/20 text-white"
-                    : "text-white/60 hover:bg-white/5 hover:text-white"
+                    ? "bg-arcano-500/20 text-pergaminho"
+                    : "text-pergaminho/60 hover:bg-pergaminho/5 hover:text-pergaminho"
                 }`}
               >
                 {c.title}

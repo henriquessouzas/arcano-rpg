@@ -45,7 +45,7 @@ export default async function CampanhaPage({ params }: Props) {
   return (
     <div className="grid gap-8 py-12">
       <header>
-        <Link href="/campanhas" className="text-sm text-white/50 hover:text-white">
+        <Link href="/campanhas" className="text-sm text-pergaminho/50 hover:text-pergaminho">
           ← Minhas campanhas
         </Link>
         <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -53,27 +53,35 @@ export default async function CampanhaPage({ params }: Props) {
           <RoleBadge role={campaign.role} />
         </div>
         {campaign.description && (
-          <p className="mt-3 max-w-2xl whitespace-pre-line text-white/70">{campaign.description}</p>
+          <p className="mt-3 max-w-2xl whitespace-pre-line text-pergaminho/70">
+            {campaign.description}
+          </p>
         )}
         <nav className="mt-4 flex flex-wrap gap-4 text-sm">
-          <Link href={`/campanhas/${id}/sala`} className="text-arcano-300 hover:text-white">
+          <Link href={`/campanhas/${id}/sala`} className="text-arcano-300 hover:text-pergaminho">
             Entrar na sala
           </Link>
-          <Link href={`/campanhas/${id}/sessoes`} className="text-arcano-300 hover:text-white">
+          <Link href={`/campanhas/${id}/sessoes`} className="text-arcano-300 hover:text-pergaminho">
             {gm ? "Planejar sessões" : "Sessões"}
           </Link>
           {gm && (
-            <Link href={`/campanhas/${id}/ganchos`} className="text-arcano-300 hover:text-white">
+            <Link
+              href={`/campanhas/${id}/ganchos`}
+              className="text-arcano-300 hover:text-pergaminho"
+            >
               Ganchos
             </Link>
           )}
-          <Link href={`/campanhas/${id}/conversa`} className="text-arcano-300 hover:text-white">
+          <Link
+            href={`/campanhas/${id}/conversa`}
+            className="text-arcano-300 hover:text-pergaminho"
+          >
             Conversa da mesa
           </Link>
-          <Link href={`/anotacoes?mesa=${id}`} className="text-arcano-300 hover:text-white">
+          <Link href={`/anotacoes?mesa=${id}`} className="text-arcano-300 hover:text-pergaminho">
             Anotações da mesa
           </Link>
-          <Link href={`/campanhas/${id}/regras`} className="text-arcano-300 hover:text-white">
+          <Link href={`/campanhas/${id}/regras`} className="text-arcano-300 hover:text-pergaminho">
             {gm ? "Editar regras da mesa" : "Regras da mesa"}
           </Link>
         </nav>
@@ -88,7 +96,7 @@ export default async function CampanhaPage({ params }: Props) {
             gm={gm}
             canCreate={campaign.role !== "observador"}
           />
-          <section className="rounded-2xl border border-white/10 bg-breu-900/70 p-6">
+          <section className="card rounded-xl p-6">
             <h2 className="font-display text-xl">Membros ({members.length})</h2>
             <div className="mt-4">
               <MemberList
@@ -108,21 +116,21 @@ export default async function CampanhaPage({ params }: Props) {
         </div>
 
         <aside className="grid h-fit gap-4">
-          <section className="rounded-2xl border border-white/10 bg-breu-900/70 p-6">
-            <h2 className="text-sm text-white/50">Próxima sessão</h2>
+          <section className="card rounded-xl p-6">
+            <h2 className="text-sm text-pergaminho/50">Próxima sessão</h2>
             {next ? (
               <>
                 <p className="mt-1 font-display text-lg">
                   #{next.number} · {next.title}
                 </p>
-                <p className="text-sm text-white/70">{formatSessionDate(next.scheduledAt)}</p>
+                <p className="text-sm text-pergaminho/70">{formatSessionDate(next.scheduledAt)}</p>
               </>
             ) : (
-              <p className="mt-1 text-sm text-white/70">Nenhuma marcada.</p>
+              <p className="mt-1 text-sm text-pergaminho/70">Nenhuma marcada.</p>
             )}
             <Link
               href={`/campanhas/${id}/sessoes`}
-              className="mt-3 inline-block text-sm text-arcano-300 hover:text-white"
+              className="mt-3 inline-block text-sm text-arcano-300 hover:text-pergaminho"
             >
               {gm ? "Planejar" : "Ver sessões e resumos"}
             </Link>

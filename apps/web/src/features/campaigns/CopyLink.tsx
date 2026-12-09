@@ -16,7 +16,7 @@ export function CopyLink({ path }: { path: string }) {
     <button
       type="button"
       onClick={copy}
-      className="press rounded-full border border-white/15 px-3 py-1 text-xs hover:border-white/30"
+      className="press rounded-md border border-pergaminho/15 px-3 py-1 text-xs hover:border-pergaminho/30"
     >
       <span aria-live="polite">{copied ? "Copiado" : "Copiar link"}</span>
     </button>

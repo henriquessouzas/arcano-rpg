@@ -35,7 +35,7 @@ export function OwnerActions({
             {status === "ajustes" ? "Reenviar ao mestre" : "Enviar ao mestre"}
           </SubmitButton>
           {!ready && state.status === "idle" && (
-            <span className="text-sm text-white/50">Há pendências nas regras.</span>
+            <span className="text-sm text-pergaminho/50">Há pendências nas regras.</span>
           )}
           <FormMessage state={state} />
         </form>

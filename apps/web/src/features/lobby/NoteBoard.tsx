@@ -57,7 +57,7 @@ export function NoteBoard({
     <details
       open={open}
       onToggle={(e) => onOpenChange((e.currentTarget as HTMLDetailsElement).open)}
-      className="rounded-xl border border-white/10 bg-breu-900/70 p-4"
+      className="rounded-xl border border-pergaminho/10 bg-breu-900/70 p-4"
     >
       <summary className="cursor-pointer font-display text-base">Mural ({notes.length})</summary>
       {canWrite && (
@@ -69,7 +69,7 @@ export function NoteBoard({
             rows={3}
             placeholder="Um recado para a mesa"
             aria-label="Texto do bilhete"
-            className="rounded-lg border border-white/10 bg-breu-950 px-2 py-1.5 text-sm"
+            className="rounded-lg border border-pergaminho/10 bg-breu-950 px-2 py-1.5 text-sm"
           />
           <div className="flex items-center gap-1.5">
             {NOTE_COLORS.map((c) => (
@@ -86,7 +86,7 @@ export function NoteBoard({
             <button
               type="submit"
               disabled={pending || !body.trim()}
-              className="press ml-auto rounded-lg bg-arcano-600 px-3 py-1 text-sm font-medium disabled:opacity-50"
+              className="press ml-auto rounded-md bg-arcano-500 text-breu-950 hover:bg-arcano-400 px-3 py-1 text-sm font-medium disabled:opacity-50"
             >
               Pregar
             </button>
@@ -99,7 +99,7 @@ export function NoteBoard({
         </form>
       )}
       <ul className="mt-3 grid gap-2">
-        {notes.length === 0 && <li className="text-sm text-white/50">O mural está vazio.</li>}
+        {notes.length === 0 && <li className="text-sm text-pergaminho/50">O mural está vazio.</li>}
         {notes.map((n) => (
           <li
             key={n.id}

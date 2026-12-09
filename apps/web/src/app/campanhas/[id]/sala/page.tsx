@@ -61,11 +61,14 @@ export default async function SalaPage({ params }: Props) {
   return (
     <div className="grid gap-6 py-10">
       <header>
-        <Link href={`/campanhas/${id}`} className="text-sm text-white/50 hover:text-white">
+        <Link
+          href={`/campanhas/${id}`}
+          className="text-sm text-pergaminho/50 hover:text-pergaminho"
+        >
           ← {campaign.name}
         </Link>
         <h1 className="mt-3 font-display text-3xl">Sala da mesa</h1>
-        <p className="mt-2 text-white/70">
+        <p className="mt-2 text-pergaminho/70">
           Um canto só do grupo para passar o tempo entre as sessões. Só os membros da mesa entram.
         </p>
       </header>
@@ -83,14 +86,14 @@ export default async function SalaPage({ params }: Props) {
         initialRolls={rolls}
         names={names}
         aside={
-          <section className="rounded-2xl border border-white/10 bg-breu-900/70 p-4">
-            <h2 className="text-sm text-white/50">Próxima sessão</h2>
+          <section className="card rounded-xl p-4">
+            <h2 className="text-sm text-pergaminho/50">Próxima sessão</h2>
             {next ? (
               <>
                 <p className="mt-1 font-display text-lg">
                   #{next.number} · {next.title}
                 </p>
-                <p className="text-sm text-white/70">
+                <p className="text-sm text-pergaminho/70">
                   {formatSessionDate(next.scheduledAt)}
                   {next.scheduledAt && (
                     <span className="text-amber-200"> · {countdown(next.scheduledAt, now)}</span>
@@ -98,14 +101,14 @@ export default async function SalaPage({ params }: Props) {
                 </p>
               </>
             ) : (
-              <p className="mt-1 text-sm text-white/70">Nenhuma marcada.</p>
+              <p className="mt-1 text-sm text-pergaminho/70">Nenhuma marcada.</p>
             )}
             {last && (
-              <p className="mt-3 text-xs text-white/50">
+              <p className="mt-3 text-xs text-pergaminho/50">
                 Última:{" "}
                 <Link
                   href={`/campanhas/${id}/sessoes/${last.id}`}
-                  className="text-arcano-300 hover:text-white"
+                  className="text-arcano-300 hover:text-pergaminho"
                 >
                   #{last.number} · {last.title}
                 </Link>

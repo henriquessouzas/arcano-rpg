@@ -10,7 +10,7 @@ export function ReviewPanel({ id, issueCount }: { id: string; issueCount: number
   return (
     <form
       action={action}
-      className="grid gap-4 rounded-2xl border border-arcano-400/30 bg-arcano-500/5 p-5"
+      className="grid gap-4 rounded-xl border border-arcano-400/30 bg-arcano-500/5 p-5"
     >
       <h2 className="font-display text-xl">Revisão do mestre</h2>
       {issueCount > 0 && (
@@ -42,7 +42,7 @@ export function ReviewPanel({ id, issueCount }: { id: string; issueCount: number
           name="decision"
           value="ajustes"
           disabled={pending}
-          className="press rounded-full border border-ouro-400/50 px-5 py-2 text-sm text-ouro-400 hover:bg-ouro-400/10 disabled:opacity-50"
+          className="press rounded-md border border-ouro-400/50 px-5 py-2 text-sm text-ouro-400 hover:bg-ouro-400/10 disabled:opacity-50"
         >
           Pedir ajustes
         </button>

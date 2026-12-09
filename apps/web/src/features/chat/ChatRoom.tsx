@@ -138,10 +138,10 @@ export function ChatRoom({
   const nameOf = (id: string) => (id === userId ? "Você" : (names[id] ?? "Alguém"));
 
   return (
-    <section className="flex h-[70vh] min-h-96 flex-col rounded-2xl border border-white/10 bg-breu-900/70">
-      <header className="flex items-center justify-between border-b border-white/10 px-5 py-3">
+    <section className="flex h-[70vh] min-h-96 flex-col card rounded-xl">
+      <header className="flex items-center justify-between border-b border-pergaminho/10 px-5 py-3">
         <h2 className="font-display text-lg">Conversa da mesa</h2>
-        <span className="flex items-center gap-2 text-xs text-white/50" aria-live="polite">
+        <span className="flex items-center gap-2 text-xs text-pergaminho/50" aria-live="polite">
           <span
             aria-hidden
             className={`size-2 rounded-full ${
@@ -149,7 +149,7 @@ export function ChatRoom({
                 ? "bg-emerald-400"
                 : status === "conectando"
                   ? "bg-amber-300"
-                  : "bg-white/30"
+                  : "bg-pergaminho/30"
             }`}
           />
           {status === "ao-vivo"
@@ -170,7 +170,7 @@ export function ChatRoom({
         aria-label="Mensagens"
       >
         {groups.length === 0 && (
-          <li className="py-10 text-center text-sm text-white/50">
+          <li className="py-10 text-center text-sm text-pergaminho/50">
             Nenhuma mensagem ainda. Combine a próxima sessão, tire dúvidas ou só diga oi.
           </li>
         )}
@@ -180,13 +180,13 @@ export function ChatRoom({
           return (
             <li key={g.messages[0]!.id} className="mt-3 first:mt-0">
               {newDay && (
-                <p className="my-4 text-center text-xs uppercase tracking-wider text-white/30">
+                <p className="my-4 text-center text-xs uppercase tracking-wider text-pergaminho/30">
                   {g.day}
                 </p>
               )}
               <div className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
-                <p className="mb-1 text-xs text-white/50">
-                  <span className={mine ? "text-arcano-300" : "text-white/70"}>
+                <p className="mb-1 text-xs text-pergaminho/50">
+                  <span className={mine ? "text-arcano-300" : "text-pergaminho/70"}>
                     {nameOf(g.authorId)}
                   </span>{" "}
                   · {time(g.messages[0]!.createdAt)}
@@ -199,8 +199,8 @@ export function ChatRoom({
                     } ${fresh.has(m.id) ? "message-in" : ""}`}
                   >
                     <p
-                      className={`whitespace-pre-wrap break-words rounded-2xl px-4 py-2 text-sm ${
-                        mine ? "bg-arcano-500/25" : "bg-white/5"
+                      className={`whitespace-pre-wrap break-words rounded-xl px-4 py-2 text-sm ${
+                        mine ? "bg-arcano-500/25" : "bg-pergaminho/5"
                       }`}
                       title={time(m.createdAt)}
                     >
@@ -211,7 +211,7 @@ export function ChatRoom({
                         type="button"
                         onClick={() => remove(m.id)}
                         disabled={pending}
-                        className="shrink-0 rounded-full px-2 text-xs text-white/30 opacity-0 hover:text-sangue-400 focus:opacity-100 group-hover:opacity-100"
+                        className="shrink-0 rounded-full px-2 text-xs text-pergaminho/30 opacity-0 hover:text-sangue-400 focus:opacity-100 group-hover:opacity-100"
                         aria-label="Apagar mensagem"
                       >
                         apagar
@@ -231,7 +231,7 @@ export function ChatRoom({
             e.preventDefault();
             send();
           }}
-          className="border-t border-white/10 p-3"
+          className="border-t border-pergaminho/10 p-3"
         >
           <div className="flex items-end gap-2">
             <label className="flex-1">
@@ -248,13 +248,13 @@ export function ChatRoom({
                 rows={2}
                 maxLength={MAX_MESSAGE}
                 placeholder="Mensagem para a mesa (Enter envia, Shift+Enter quebra linha)"
-                className="w-full resize-none rounded-xl border border-white/15 bg-breu-950 px-3 py-2 text-sm outline-none focus:border-arcano-400"
+                className="w-full resize-none rounded-xl border border-pergaminho/15 bg-breu-950 px-3 py-2 text-sm outline-none focus:border-arcano-400"
               />
             </label>
             <button
               type="submit"
               disabled={pending || !draft.trim()}
-              className="press rounded-full bg-arcano-500 px-5 py-2 text-sm font-medium hover:bg-arcano-400 disabled:opacity-50"
+              className="press rounded-md bg-arcano-500 text-breu-950 px-5 py-2 text-sm font-medium hover:bg-arcano-400 disabled:opacity-50"
             >
               Enviar
             </button>
@@ -266,7 +266,7 @@ export function ChatRoom({
           )}
         </form>
       ) : (
-        <p className="border-t border-white/10 p-4 text-center text-sm text-white/50">
+        <p className="border-t border-pergaminho/10 p-4 text-center text-sm text-pergaminho/50">
           Observadores só leem a conversa.
         </p>
       )}

@@ -1,61 +1,71 @@
-import Link from "next/link";
+import { OpeningBook, type Chapter } from "@/features/home/OpeningBook";
 
-const features = [
+const chapters: readonly Chapter[] = [
   {
-    title: "Fichas que se validam sozinhas",
-    text: "O motor de regras confere pontos, limites e afinidades enquanto o jogador cria, antes de chegar ao mestre.",
+    href: "/criar-personagem",
+    title: "Criar personagem",
+    hint: "Passo a passo guiado pelas regras da mesa, com a aparência desenhada na hora.",
   },
   {
-    title: "Campanhas com papéis",
-    text: "Mestre e jogadores veem só o que devem ver. As permissões moram no banco, não na tela.",
+    href: "/campanhas",
+    title: "Campanhas",
+    hint: "Mesa, conversa, fichas para revisar e a sala onde o grupo se encontra.",
   },
   {
-    title: "Regras da sua mesa",
-    text: "Atributos, energias, ranks e fórmulas vêm de um ruleset editável, não do código.",
+    href: "/biblioteca",
+    title: "Biblioteca",
+    hint: "Os livros da campanha, lidos e escritos no próprio site.",
+  },
+  {
+    href: "/tecnicas",
+    title: "Técnicas",
+    hint: "Monte habilidades com custo e efeitos calculados pelo motor de regras.",
+  },
+];
+
+const notes = [
+  {
+    title: "Fichas que se conferem",
+    text: "Pontos, limites e afinidades são checados enquanto o jogador cria, antes de chegar ao mestre.",
+  },
+  {
+    title: "Cada um vê o que deve",
+    text: "Mestre, jogador e observador têm papéis diferentes, e quem guarda isso é o banco.",
+  },
+  {
+    title: "As regras são da mesa",
+    text: "Atributos, energias e fórmulas vêm de um conjunto de regras editável, não do código.",
   },
 ];
 
 export default function Home() {
   return (
-    <>
-      <section className="py-20 text-center sm:py-28">
-        <p className="text-sm uppercase tracking-[0.3em] text-arcano-400">Plataforma de RPG</p>
-        <h1 className="mt-4 font-display text-4xl leading-tight sm:text-6xl">
-          Do rascunho à ficha aprovada,
-          <br />
-          <span className="text-arcano-300">sem planilha no meio.</span>
+    <div>
+      <header className="max-w-2xl pt-6 sm:pt-12">
+        <h1 className="font-display text-4xl leading-[1.05] tracking-tight sm:text-6xl">
+          Um livro aberto para a sua mesa.
         </h1>
-        <p className="mx-auto mt-6 max-w-xl text-white/70">
-          Crie personagens guiado pelas regras da mesa, envie para o mestre revisar e acompanhe a
-          campanha num só lugar.
+        <p className="mt-5 max-w-lg text-lg text-pergaminho/70">
+          Personagens, campanhas e regras no mesmo lugar, do rascunho à ficha aprovada pelo mestre.
         </p>
-        <div className="mt-10 flex flex-wrap justify-center gap-3">
-          <Link
-            href="/criar-personagem"
-            className="press inline-block rounded-full bg-arcano-500 px-7 py-3 font-medium text-white hover:bg-arcano-400"
-          >
-            Experimentar a criação de personagem
-          </Link>
-          <Link
-            href="/campanhas"
-            className="press inline-block rounded-full border border-white/15 px-7 py-3 font-medium text-white/85 hover:border-arcano-400 hover:text-white"
-          >
-            Abrir uma campanha
-          </Link>
-        </div>
+      </header>
+
+      <section className="mt-14 sm:mt-20">
+        <OpeningBook chapters={chapters} />
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-3">
-        {features.map((f) => (
-          <article
-            key={f.title}
-            className="lift rounded-2xl border border-white/10 bg-breu-900/70 p-6"
-          >
-            <h2 className="font-display text-lg text-arcano-300">{f.title}</h2>
-            <p className="mt-2 text-sm text-white/70">{f.text}</p>
+      <div className="rule mt-20 sm:mt-28" aria-hidden>
+        ◆
+      </div>
+
+      <section className="mt-10 grid gap-10 sm:grid-cols-3 sm:gap-8">
+        {notes.map((n) => (
+          <article key={n.title}>
+            <h2 className="font-display text-lg">{n.title}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-pergaminho/60">{n.text}</p>
           </article>
         ))}
       </section>
-    </>
+    </div>
   );
 }

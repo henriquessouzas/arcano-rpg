@@ -20,7 +20,7 @@ export function MemberControls({ campaignId, member }: { campaignId: string; mem
           name="role"
           defaultValue={member.role}
           onChange={(e) => e.currentTarget.form?.requestSubmit()}
-          className="rounded-lg border border-white/15 bg-breu-950 px-2 py-1 text-xs"
+          className="rounded-lg border border-pergaminho/15 bg-breu-950 px-2 py-1 text-xs"
         >
           {ASSIGNABLE_ROLES.map((r) => (
             <option key={r} value={r}>

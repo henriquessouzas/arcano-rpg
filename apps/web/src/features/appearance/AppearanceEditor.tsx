@@ -150,7 +150,7 @@ export function AppearanceEditor({
         className="size-4 accent-arcano-500"
       />
       <span>
-        {label} <span className="text-white/50">{hint}</span>
+        {label} <span className="text-pergaminho/50">{hint}</span>
       </span>
     </label>
   );
@@ -168,7 +168,9 @@ export function AppearanceEditor({
                 aria-pressed={lean === l.key}
                 onClick={() => setLean(l.key)}
                 className={`press rounded-full px-2.5 py-0.5 text-xs ${
-                  lean === l.key ? "bg-white/15 text-white" : "text-white/50 hover:text-white"
+                  lean === l.key
+                    ? "bg-pergaminho/15 text-pergaminho"
+                    : "text-pergaminho/50 hover:text-pergaminho"
                 }`}
               >
                 {l.label}
@@ -178,14 +180,14 @@ export function AppearanceEditor({
           <div className="flex flex-wrap justify-center gap-2">
             <button
               type="button"
-              className="press rounded-full border border-white/15 px-4 py-1.5 text-sm hover:border-arcano-400"
+              className="press rounded-md border border-pergaminho/15 px-4 py-1.5 text-sm hover:border-arcano-400"
               onClick={() => onChange(randomAppearance(Date.now(), appearance, lean))}
             >
               Sortear visual
             </button>
             <button
               type="button"
-              className="press rounded-full px-4 py-1.5 text-sm text-white/60 hover:text-white"
+              className="press rounded-full px-4 py-1.5 text-sm text-pergaminho/60 hover:text-pergaminho"
               onClick={() =>
                 onChange({
                   ...DEFAULT_APPEARANCE,
@@ -211,7 +213,7 @@ export function AppearanceEditor({
                 key={p.key}
                 type="button"
                 onClick={() => onChange(applyPreset(appearance, p))}
-                className="press grid w-20 shrink-0 justify-items-center gap-1 rounded-xl border border-white/10 p-1.5 text-xs text-white/70 hover:border-white/30 hover:text-white"
+                className="press grid w-20 shrink-0 justify-items-center gap-1 rounded-xl border border-pergaminho/10 p-1.5 text-xs text-pergaminho/70 hover:border-pergaminho/30 hover:text-pergaminho"
               >
                 <Portrait
                   appearance={applyPreset(appearance, p)}
@@ -232,10 +234,10 @@ export function AppearanceEditor({
               role="tab"
               aria-selected={tab === t.key}
               onClick={() => setTab(t.key)}
-              className={`press rounded-full border px-3 py-1 text-sm ${
+              className={`press rounded-md border px-3 py-1 text-sm ${
                 tab === t.key
-                  ? "border-arcano-400 bg-arcano-500/20 text-white"
-                  : "border-white/10 text-white/60 hover:text-white"
+                  ? "border-arcano-400 bg-arcano-500/20 text-pergaminho"
+                  : "border-pergaminho/10 text-pergaminho/60 hover:text-pergaminho"
               }`}
             >
               {t.title}
@@ -322,7 +324,7 @@ export function AppearanceEditor({
 function Group({ label, children }: { label: string; children: ReactNode }) {
   return (
     <fieldset className="min-w-0">
-      <legend className="text-sm text-white/70">{label}</legend>
+      <legend className="text-sm text-pergaminho/70">{label}</legend>
       <div className="mt-2">{children}</div>
     </fieldset>
   );
@@ -348,8 +350,8 @@ function OptionButton({
       onClick={onClick}
       className={`press grid w-20 justify-items-center gap-1 rounded-xl border p-1.5 text-xs ${
         selected
-          ? "border-arcano-400 bg-arcano-500/15 text-white"
-          : "border-white/10 text-white/60 hover:border-white/30 hover:text-white"
+          ? "border-arcano-400 bg-arcano-500/15 text-pergaminho"
+          : "border-pergaminho/10 text-pergaminho/60 hover:border-pergaminho/30 hover:text-pergaminho"
       }`}
     >
       <Portrait appearance={preview} crop={crop} className="size-16 rounded-lg" />
@@ -449,8 +451,10 @@ function ColorPicker({
             type="button"
             aria-pressed={value === ""}
             onClick={() => onChange("")}
-            className={`press rounded-full border px-3 py-1 text-xs ${
-              value === "" ? "border-white text-white" : "border-white/10 text-white/60"
+            className={`press rounded-md border px-3 py-1 text-xs ${
+              value === ""
+                ? "border-white text-pergaminho"
+                : "border-pergaminho/10 text-pergaminho/60"
             }`}
           >
             Nenhum
@@ -465,14 +469,14 @@ function ColorPicker({
             aria-pressed={s.hex === value}
             onClick={() => onChange(s.hex)}
             className={`press size-8 rounded-full border-2 ${
-              s.hex === value ? "border-white" : "border-white/10 hover:border-white/40"
+              s.hex === value ? "border-white" : "border-pergaminho/10 hover:border-pergaminho/40"
             }`}
             style={{ backgroundColor: s.hex }}
           />
         ))}
         <label
           className={`press flex items-center gap-2 rounded-full border px-3 py-1 text-xs ${
-            custom ? "border-white text-white" : "border-white/10 text-white/60"
+            custom ? "border-white text-pergaminho" : "border-pergaminho/10 text-pergaminho/60"
           }`}
         >
           <input
@@ -497,7 +501,7 @@ function DescriptionFields({
 }) {
   const short = (label: string, field: "age" | "height" | "build", placeholder: string) => (
     <label className="block">
-      <span className="text-sm text-white/70">{label}</span>
+      <span className="text-sm text-pergaminho/70">{label}</span>
       <input
         className={inputClass}
         maxLength={40}
@@ -515,7 +519,7 @@ function DescriptionFields({
         {short("Porte", "build", "Ex.: magra, ágil")}
       </div>
       <label className="block">
-        <span className="text-sm text-white/70">Traços marcantes</span>
+        <span className="text-sm text-pergaminho/70">Traços marcantes</span>
         <textarea
           className={inputClass}
           rows={4}

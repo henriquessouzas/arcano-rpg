@@ -17,7 +17,7 @@ export function ThreadStatusButtons({
         <form key={s.key} action={setThreadStatus.bind(null, campaignId, threadId, s.key)}>
           <button
             type="submit"
-            className="press rounded-full border border-white/10 px-2 py-0.5 text-xs text-white/60 hover:border-white/30 hover:text-white"
+            className="press rounded-md border border-pergaminho/10 px-2 py-0.5 text-xs text-pergaminho/60 hover:border-pergaminho/30 hover:text-pergaminho"
           >
             → {s.label}
           </button>

@@ -17,7 +17,7 @@ export default async function PersonagensPage() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl">Meus personagens</h1>
-          <p className="mt-2 text-white/70">
+          <p className="mt-2 text-pergaminho/70">
             Os das suas mesas e os livres. Para criar numa mesa, abra a mesa.
           </p>
         </div>
@@ -27,16 +27,16 @@ export default async function PersonagensPage() {
       </header>
 
       {characters.length === 0 ? (
-        <p className="mt-10 rounded-2xl border border-dashed border-white/15 p-8 text-center text-white/60">
+        <p className="mt-10 rounded-xl border border-dashed border-pergaminho/15 p-8 text-center text-pergaminho/60">
           Nenhum personagem ainda.
         </p>
       ) : (
-        <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+        <ul className="stagger mt-8 grid gap-3 sm:grid-cols-2">
           {characters.map((c) => (
             <li key={c.id}>
               <Link
                 href={`/personagens/${c.id}`}
-                className="lift flex gap-4 rounded-2xl border border-white/10 bg-breu-900/70 p-4 hover:border-white/25"
+                className="lift flex gap-4 card rounded-xl p-4 hover:border-pergaminho/25"
               >
                 <Portrait appearance={c.appearance} name={c.name} className="size-16" />
                 <div className="min-w-0 flex-1">
@@ -44,11 +44,13 @@ export default async function PersonagensPage() {
                     <span className="truncate font-display text-lg">{c.name}</span>
                     <StatusBadge status={c.status} livre={!c.campaignId} />
                   </div>
-                  <p className="mt-1 text-sm text-white/50">
+                  <p className="mt-1 text-sm text-pergaminho/50">
                     {c.campaignName ?? "Personagem livre"}
                   </p>
                   {c.story.concept && (
-                    <p className="mt-2 line-clamp-2 text-sm text-white/70">{c.story.concept}</p>
+                    <p className="mt-2 line-clamp-2 text-sm text-pergaminho/70">
+                      {c.story.concept}
+                    </p>
                   )}
                 </div>
               </Link>

@@ -51,7 +51,7 @@ export default async function PersonagemPage({ params }: Props) {
       <header>
         <Link
           href={character.campaignId ? `/campanhas/${character.campaignId}` : "/personagens"}
-          className="text-sm text-white/50 hover:text-white"
+          className="text-sm text-pergaminho/50 hover:text-pergaminho"
         >
           ← {character.campaignName ?? "Meus personagens"}
         </Link>
@@ -66,12 +66,14 @@ export default async function PersonagemPage({ params }: Props) {
               <h1 className="font-display text-3xl sm:text-4xl">{character.name}</h1>
               <StatusBadge status={character.status} livre={!character.campaignId} />
             </div>
-            <p className="mt-1 text-sm text-white/50">
+            <p className="mt-1 text-sm text-pergaminho/50">
               {owner ? "Seu personagem" : `De ${character.ownerName ?? "um jogador"}`}
               {character.campaignName ? ` · ${character.campaignName}` : " · personagem livre"}
             </p>
             {character.story.concept && (
-              <p className="mt-3 max-w-2xl italic text-white/70">“{character.story.concept}”</p>
+              <p className="mt-3 max-w-2xl italic text-pergaminho/70">
+                “{character.story.concept}”
+              </p>
             )}
           </div>
         </div>
@@ -94,7 +96,7 @@ export default async function PersonagemPage({ params }: Props) {
         />
       )}
       {owner && character.status === "pendente" && (
-        <p className="text-sm text-white/60">
+        <p className="text-sm text-pergaminho/60">
           Com o mestre para revisão. Ele pode aprovar ou pedir ajustes.
         </p>
       )}

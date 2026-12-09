@@ -15,7 +15,7 @@ export default async function ContaPage() {
     <section className="mx-auto grid max-w-md gap-8 py-16">
       <header>
         <h1 className="font-display text-3xl">Minha conta</h1>
-        <p className="mt-2 text-white/70">{session.email}</p>
+        <p className="mt-2 text-pergaminho/70">{session.email}</p>
       </header>
       {!session.displayName && (
         <p className="rounded-lg border border-ouro-400/40 bg-ouro-400/10 px-3 py-2 text-sm text-ouro-400">
@@ -26,7 +26,7 @@ export default async function ContaPage() {
       <form action={signOut}>
         <button
           type="submit"
-          className="press rounded-full border border-white/15 px-5 py-2 text-sm"
+          className="press rounded-md border border-pergaminho/15 px-5 py-2 text-sm"
         >
           Sair
         </button>

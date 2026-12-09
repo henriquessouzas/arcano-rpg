@@ -13,12 +13,14 @@ export function MemberList({
   actions?: (member: Member) => ReactNode;
 }) {
   return (
-    <ul className="divide-y divide-white/10">
+    <ul className="divide-y divide-pergaminho/10">
       {members.map((m) => (
         <li key={m.userId} className="flex flex-wrap items-center justify-between gap-3 py-3">
           <span className="flex items-center gap-3">
             <span>{m.displayName ?? "Sem nome"}</span>
-            {m.userId === currentUserId && <span className="text-xs text-white/40">(você)</span>}
+            {m.userId === currentUserId && (
+              <span className="text-xs text-pergaminho/40">(você)</span>
+            )}
             <RoleBadge role={m.role} />
           </span>
           {actions?.(m)}

@@ -27,12 +27,15 @@ export default async function EditarPersonagemPage({ params, searchParams }: Pro
   return (
     <div className="py-10">
       <header className="mb-8">
-        <Link href={`/personagens/${id}`} className="text-sm text-white/50 hover:text-white">
+        <Link
+          href={`/personagens/${id}`}
+          className="text-sm text-pergaminho/50 hover:text-pergaminho"
+        >
           ← Ficha de {character.name}
         </Link>
         <h1 className="mt-3 font-display text-3xl sm:text-4xl">Editar {character.name}</h1>
         {character.campaignName && (
-          <p className="mt-2 text-white/70">Mesa: {character.campaignName}</p>
+          <p className="mt-2 text-pergaminho/70">Mesa: {character.campaignName}</p>
         )}
         {character.status === "ajustes" && character.reviewNote && (
           <p className="mt-4 max-w-2xl whitespace-pre-line rounded-xl border border-ouro-400/30 bg-ouro-400/5 px-4 py-3 text-sm">

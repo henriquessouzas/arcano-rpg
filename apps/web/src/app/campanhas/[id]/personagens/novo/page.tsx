@@ -20,7 +20,7 @@ export default async function NovoPersonagemDaMesaPage({ params }: Props) {
     return (
       <div className="py-12">
         <h1 className="font-display text-3xl">Observadores não criam personagens</h1>
-        <p className="mt-2 text-white/70">Peça ao mestre o papel de jogador nesta mesa.</p>
+        <p className="mt-2 text-pergaminho/70">Peça ao mestre o papel de jogador nesta mesa.</p>
         <Link href={`/campanhas/${id}`} className="mt-6 inline-block text-arcano-300">
           ← Voltar para {campaign.name}
         </Link>
@@ -32,11 +32,14 @@ export default async function NovoPersonagemDaMesaPage({ params }: Props) {
   return (
     <div className="py-10">
       <header className="mb-8">
-        <Link href={`/campanhas/${id}`} className="text-sm text-white/50 hover:text-white">
+        <Link
+          href={`/campanhas/${id}`}
+          className="text-sm text-pergaminho/50 hover:text-pergaminho"
+        >
           ← {campaign.name}
         </Link>
         <h1 className="mt-3 font-display text-3xl sm:text-4xl">Novo personagem</h1>
-        <p className="mt-2 text-white/70">
+        <p className="mt-2 text-pergaminho/70">
           Com as regras desta mesa ({ruleset.name}).{" "}
           {limits.mode === "livre" ? "O mestre deu liberdade total." : ""}
         </p>

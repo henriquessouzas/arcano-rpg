@@ -48,11 +48,11 @@ export function TechniqueCard({
       : STATUS_LABEL[t.status];
 
   return (
-    <article className="grid gap-3 rounded-2xl border border-white/10 bg-breu-950/60 p-4 text-sm">
+    <article className="grid gap-3 rounded-xl border border-pergaminho/10 bg-breu-950/60 p-4 text-sm">
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="font-display text-lg leading-tight">{t.name || "Sem nome"}</h3>
-          <p className="text-white/50">
+          <p className="text-pergaminho/50">
             {KIND_LABEL[t.kind]} · {energyText(ruleset, t)} · {rank}
           </p>
         </div>
@@ -66,7 +66,7 @@ export function TechniqueCard({
             className={`rounded-full border px-2 py-0.5 ${
               t.status === "dominada"
                 ? "border-emerald-400/40 text-emerald-300"
-                : "border-white/15 text-white/70"
+                : "border-pergaminho/15 text-pergaminho/70"
             }`}
           >
             {status}
@@ -79,19 +79,19 @@ export function TechniqueCard({
         </div>
       </header>
 
-      <p className="text-white/70">
+      <p className="text-pergaminho/70">
         {ACTION_LABEL[t.action]} · {reachText(t)}
         {t.preparation ? " · prepara 1 turno" : ""}
       </p>
       <p>{effectText(ruleset, t)}</p>
-      <p className="text-white/60">
+      <p className="text-pergaminho/60">
         {costText(t)}
         {above > 0 && owner && t.status !== "teoria"
           ? ` (para este personagem: ${castCost(ruleset, t, owner.rank)})`
           : ""}
       </p>
       {t.description && (
-        <p className="whitespace-pre-line leading-relaxed text-white/70">{t.description}</p>
+        <p className="whitespace-pre-line leading-relaxed text-pergaminho/70">{t.description}</p>
       )}
 
       <div className="flex flex-wrap items-center gap-2">
@@ -100,7 +100,7 @@ export function TechniqueCard({
           type="button"
           onClick={() => setPlaying((p) => !p)}
           aria-expanded={playing}
-          className="press rounded-full border border-white/15 px-3 py-1 text-xs hover:border-arcano-400"
+          className="press rounded-md border border-pergaminho/15 px-3 py-1 text-xs hover:border-arcano-400"
         >
           {playing ? "Esconder animação" : "Ver animação"}
         </button>

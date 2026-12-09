@@ -9,7 +9,7 @@ import {
 const SESSION_TONE: Record<SessionStatus, string> = {
   planejada: "border-arcano-400/40 text-arcano-300",
   jogada: "border-emerald-400/40 text-emerald-300",
-  cancelada: "border-white/15 text-white/50",
+  cancelada: "border-pergaminho/15 text-pergaminho/50",
 };
 
 const THREAD_TONE: Record<ThreadStatus, string> = {
