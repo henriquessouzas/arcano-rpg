@@ -12,6 +12,7 @@ import { OwnerActions } from "@/features/characters/OwnerActions";
 import { getCharacter } from "@/features/characters/queries";
 import { ReviewPanel } from "@/features/characters/ReviewPanel";
 import { StatusBadge } from "@/features/characters/StatusBadge";
+import { SaveAsTemplate } from "@/features/templates/SaveAsTemplate";
 import { CharacterNotes } from "@/features/notes/CharacterNotes";
 import { listNotes } from "@/features/notes/queries";
 import { requireSession } from "@/lib/supabase/session";
@@ -103,6 +104,8 @@ export default async function PersonagemPage({ params }: Props) {
       )}
 
       {gm && character.status === "pendente" && <ReviewPanel id={id} issueCount={issues.length} />}
+
+      {gm && <SaveAsTemplate characterId={id} />}
 
       {showIssues && <IssueList issues={issues} />}
 
