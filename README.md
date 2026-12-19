@@ -2,6 +2,10 @@
 
 Plataforma web para mesas de RPG com sistema próprio: criação de personagem guiada e validada, área do mestre com conteúdo, plots e documentos, e uma sala virtual exclusiva para cada mesa.
 
+[Abrir o site](https://arcano-rpg.vercel.app)
+
+![Página inicial do Arcano](docs/telas/inicio.png)
+
 > Em desenvolvimento. O conteúdo do mundo do jogo (lore, fichas, notas do mestre) não fica neste repositório: ele vive no banco de dados do site.
 
 ## Estrutura
